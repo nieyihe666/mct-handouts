@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 控制系统状态空间表达式的解 · 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+  <script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">MODERN CONTROL THEORY · CHAPTER 02 · STATE EQUATION SOLUTIONS</div>
+            <h1>第 2 章：控制系统状态空间表达式的解与状态转移矩阵 $\ee^{At}$</h1>
+            <p class="lead">
+              第 1 章我们费尽心思把电路、弹簧、电机建成了标准状态空间方程 $\dot{x}=Ax+Bu,\; y=Cx+Du$。本章直奔最核心的问题：<strong>“给定初始状态 $x(t_0)$ 和外加控制输入 $u(t)$，系统未来任意时刻 $t$ 会跑到哪里去？”</strong> 整个第 2 章的绝对灵魂只有一个主角——<strong>状态转移矩阵（矩阵指数函数）$\Phi(t)=\ee^{At}$</strong>！把它的性质、<strong>四大计算方法</strong>、<strong>反求系统阵 $A$ 的两道安检</strong>，以及<strong>零输入 + 零状态全响应</strong>练到闭眼能算，期末第 2 章大题稳拿满分！
+            </p>
+            <div class="chips">
+              <span class="chip">来源：02 课件 (161 页) + 大纲 P05</span>
+              <span class="chip">大纲要求：3 项掌握（必考）· 2 项了解（可折叠）</span>
+              <span class="chip">收录全部 20 张核心原课件高清图 + 1 交互仿真器</span>
+              <span class="chip">4 道必考作业/教材实战 + 作业 2-9 离散化精讲</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">点击任意大图可全屏放大 · 右侧按钮可一键折叠“了解”内容进入考前冲刺模式</span>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/syllabus/p005.png" alt="第 2 章官方期末考试大纲原图" loading="lazy">
+              <figcaption><strong>官方考核大纲（第 2 章）——前 3 项红色“掌握”是绝对必考核心，后 2 项（时变、离散化）为“了解”</strong> <span class="src">期末大纲 P05</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>本章战略地图：</strong>
+              <span class="syllabus-pill must">★ 必考 · 掌握（1–3）</span> 齐次与非齐次定常状态方程求解、状态转移矩阵 $\ee^{At}$ 的性质与四大算法（及合法性检验与反求 $A$）、完整状态响应（零输入 + 零状态）与输出响应；
+              <span class="syllabus-pill know">📌 了解（4–5）</span> 线性时变系统求解（Peano-Baker 级数）、离散系统求解与连续系统精确/近似离散化（均已放入下方可折叠紫色板块，平时通读拓展，考前可一键收起！）。
+            </div>
+
+            <!-- ==================== PART 1 ==================== -->
+            <div class="part-label">PART 1 · 掌握 1：线性定常齐次状态方程的解（自由解）与矩阵指数函数</div>
+            <h2>2.1 从标量 $\dot{x}=ax$ 到矩阵 $\dot{x}=Ax$：为什么会诞生 $\ee^{At}$？ <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch02 P04–P15</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p004.png" alt="线性定常系统状态空间表达式一般形式" loading="lazy">
+              <figcaption><strong>图 1：本章的研究对象——$n$ 维状态、$p$ 维输入、$q$ 维输出的线性定常状态空间表达式</strong> <span class="src">Ch02 P04</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 1）：</strong>输出方程 $y(t)=Cx(t)+Du(t)$ 是纯代数乘法，只要把状态向量 $x(t)$ 解出来，乘上 $C$ 再加上 $Du(t)$ 立马就得到输出 $y(t)$！所以整章全部火力都集中在解上面那条一阶常系数矩阵微分方程 $\dot{x}(t)=Ax(t)+Bu(t)$。和高等数学解常微分方程一样，我们<strong>先斩断外力（令 $u(t)\equiv 0$）求“自由解”</strong>，再加入外力求“强迫解”。
+            </div>
+
+            <div class="intuition">
+              <div class="intuition-h">💡 零基础直觉：把标量指数函数 $\ee^{at}$ 的泰勒级数“升维”成矩阵！</div>
+              <p>回忆大一高数最简单的一阶齐次微分方程：$\dot{x}=ax,\; x(t_0)=x_0$（$x,a$ 都是普通实数）。它的唯一解是 $x(t)=\ee^{a(t-t_0)}x_0$。现在 $x(t)\in\R^n$ 变成了列向量、$A\in\R^{n\times n}$ 变成了方阵，我们当然很想照猫画虎写 $x(t)=\ee^{A(t-t_0)}x(t_0)$——<strong>可是“$e$ 的一个矩阵次方”到底是什么意思？</strong></p>
+              <p>千万别写成“对矩阵里每个元素分别取 $\ee^{a_{ij}t}$”（那是零基础最惨烈的错误！$\ee^{\begin{pmatrix}0&1\\0&0\end{pmatrix}t} \neq \begin{pmatrix}1&\ee^t\\1&1\end{pmatrix}$！）。数学家把标量泰勒级数 $\ee^{at} = 1 + at + \frac{1}{2!}a^2t^2 + \dots$ 原封不动地把 $1$ 换成单位阵 $I$、把 $a^k$ 换成矩阵 $k$ 次幂 $A^k$，就诞生了<strong>矩阵指数函数 $\ee^{At}$</strong>！</p>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p009.png" alt="矩阵指数函数的无穷幂级数定义" loading="lazy">
+              <figcaption><strong>图 2：矩阵指数函数 $\ee^{At}$ 与 $\ee^{A(t-t_0)}$ 的无穷幂级数定义（对任意有限方阵 $A$ 和任意 $t\in\R$ 一致绝对收敛！）</strong> <span class="src">Ch02 P09</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 2）：</strong>用幂级数待定系数法（设 $x(t)=b_0 + b_1(t-t_0) + b_2(t-t_0)^2 + \dots$ 代入 $\dot{x}=Ax$ 逐项比较同幂系数），立得 $b_k = \frac{1}{k!}A^k b_0$，再代入初值 $b_0=x(t_0)$，便严格证明了齐次状态方程的唯一解正是：
+              $$\hlpink{x(t) = \left(I + A(t-t_0) + \frac{1}{2!}A^2(t-t_0)^2 + \dots + \frac{1}{k!}A^k(t-t_0)^k + \dots\right)x(t_0) = \ee^{A(t-t_0)}x(t_0).}$$
+              特别地，当初始时刻取 $t_0=0$ 时，齐次方程的自由解简洁到令人拍案叫绝：
+              $$\hlgreen{x(t) = \ee^{At}x(0) = \Phi(t)x(0).}$$
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p015.png" alt="状态转移矩阵的物理意义与自由运动统一形式" loading="lazy">
+              <figcaption><strong>图 3：状态转移矩阵 $\Phi(t)=\ee^{At}$ 的物理意义——它像一台“时间传送门”，把初态 $x(t_0)$ 直接映射到 $t$ 时刻的状态 $x(t)$！</strong> <span class="src">Ch02 P15</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 3）：</strong>为什么管 $\ee^{At}$ 叫<strong>状态转移矩阵（State Transition Matrix）</strong>并专门记成 $\Phi(t)$？因为在没有外加输入时，无论初态 $x(0)$ 选在哪里，只要左乘同一个矩阵 $\Phi(t)$，就能把状态从 $0$ 时刻“搬运”到 $t$ 时刻。$\Phi(t)$ 的第 $j$ 列，物理上就是当初始状态取第 $j$ 个单位坐标向量 $e_j=[0,\dots,1,\dots,0]^\top$ 时系统走出的自由轨迹！
+            </div>
+
+            <!-- ==================== PART 2 ==================== -->
+            <div class="part-label">PART 2 · 掌握 2（上）：状态转移矩阵 $\Phi(t)=\ee^{At}$ 的核心性质与逆问题</div>
+            <h2>2.2 状态转移矩阵的 7 大核心性质、合法性检验与反求 $A$ <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch02 P18–P25, P55–P59</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p020.png" alt="状态转移矩阵性质：Phi(0)=I 与 Phi_dot(0)=A" loading="lazy">
+              <figcaption><strong>图 4：性质 3——初始恒为单位阵 $\Phi(0)=I$，且 $t=0$ 处的导数直接等于系统矩阵 $\dot{\Phi}(0)=A$！</strong> <span class="src">Ch02 P20</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 4）：</strong>把 $t=0$ 代入幂级数 $\Phi(t)=I+At+\frac{1}{2!}A^2t^2+\dots$，后面所有含 $t$ 的项全归零，立刻得到 $\Phi(0)=I$；先对 $t$ 逐项求导得 $\dot{\Phi}(t)=A+A^2 t+\frac{1}{2!}A^3 t^2+\dots$，再令 $t=0$，立刻得到考场反求 $A$ 的神级秒杀公式：$\hlpink{A = \dot{\Phi}(0)}$！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p022.png" alt="状态转移矩阵性质：满足齐次矩阵微分方程且与 A 交换" loading="lazy">
+              <figcaption><strong>图 5：性质 4——$\dot{\Phi}(t)=A\Phi(t)=\Phi(t)A$（既满足微分方程，又与 $A$ 满足乘法交换律！）</strong> <span class="src">Ch02 P22</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 5）：</strong>矩阵乘法一般<strong>不满足交换律</strong>，但 $\ee^{At}$ 是 $A$ 的幂级数，而 $A$ 和自己的任何次幂都可交换（$A\cdot A^k = A^k\cdot A$），所以 $\Phi(t)=\ee^{At}$ 永远和 $A$ 交换：$A\ee^{At}=\ee^{At}A$！这在后面推导非齐次解和李雅普诺夫方程时非常关键。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p025.png" alt="状态转移矩阵性质 6：何时 e^(At)e^(Bt)=e^((A+B)t)" loading="lazy">
+              <figcaption><strong>图 6：性质 6（高频概念考坑！）——$\ee^{At}\ee^{Bt}=\ee^{Bt}\ee^{At}=\ee^{(A+B)t}$ 当且仅当 $AB=BA$！</strong> <span class="src">Ch02 P25</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 6）：</strong>千万不要把高中标量公式 $\ee^a\ee^b=\ee^{a+b}$ 瞎用到矩阵上！把 $\ee^{At}\ee^{Bt}$ 和 $\ee^{(A+B)t}$ 展开到 $t^2$ 项一对比：
+              $$\ee^{At}\ee^{Bt} = I + (A+B)t + \frac{1}{2}(A^2 + \hlpink{2AB} + B^2)t^2 + \dots, \quad \ee^{(A+B)t} = I + (A+B)t + \frac{1}{2}(A^2 + \hlgreen{AB+BA} + B^2)t^2 + \dots$$
+              两者相等当且仅当 $2AB = AB+BA \iff \hlpink{AB = BA}$！（特别地，当 $B=A$ 或 $B=-A$ 时必交换，所以才有下面的半群性与可逆性！）
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">必背 7 条性质</span><span>线性定常状态转移矩阵 $\Phi(t)=\ee^{At}$ 完整性质速查表</span><span class="src">Ch02 P18–P25</span></div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:18%;">性质名称</th>
+                    <th style="width:38%;">数学表达式</th>
+                    <th style="width:44%;">物理含义 / 考场核心用途</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>① 唯一性与收敛性</strong></td>
+                    <td>$\Phi(t)=\sum_{k=0}^\infty \frac{1}{k!}A^k t^k$</td>
+                    <td>对任意有限 $A$ 和任意 $t\in(-\infty,+\infty)$ 绝对一致收敛</td>
+                  </tr>
+                  <tr>
+                    <td><strong>② 初始单位性</strong></td>
+                    <td>$\hlpink{\Phi(0) = I},\quad \Phi(t-t)=I$</td>
+                    <td>经过 0 秒状态不变；<strong>检验合法 $\Phi(t)$ 的第一道安检！</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>③ 微分与交换性</strong></td>
+                    <td>$\hlpink{\dot{\Phi}(t)=A\Phi(t)=\Phi(t)A},\quad \dot{\Phi}(0)=A$</td>
+                    <td>反求系统矩阵 $A=\dot{\Phi}(0)$；<strong>检验合法 $\Phi(t)$ 的第二道安检！</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>④ 半群性（组合律）</strong></td>
+                    <td>$\Phi(t_1+t_2)=\Phi(t_1)\Phi(t_2)=\Phi(t_2)\Phi(t_1)$</td>
+                    <td>从 $0\to t_1$ 再转移 $t_2$ 秒，等于一次性转移 $t_1+t_2$ 秒</td>
+                  </tr>
+                  <tr>
+                    <td><strong>⑤ 非奇异与可逆性</strong></td>
+                    <td>$\Phi^{-1}(t)=\Phi(-t)=\ee^{-At},\quad \det\Phi(t)=\ee^{\tr(A)t}\ne 0$</td>
+                    <td>任意时刻都可逆！可从未来 $x(t)$ 倒推初态 $x(0)=\Phi(-t)x(t)$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>⑥ 指数相加条件</strong></td>
+                    <td>$\ee^{At}\ee^{Bt}=\ee^{(A+B)t} \iff AB=BA$</td>
+                    <td>矩阵不交换时不可直接合写指数！</td>
+                  </tr>
+                  <tr>
+                    <td><strong>⑦ 乘幂与相似变换</strong></td>
+                    <td>$[\Phi(t)]^k=\Phi(kt)=\ee^{kAt}$；若 $A=PJP^{-1}$，则 $\ee^{At}=P\ee^{Jt}P^{-1}$</td>
+                    <td>离散化 $G^k=\ee^{kAT}$ 的由来；约当法求 $\ee^{At}$ 的理论基石！</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="box warn">
+              <div class="box-h"><span class="tag">期末必考防坑</span><span>判断给定矩阵 $\Phi(t)$ 能否作为线性定常状态转移矩阵——必须过“两道安检”！</span><span class="src">对应作业 2-5</span></div>
+              <p>考题常给一个花里胡哨的 $2\times 2$ 或 $3\times 3$ 矩阵 $\Phi(t)$，问“它能否作为线性定常系统的状态转移矩阵？若能，求对应的 $A$ 阵。”<strong>绝对不能只验证 $\Phi(0)=I$ 就急着写 $A=\dot{\Phi}(0)$！</strong></p>
+              <ol>
+                <li><strong>第一道安检（初值检）</strong>：代入 $t=0$，检查是否 $\Phi(0) = I$。若 $\Phi(0)\ne I$，<strong>直接一票否决（不能）</strong>！</li>
+                <li><strong>第二道安检（微分检 / 半群检）</strong>：先算出候选常数阵 $A = \dot{\Phi}(0)$，然后<strong>必须把 $A$ 乘回去验证 $\dot{\Phi}(t) \equiv A\Phi(t)$ 是否对一切 $t$ 恒成立</strong>（或验证 $\Phi(t_1+t_2)\equiv\Phi(t_1)\Phi(t_2)$）！
+                  <br><em>辅助速杀窍门</em>：还可顺手算一眼行列式 $\det\Phi(t)$，合法状态转移矩阵必满足刘维尔（Liouville）公式 $\det\Phi(t) = \ee^{\tr(A)t}$（纯单一指数，绝不会是两个不同指数相加减！）。作业 2-5(3) 就是靠第一关过关、第二关暴雷坑了无数同学！</li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p061.png" alt="例 2.3 逆问题：由状态转移矩阵反求系统矩阵 A" loading="lazy">
+              <figcaption><strong>图 7：课堂例 2.3（逆问题 1）——已知合法状态转移矩阵 $\Phi(t)$，三种方法反求系统矩阵 $A$，最快的永远是 $A=\dot{\Phi}(0)$！</strong> <span class="src">Ch02 P55</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 7）：</strong>对例 2.3 中的 $\Phi(t) = \begin{pmatrix}2\ee^{-t}-\ee^{-2t} & \ee^{-t}-\ee^{-2t} \\ -2\ee^{-t}+2\ee^{-2t} & -\ee^{-t}+2\ee^{-2t}\end{pmatrix}$：
+              <ul>
+                <li><strong>最快法（$A=\dot{\Phi}(0)$，10 秒搞定！）</strong>：逐项求导得 $\dot{\Phi}(t)=\begin{pmatrix}-2\ee^{-t}+2\ee^{-2t} & -\ee^{-t}+2\ee^{-2t} \\ 2\ee^{-t}-4\ee^{-2t} & \ee^{-t}-4\ee^{-2t}\end{pmatrix}$，令 $t=0$ 立得：
+                  $$A = \dot{\Phi}(0) = \begin{pmatrix}0 & 1 \\ -2 & -3\end{pmatrix}!$$</li>
+                <li><strong>备选法 1</strong>：$A=\dot{\Phi}(t)\Phi^{-1}(t)=\dot{\Phi}(t)\Phi(-t)$（计算量大，但若要同时验证合法性，乘完看结果是不是与 $t$ 无关的常数阵最彻底！）；</li>
+                <li><strong>备选法 2（拉氏变换法）</strong>：$\Lap[\Phi(t)]=(sI-A)^{-1} \implies A = sI - \bigl(\Lap[\Phi(t)]\bigr)^{-1}$。</li>
+              </ul>
+              <p><strong>延伸逆问题 2（课件例 2.4，由两条自由轨线反求 $\Phi(t)$ 与 $A$）</strong>：已知 $x^{(1)}(0)=\begin{pmatrix}1\\-1\end{pmatrix}\to x^{(1)}(t)=\begin{pmatrix}\ee^{-2t}\\-\ee^{-2t}\end{pmatrix}$，$x^{(2)}(0)=\begin{pmatrix}2\\-1\end{pmatrix}\to x^{(2)}(t)=\begin{pmatrix}2\ee^{-t}\\-\ee^{-t}\end{pmatrix}$。只需把两组初态和轨线按列拼成矩阵等式 $\Phi(t)\begin{pmatrix}1&2\\-1&-1\end{pmatrix}=\begin{pmatrix}\ee^{-2t}&2\ee^{-t}\\-\ee^{-2t}&-\ee^{-t}\end{pmatrix}$，右乘初态阵的逆立得 $\Phi(t)=\begin{pmatrix}2\ee^{-t}-\ee^{-2t} & 2\ee^{-t}-2\ee^{-2t} \\ -\ee^{-t}+\ee^{-2t} & -\ee^{-t}+2\ee^{-2t}\end{pmatrix}$，再算 $A=\dot{\Phi}(0)=\begin{pmatrix}0&2\\-1&-3\end{pmatrix}$！极其优雅！</p>
+            </div>
+
+            <!-- ==================== PART 3 ==================== -->
+            <div class="part-label">PART 3 · 掌握 2（下）：计算状态转移矩阵 $\ee^{At}$ 的四大必考方法</div>
+            <h2>2.3 考场绝活：求 $\ee^{At}$ 的四大计算方法（附一题四解全景对照） <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch02 P26–P54</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p027.png" alt="线性定常系统状态转移矩阵的四大计算方法总览" loading="lazy">
+              <figcaption><strong>图 8：求 $\ee^{At}$ 的四大官方方法——考场上经常指明“用两种或三种方法求 $\ee^{At}$”（如作业 2-4），四种都必须吃透！</strong> <span class="src">Ch02 P26</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>零基础选法指南（什么时候用哪招最快？）：</strong>
+              <ul>
+                <li><strong>方法（1）级数展开法</strong>：只适合<strong>幂零阵</strong>（如 $A^k=0$）、<strong>对角阵</strong>、或满足 $A^2=cI$（如纯虚根旋转阵，作业 2-4(1)！）的特殊矩阵；普通矩阵千万别硬套级数，看不出通项！</li>
+                <li><strong>方法（2）拉普拉斯变换法</strong>：<strong>2 阶、3 阶通用之王！</strong>不区分实根、复根还是重根，机械化求逆+部分分式展开+查表，考场最稳！</li>
+                <li><strong>方法（3）约当标准形相似变换法</strong>：题目已经给出（或上一问刚让你求完）约当标准形 $J$ 和变换阵 $P$ 时，用 $\ee^{At}=P\ee^{Jt}P^{-1}$ 顺手秒杀！</li>
+                <li><strong>方法（4）凯莱-哈密顿有限项展开法</strong>：<strong>求 2 阶最快、求含重根 3 阶不用求逆矩阵 $P^{-1}$ 和广义特征向量！</strong>强烈推荐做拉氏法的交叉验算搭档！</li>
+              </ul>
+            </div>
+
+            <h3>方法（2）拉普拉斯变换法：$\ee^{At} = \iLap\bigl[(sI - A)^{-1}\bigr]$（最稳首选！）</h3>
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p029.png" alt="拉普拉斯变换法推导公式 e^(At)=L^-1[(sI-A)^-1]" loading="lazy">
+              <figcaption><strong>图 9：拉普拉斯变换法核心公式推导——对方程 $\dot{x}=Ax$ 取拉氏变换立刻得到 $(sI-A)^{-1}=\Lap[\ee^{At}]$！</strong> <span class="src">Ch02 P28</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 9）：</strong>因为 $\Lap[\dot{x}]=sX(s)-x(0)=AX(s)$，移项提取公因子得 $(sI-A)X(s)=x(0)$，左乘逆阵得 $X(s)=(sI-A)^{-1}x(0)$。两端取拉氏反变换，与时域自由解 $x(t)=\ee^{At}x(0)$ 一对比，立刻得到全书出镜率最高的公式之一：
+              $$\hlpink{\Phi(t) = \ee^{At} = \iLap\bigl[(sI - A)^{-1}\bigr] = \iLap\!\left[\frac{\adj(sI-A)}{\det(sI-A)}\right].}$$
+              <strong>必背 6 对高频拉氏反变换：</strong>
+              $$\iLap\!\left[\frac{1}{s}\right]=1,\quad \iLap\!\left[\frac{1}{s-a}\right]=\ee^{at},\quad \iLap\!\left[\frac{1}{(s-a)^2}\right]=t\ee^{at},\quad \iLap\!\left[\frac{1}{(s-a)^k}\right]=\frac{t^{k-1}}{(k-1)!}\ee^{at},$$
+              $$\iLap\!\left[\frac{s-a}{(s-a)^2+\omega^2}\right]=\ee^{at}\cos\omega t,\qquad \iLap\!\left[\frac{\omega}{(s-a)^2+\omega^2}\right]=\ee^{at}\sin\omega t.$$
+            </div>
+
+            <h3>方法（3）约当标准形与相似变换法：$\ee^{At} = P\ee^{Jt}P^{-1}$</h3>
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p030.png" alt="约当标准形及相似变换法：互异特征值对角化公式" loading="lazy">
+              <figcaption><strong>图 10：方法（3）对角化情形——当 $A$ 有 $n$ 个互异特征值时，$\ee^{At}=V\diag(\ee^{\lambda_1 t},\dots,\ee^{\lambda_n t})V^{-1}$</strong> <span class="src">Ch02 P29</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 10）与重根约当块公式（必背！）：</strong>若 $A$ 不能对角化，需化为约当标准形 $A = PJP^{-1}$（注意符号：$P^{-1}AP=J \iff A=PJP^{-1}$，所以 $\ee^{At} = \sum \frac{t^k}{k!} (PJP^{-1})^k = P\left(\sum \frac{t^k}{k!} J^k\right)P^{-1} = \hlblue{P\ee^{Jt}P^{-1}}$！千万别把 $P$ 和 $P^{-1}$ 写反了！）。
+              <br>把 $r\times r$ 约当块拆成 $J_i = \lambda_i I + N$（$N$ 是上次对角线全 $1$ 的幂零阵，满足 $N^r=0$ 且 $(\lambda_i I)N = N(\lambda_i I)$ 可交换！），于是 $\ee^{J_i t} = \ee^{\lambda_i t}\ee^{Nt} = \ee^{\lambda_i t}\left(I + Nt + \frac{t^2}{2!}N^2 + \dots + \frac{t^{r-1}}{(r-1)!}N^{r-1}\right)$，直接背下 2 阶与 3 阶约当块指数：
+              $$\exp\!\left(\begin{pmatrix}\lambda & 1 \\ 0 & \lambda\end{pmatrix}t\right) = \ee^{\lambda t}\begin{pmatrix}1 & t \\ 0 & 1\end{pmatrix}, \qquad
+                \exp\!\left(\begin{pmatrix}\lambda & 1 & 0 \\ 0 & \lambda & 1 \\ 0 & 0 & \lambda\end{pmatrix}t\right) = \ee^{\lambda t}\begin{pmatrix}1 & t & \frac{1}{2}t^2 \\ 0 & 1 & t \\ 0 & 0 & 1\end{pmatrix}!$$
+            </div>
+
+            <h3>方法（4）凯莱-哈密顿有限项展开法：$\ee^{At} = \sum_{k=0}^{n-1}\alpha_k(t)A^k$</h3>
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p035.png" alt="凯莱-哈密顿定理有限项展开法原理" loading="lazy">
+              <figcaption><strong>图 11：方法（4）有限项展开法基石——凯莱-哈密顿定理 $f(A)=0$ 把无穷级数“折断”成只有 $n$ 项的多项式！</strong> <span class="src">Ch02 P34</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 11）：</strong>因为 $A^n = -a_{n-1}A^{n-1}-\dots-a_1 A - a_0 I$，所以一切 $A^k\;(k\ge n)$ 都能递归降次成 $I, A, \dots, A^{n-1}$ 的线性组合！因此无穷级数 $\ee^{At}$ 必然等于一个<strong>最高只到 $A^{n-1}$ 的有限多项式</strong>：
+              $$\hlpink{\ee^{At} = \alpha_0(t)I + \alpha_1(t)A + \alpha_2(t)A^2 + \dots + \alpha_{n-1}(t)A^{n-1}.}$$
+              怎么求标量系数函数 $\alpha_0(t), \dots, \alpha_{n-1}(t)$？构造对应的标量函数 $g(\lambda) = \alpha_0(t) + \alpha_1(t)\lambda + \dots + \alpha_{n-1}(t)\lambda^{n-1}$：
+              <ul>
+                <li><strong>情形 A（无重根，特征值 $\lambda_1,\dots,\lambda_n$ 互异）</strong>：直接把 $n$ 个特征值分别代入等式 $\ee^{\lambda_i t} = \alpha_0 + \alpha_1\lambda_i + \dots + \alpha_{n-1}\lambda_i^{n-1}\;(i=1,\dots,n)$，解 $n$ 元一次方程组即可！</li>
+                <li><strong>情形 B（有 $m$ 重特征根 $\lambda_i$）</strong>：光代入 $\lambda_i$ 只能给 1 个方程，还差 $m-1$ 个方程！怎么办？<strong>对等式 $\ee^{\lambda t} = \sum_{k=0}^{n-1}\alpha_k(t)\lambda^k$ 两边关于 $\lambda$ 连续求导 $1, 2, \dots, m-1$ 次</strong>，再把重根 $\lambda=\lambda_i$ 代进去：
+                  $$\left.\frac{\dd^r}{\dd\lambda^r}\bigl(\ee^{\lambda t}\bigr)\right|_{\lambda=\lambda_i} = t^r \ee^{\lambda_i t} = \left.\frac{\dd^r}{\dd\lambda^r}\left(\sum_{k=0}^{n-1}\alpha_k(t)\lambda^k\right)\right|_{\lambda=\lambda_i}\qquad (r = 0, 1, \dots, m-1).$$
+                  <strong>防坑注意</strong>：是对<strong>特征值变量 $\lambda$</strong> 求导（把 $t$ 当常数！所以 $\frac{\dd}{\dd\lambda}(\ee^{\lambda t}) = t\ee^{\lambda t}$），千万别误对 $t$ 求导！</li>
+              </ul>
+            </div>
+
+            <h3>经典课堂例 2.1（一题四解对比）与例 2.2（3 阶重根约当法 vs 有限项法）</h3>
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch02/p044.png" alt="例 2.1 题目：求 A=[0,-3;1,-4] 的矩阵指数" loading="lazy">
+                <figcaption><strong>图 12：例 2.1 原题——已知 $A=\begin{pmatrix}0&-3\\1&-4\end{pmatrix}$，分别用四种方法求 $\ee^{At}$</strong> <span class="src">Ch02 P43</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch02/p046.png" alt="例 2.1 方法二：拉普拉斯变换法" loading="lazy">
+                <figcaption><strong>图 13：例 2.1 方法二（拉普拉斯变换法）——2 阶矩阵求伴随阵口诀“主对调、副变号”一步出逆阵！</strong> <span class="src">Ch02 P44</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch02/p049.png" alt="例 2.1 方法三：约当/对角相似变换法" loading="lazy">
+                <figcaption><strong>图 14：例 2.1 方法三（特征向量对角化法）——算出 $V=\begin{pmatrix}3&1\\1&1\end{pmatrix}$ 与 $V^{-1}=\frac{1}{2}\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$</strong> <span class="src">Ch02 P46</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch02/p051.png" alt="例 2.1 方法四：凯莱-哈密顿有限项展开法" loading="lazy">
+                <figcaption><strong>图 15：例 2.1 方法四（有限项展开法）——只需解一个二元一次方程组，无需算任何特征向量和逆矩阵！</strong> <span class="src">Ch02 P48</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 12–15 · 例 2.1 一题四解精粹）：</strong>对于 $A=\begin{pmatrix}0&-3\\1&-4\end{pmatrix}$，特征方程 $\lambda^2+4\lambda+3=(\lambda+1)(\lambda+3)=0 \implies \lambda_1=-1,\;\lambda_2=-3$：
+              <ul>
+                <li><strong>法二（拉氏法）</strong>：$(sI-A)^{-1} = \dfrac{1}{(s+1)(s+3)}\begin{pmatrix}s+4&-3\\1&s\end{pmatrix} = \dfrac{1}{2}\begin{pmatrix}\frac{3}{s+1}-\frac{1}{s+3} & \frac{-3}{s+1}+\frac{3}{s+3} \\ \frac{1}{s+1}-\frac{1}{s+3} & \frac{-1}{s+1}+\frac{3}{s+3}\end{pmatrix} \xrightarrow{\iLap} \dfrac{1}{2}\begin{pmatrix}3\ee^{-t}-\ee^{-3t} & -3\ee^{-t}+3\ee^{-3t} \\ \ee^{-t}-\ee^{-3t} & -\ee^{-t}+3\ee^{-3t}\end{pmatrix}$；</li>
+                <li><strong>法三（对角化法）</strong>：$\ee^{At} = V\diag(\ee^{-t},\ee^{-3t})V^{-1} = \begin{pmatrix}3&1\\1&1\end{pmatrix}\begin{pmatrix}\ee^{-t}&0\\0&\ee^{-3t}\end{pmatrix}\cdot\dfrac{1}{2}\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$，乘开得完全相同结果！</li>
+                <li><strong>法四（有限项展开法）</strong>：设 $\ee^{At}=\alpha_0 I + \alpha_1 A$，代入 $\lambda=-1,-3$ 得 $\begin{cases}\alpha_0-\alpha_1=\ee^{-t}\\\alpha_0-3\alpha_1=\ee^{-3t}\end{cases} \implies \alpha_1=\frac{1}{2}(\ee^{-t}-\ee^{-3t}),\;\alpha_0=\frac{1}{2}(3\ee^{-t}-\ee^{-3t})$，代入 $\alpha_0 I+\alpha_1 A$ 一秒验证完全一致！</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p055.png" alt="例 2.2 含二重特征值的 3 阶矩阵：约当标准形法与有限项展开法" loading="lazy">
+              <figcaption><strong>图 16：例 2.2（重根核心示范！）——$A=\begin{pmatrix}-1&1&0\\-4&3&0\\1&0&2\end{pmatrix}$ 特征值为 $\lambda_1=2,\;\lambda_2=\lambda_3=1$（二重且不可对角化！）</strong> <span class="src">Ch02 P50</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 16 · 重根必看！）：</strong>例 2.2 非常典型，演示了遇到重特征值 $\lambda_2=\lambda_3=1$ 时的两种做法：
+              <ol>
+                <li><strong>法一（约当标准形法）</strong>：求得 $J=\begin{pmatrix}2&0&0\\0&1&1\\0&0&1\end{pmatrix}$，变换阵 $P=\begin{pmatrix}0&1&0\\0&2&1\\1&-1&0\end{pmatrix}$（注意：也可按课件取 $P=\begin{pmatrix}0&2&-1\\0&4&0\\1&2&-1\end{pmatrix}$，两者满足同一关系 $AP=PJ$，算出的 $\ee^{At}=P\ee^{Jt}P^{-1}$ 唯一不变！），其中 $\ee^{Jt}=\begin{pmatrix}\ee^{2t}&0&0\\0&\ee^t&t\ee^t\\0&0&\ee^t\end{pmatrix}$；</li>
+                <li><strong>法二（凯莱-哈密顿重根求导法，强烈推荐！）</strong>：设 $\ee^{At}=\alpha_0 I + \alpha_1 A + \alpha_2 A^2$。代入 $\lambda=2$、$\lambda=1$，再对 $\lambda$ <strong>求导一次</strong>代入 $\lambda=1$，得 3 个独立方程：
+                  $$\begin{cases}\alpha_0 + 2\alpha_1 + 4\alpha_2 = \ee^{2t} \\ \alpha_0 + \alpha_1 + \alpha_2 = \ee^t \\ \alpha_1 + 2\alpha_2 = t\ee^t\end{cases} \implies \begin{cases}\alpha_2 = \ee^{2t} - (1+t)\ee^t \\ \alpha_1 = -2\ee^{2t} + (2+3t)\ee^t \\ \alpha_0 = \ee^{2t} - 2t\ee^t\end{cases}$$
+                  算 $A^2 = \begin{pmatrix}-3&2&0\\-8&5&0\\1&1&4\end{pmatrix}$，代入 $\alpha_0 I + \alpha_1 A + \alpha_2 A^2$，精确得到：
+                  $$\ee^{At} = \begin{pmatrix}(1-2t)\ee^t & t\ee^t & 0 \\ -4t\ee^t & (1+2t)\ee^t & 0 \\ (1+2t)\ee^t - \ee^{2t} & (-1-t)\ee^t + \ee^{2t} & \ee^{2t}\end{pmatrix}.$$
+                  （自检：$\Phi(0)=I_3$ ✓；$\dot{\Phi}(0)=\begin{pmatrix}-1&1&0\\-4&3&0\\1&0&2\end{pmatrix}=A$ ✓！）</li>
+              </ol>
+            </div>
+
+            <div class="demo">
+              <div class="demo-h">🎛 交互实验 2：2×2 矩阵指数 e^(At) 特征值分析与零输入响应实时仿真器</div>
+              <div id="mct-eat-lab"></div>
+            </div>
+
+            <!-- ==================== PART 4 ==================== -->
+            <div class="part-label">PART 4 · 掌握 3：线性定常非齐次状态方程的解与完整状态/输出响应</div>
+            <h2>2.4 非齐次状态方程求解：时域卷积公式 vs 拉氏变换法 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch02 P61–P68</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p074.png" alt="线性定常非齐次状态方程的时域公式解" loading="lazy">
+              <figcaption><strong>图 17：线性定常非齐次状态方程核心公式解——全响应 = 零输入响应（自由运动） + 零状态响应（强迫卷积）！</strong> <span class="src">Ch02 P63</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 17 · 3 行秒推积分因子法！）：</strong>把非齐次方程写成 $\dot{x}(t)-Ax(t)=Bu(t)$，两边同时左乘积分因子 $\ee^{-At}$：
+              $$\frac{\dd}{\dd t}\bigl(\ee^{-At}x(t)\bigr) = \ee^{-At}\dot{x}(t) - \ee^{-At}Ax(t) = \ee^{-At}Bu(t).$$
+              两边从 $t_0$ 积分到 $t$ 得 $\ee^{-At}x(t) - \ee^{-At_0}x(t_0) = \int_{t_0}^t \ee^{-A\tau}Bu(\tau)\dd\tau$，再两边左乘 $\ee^{At}$ 立刻得到必背大公式：
+              $$\hlpink{x(t) = \underbrace{\ee^{A(t-t_0)}x(t_0)}_{\text{零输入响应 } x_{zi}(t)} + \underbrace{\int_{t_0}^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau}_{\text{零状态响应 } x_{zs}(t)}.}$$
+              对应输出方程的全响应为：
+              $$\hlgreen{y(t) = Cx(t) + Du(t) = C\ee^{A(t-t_0)}x(t_0) + C\int_{t_0}^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau + Du(t).}$$
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">两大解法对决</span><span>求非齐次响应：时域积分法 vs 拉氏变换法（$t_0=0$ 情形）</span><span class="src">Ch02 P63–P68</span></div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:18%;">方法</th>
+                    <th style="width:46%;">核心公式</th>
+                    <th style="width:36%;">考场适用策略</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>时域卷积法</strong></td>
+                    <td>$x(t) = \ee^{At}x(0) + \int_0^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau$<br><em>（若 $u(t)\equiv u_0$ 为阶跃常值且 $A$ 可逆，可直接用 $\int_0^t \ee^{A\sigma}\dd\sigma = A^{-1}(\ee^{At}-I)$！）</em></td>
+                    <td>题目<strong>已经让你先求出了 $\ee^{At}$</strong>，且输入是阶跃 $1(t)$ 或指数 $\ee^{\alpha t}$ 时，换元 $\sigma=t-\tau$ 积分非常快！</td>
+                  </tr>
+                  <tr>
+                    <td><strong>拉氏变换法</strong></td>
+                    <td>$X(s) = (sI-A)^{-1}x(0) + (sI-A)^{-1}BU(s)$<br>$x(t) = \iLap\bigl[(sI-A)^{-1}(x(0)+BU(s))\bigr]$</td>
+                    <td><strong>没求过 $\ee^{At}$</strong> 或输入是斜坡 $t$、正弦 $\sin\omega t$ 时，直接合在一起做拉氏反变换，免去繁琐分部积分！</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch02/p076.png" alt="例 2.5 非齐次状态方程阶跃响应求解" loading="lazy">
+              <figcaption><strong>图 18：课堂例 2.5——$A=\begin{pmatrix}0&-3\\1&-4\end{pmatrix},\; B=\begin{pmatrix}0\\1\end{pmatrix},\; x(0)=0,\; u(t)=1(t)$，两种方法交叉求解零状态响应</strong> <span class="src">Ch02 P65</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 18 · 例 2.5 完整演算）：</strong>
+              <ul>
+                <li><strong>方法一（时域积分法）</strong>：因为 $x(0)=0$ 且 $u(\tau)\equiv 1$，直接利用例 2.1 的 $\ee^{At}$ 乘以 $B=\begin{pmatrix}0\\1\end{pmatrix}$（即直接挑出 $\ee^{At}$ 的第 2 列！）并换元 $\sigma=t-\tau$：
+                  $$x(t) = \int_0^t \frac{1}{2}\begin{pmatrix}-3\ee^{-\sigma}+3\ee^{-3\sigma} \\ -\ee^{-\sigma}+3\ee^{-3\sigma}\end{pmatrix}\dd\sigma = \left.\begin{pmatrix}\frac{3}{2}\ee^{-\sigma}-\frac{1}{2}\ee^{-3\sigma} \\ \frac{1}{2}\ee^{-\sigma}-\frac{1}{2}\ee^{-3\sigma}\end{pmatrix}\right|_0^t = \begin{pmatrix}-1 + 1.5\ee^{-t} - 0.5\ee^{-3t} \\ 0.5\ee^{-t} - 0.5\ee^{-3t}\end{pmatrix}.$$</li>
+                <li><strong>方法二（拉氏变换法）</strong>：$U(s)=\frac{1}{s}$，于是
+                  $$X(s) = (sI-A)^{-1}B\frac{1}{s} = \frac{1}{s(s+1)(s+3)}\begin{pmatrix}-3 \\ s\end{pmatrix} = \begin{pmatrix}-\dfrac{1}{s} + \dfrac{3/2}{s+1} - \dfrac{1/2}{s+3} \\[6pt] \dfrac{1/2}{s+1} - \dfrac{1/2}{s+3}\end{pmatrix} \xrightarrow{\iLap} \begin{pmatrix}-1 + 1.5\ee^{-t} - 0.5\ee^{-3t} \\ 0.5\ee^{-t} - 0.5\ee^{-3t}\end{pmatrix}.$$</li>
+              </ul>
+              <strong>考场秒检三板斧</strong>：每次算完 $x(t)$ 只需花 5 秒做 3 步检查——① 代 $t=0$ 看是否等于 $x(0)$（此处 $x(0)=(0,0)^\top$ ✓）；② 令 $t\to\infty$（若系统渐近稳定、输入阶跃）看稳态值是否满足 $Ax(\infty)+B=0$（此处 $x(\infty)=(-1,0)^\top$，$-3(0)=0,\; -1-0+1=0$ ✓）；③ 求导检验 $\dot{x}=Ax+Bu$ ✓！
+            </div>
+
+            <!-- ==================== PART 5 (SUPP 1: LTV) ==================== -->
+            <div class="part-label">PART 5 · 了解内容（一）：线性时变系统状态方程的解</div>
+
+            <div class="supp-block" data-title="2.5 线性时变系统状态转移矩阵 Φ(t,t₀)、Peano-Baker 级数与非齐次解" data-src="大纲第 4 条（了解） · Ch02 P70–P88">
+              <h2>2.5 线性时变系统状态方程的解 <span class="src">Ch02 P70–P88</span></h2>
+
+              <figure class="fig">
+                <img src="../assets/figs/ch02/p083.png" alt="线性时变系统状态转移矩阵 Phi(t,t0) 定义" loading="lazy">
+                <figcaption><strong>图 19：线性时变系统 $\dot{x}(t)=A(t)x(t)$ 的齐次解为 $x(t)=\Phi(t,t_0)x(t_0)$，状态转移矩阵显式依赖两个时刻 $t$ 和 $t_0$！</strong> <span class="src">Ch02 P71</span></figcaption>
+              </figure>
+              <div class="fig-explain">
+                <strong>逐图精讲（图 19）：</strong>定常系统满足时间平移不变性，转移矩阵只取决于时间差 $t-t_0$；但时变系统 $A(t)$ 随时间变化，不同起点 $t_0$ 看到的系统参数不同，因此转移矩阵必须写作双变量 $\Phi(t,t_0)$，满足矩阵微分方程：
+                $$\frac{\partial \Phi(t,t_0)}{\partial t} = A(t)\Phi(t,t_0), \qquad \Phi(t_0,t_0) = I.$$
+              </div>
+
+              <div class="box prin">
+                <div class="box-h"><span class="tag">大纲要求：了解</span><span>时变系统 4 大核心要点（Peano-Baker 级数、可交换条件、性质与非齐次解）</span><span class="src">Ch02 P73–P87</span></div>
+                <ol>
+                  <li><strong>何时能直接写成 $\Phi(t,t_0)=\exp\!\left(\int_{t_0}^t A(\tau)\dd\tau\right)$？</strong>
+                    <br><strong>充要条件（可交换条件）</strong>：$A(t)$ 与其积分阵可交换，即 $A(t)\left(\int_{t_0}^t A(\tau)\dd\tau\right) = \left(\int_{t_0}^t A(\tau)\dd\tau\right)A(t)$（充分条件：对任意 $t_1,t_2$ 都有 $A(t_1)A(t_2)=A(t_2)A(t_1)$，如 $A(t)$ 是对角阵、常阵标量倍 $f(t)A_0$ 或课件例 2.6 中的 $A(t)=\begin{pmatrix}0&0\\t^2&0\end{pmatrix}$）。</li>
+                  <li><strong>一般情形：Peano-Baker 无穷积分级数</strong>（通过 $\Phi(t,t_0)=I+\int_{t_0}^t A(\tau)\Phi(\tau,t_0)\dd\tau$ 反复迭代）：
+                    $$\Phi(t,t_0) = I + \int_{t_0}^t A(\tau_1)\dd\tau_1 + \int_{t_0}^t A(\tau_1)\!\left(\int_{t_0}^{\tau_1} A(\tau_2)\dd\tau_2\right)\dd\tau_1 + \dots$$</li>
+                  <li><strong>时变状态转移矩阵 4 条性质</strong>：
+                    <ul>
+                      <li><strong>传递性</strong>：$\Phi(t_2,t_0) = \Phi(t_2,t_1)\Phi(t_1,t_0)$；</li>
+                      <li><strong>自反性</strong>：$\Phi(t,t) = I$；</li>
+                      <li><strong>可逆性</strong>：$\Phi^{-1}(t_1,t_0) = \Phi(t_0,t_1)$；</li>
+                      <li><strong>逆阵导数</strong>：$\dfrac{\dd}{\dd t}\Phi^{-1}(t,t_0) = -\Phi^{-1}(t,t_0)A(t)$。</li>
+                    </ul>
+                  </li>
+                  <li><strong>时变非齐次状态方程的解</strong>（常数变易法，令 $x(t)=\Phi(t,t_0)\xi(t)$）：
+                    $$x(t) = \Phi(t,t_0)x(t_0) + \int_{t_0}^t \Phi(t,\tau)B(\tau)u(\tau)\dd\tau.$$</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- ==================== PART 6 (SUPP 2: DISCRETE & DISCRETIZATION) ==================== -->
+            <div class="part-label">PART 6 · 了解内容（二）：离散系统方程求解与连续系统离散化</div>
+
+            <div class="supp-block" data-title="2.6 线性定常离散方程求解（递推 / Z 变换）与连续系统离散化（含作业 2-9 原图精讲）" data-src="大纲第 5 条（了解） · Ch02 P89–P136 &amp; 作业 2-9">
+              <h2>2.6 离散时间状态方程求解与连续系统的精确 / 近似离散化 <span class="src">Ch02 P89–P136</span></h2>
+
+              <div class="box def">
+                <div class="box-h"><span class="tag">离散求解公式</span><span>线性定常离散系统 $x(k+1)=Gx(k)+Hu(k)$ 的递推解与 Z 变换解</span><span class="src">Ch02 P89–P115</span></div>
+                <ul>
+                  <li><strong>时域递推通解</strong>（离散状态转移矩阵 $\Phi(k)=G^k$）：
+                    $$x(k) = \underbrace{G^k x(0)}_{\text{零输入响应}} + \underbrace{\sum_{j=0}^{k-1} G^{k-1-j}Hu(j)}_{\text{零状态卷积和}} \qquad (k = 1, 2, \dots).$$</li>
+                  <li><strong>Z 变换法</strong>（对应连续拉氏法的完美镜像！）：
+                    $$zX(z) - zx(0) = GX(z) + HU(z) \implies X(z) = (zI-G)^{-1}zx(0) + (zI-G)^{-1}HU(z),$$
+                    $$\hlblue{G^k = \Ztr^{-1}\!\left[(zI-G)^{-1}z\right]} \qquad \text{（⚠️ 千万别漏掉分子上的那个 } z \text{！）}$$</li>
+                </ul>
+              </div>
+
+              <figure class="fig">
+                <img src="../assets/figs/ch02/p143.png" alt="连续时间系统加理想采样器与零阶保持器的离散化原理框图" loading="lazy">
+                <figcaption><strong>图 20：连续系统离散化原理——输入端加理想采样器 + 零阶保持器（ZOH），使 $u(t)\equiv u(kT)$ 在 $[kT,(k+1)T)$ 内保持常值！</strong> <span class="src">Ch02 P120</span></figcaption>
+              </figure>
+              <div class="fig-explain">
+                <strong>逐图精讲（图 20）：</strong>在连续非齐次公式解中令 $t_0=kT,\; t=(k+1)T$，并利用零阶保持器性质 $u(\tau)\equiv u(kT)$（可提到积分号外！），立刻得到计算机数字控制最基础的<strong>精确离散化公式</strong>：
+                $$x\bigl((k+1)T\bigr) = G(T)x(kT) + H(T)u(kT), \qquad y(kT) = Cx(kT) + Du(kT),$$
+                $$\hlpink{G(T) = \ee^{AT}, \qquad H(T) = \left(\int_0^T \ee^{A\tau}\dd\tau\right)B = \left(\int_0^T \ee^{A(T-\tau)}\dd\tau\right)B.}$$
+                （若 $A$ 非奇异，可直接写成 $H(T) = A^{-1}(\ee^{AT}-I)B$；若 $A$ 奇异，必须直接积分 $\ee^{A\tau}$！当采样周期 $T$ 极小时，截取泰勒一阶项即得<strong>小周期近似离散化</strong>：$G(T)\approx I + AT,\; H(T)\approx TB$，同样适用于时变系统 $G(kT)\approx I+TA(kT),\; H(kT)\approx TB(kT)$。）
+              </div>
+
+              <div class="box ex">
+                <div class="box-h"><span class="tag">作业 2-9 精讲</span><span>连续系统结构图精确离散化实战（含原图 2.2）</span><span class="src">作业 2-9</span></div>
+                <p><strong>题目：</strong>有系统如图 2.2 所示，试求其离散化的状态空间表达式。设采样周期分别为 $T=0.1\text{ s}$ 和 $1\text{ s}$，输入 $u_1, u_2$ 为分段常数。</p>
+                <figure class="fig sm" style="margin:12px auto 8px;">
+                  <img src="../assets/figs/hw/fig2_2_block.png" alt="作业 2-9 图 2.2 系统结构图" loading="lazy">
+                  <figcaption><strong>作业原图 2.2：双输入单输出二阶系统结构图</strong> <span class="src">作业 2-9</span></figcaption>
+                </figure>
+                <ol>
+                  <li><strong>建立连续状态空间表达式</strong>：由图 2.2 得 $X_1(s)=\frac{K}{s+1}U_1(s) \implies \dot{x}_1 = -x_1 + Ku_1$；中间积分器得 $\dot{x}_2 = x_1 - u_2$；输出加法器得 $y = 2x_1 + x_2$。即：
+                    $$A = \begin{pmatrix}-1 & 0 \\ 1 & 0\end{pmatrix},\qquad B = \begin{pmatrix}K & 0 \\ 0 & -1\end{pmatrix},\qquad C = \begin{pmatrix}2 & 1\end{pmatrix}.$$</li>
+                  <li><strong>计算 $\ee^{At}$ 与精确离散化矩阵 $G(T), H(T)$</strong>（注意此处 $\det A = 0$，不可用 $A^{-1}$，必须直接积分！）：
+                    $$(sI-A)^{-1} = \begin{pmatrix}s+1 & 0 \\ -1 & s\end{pmatrix}^{-1} = \begin{pmatrix}\dfrac{1}{s+1} & 0 \\[6pt] \dfrac{1}{s}-\dfrac{1}{s+1} & \dfrac{1}{s}\end{pmatrix} \implies \ee^{At} = \begin{pmatrix}\ee^{-t} & 0 \\ 1-\ee^{-t} & 1\end{pmatrix}.$$
+                    故：
+                    $$G(T) = \ee^{AT} = \begin{pmatrix}\ee^{-T} & 0 \\ 1-\ee^{-T} & 1\end{pmatrix},$$
+                    $$H(T) = \left(\int_0^T \begin{pmatrix}\ee^{-\tau} & 0 \\ 1-\ee^{-\tau} & 1\end{pmatrix}\dd\tau\right)\begin{pmatrix}K & 0 \\ 0 & -1\end{pmatrix} = \begin{pmatrix}1-\ee^{-T} & 0 \\ T-1+\ee^{-T} & T\end{pmatrix}\begin{pmatrix}K & 0 \\ 0 & -1\end{pmatrix} = \begin{pmatrix}K(1-\ee^{-T}) & 0 \\ K(T-1+\ee^{-T}) & -T\end{pmatrix}.$$</li>
+                  <li><strong>代入两个采样周期</strong>（离散方程均为 $x(k+1)=G(T)x(k)+H(T)u(k),\; y(k)=(2,\;1)x(k)$）：
+                    <ul>
+                      <li><strong>当 $T = 0.1\text{ s}$</strong>（$\ee^{-0.1}\approx 0.9048$）：
+                        $$G(0.1) = \begin{pmatrix}0.9048 & 0 \\ 0.0952 & 1\end{pmatrix},\qquad H(0.1) = \begin{pmatrix}0.0952K & 0 \\ 0.0048K & -0.1\end{pmatrix};$$</li>
+                      <li><strong>当 $T = 1\text{ s}$</strong>（$\ee^{-1}\approx 0.3679$）：
+                        $$G(1) = \begin{pmatrix}0.3679 & 0 \\ 0.6321 & 1\end{pmatrix},\qquad H(1) = \begin{pmatrix}0.6321K & 0 \\ 0.3679K & -1\end{pmatrix}.$$</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- ==================== PART 7 (WORKED PROBLEMS) ==================== -->
+            <div class="part-label">PART 7 · 本章必刷实战（4 道期末级作业与教材原题精讲）</div>
+            <h2>2.7 4 道必考级实战演练：手算零误差通关第 2 章！ <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <!-- QA 1: HW 2-4(1) -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 1 · 作业 2-4(1)（三种方法求纯虚根矩阵的 $\ee^{At}$）】</strong>
+                已知矩阵 $A = \begin{pmatrix}0 & -1 \\ 4 & 0\end{pmatrix}$，试用<strong>三种不同方法</strong>计算状态转移矩阵 $\ee^{At}$！（并可点击上方交互实验 2 的“作业 2-4(1)”按钮实时观察等幅周期振荡曲线！）
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <p>先一眼看特征值：$\det(\lambda I-A) = \lambda^2 + 4 = 0 \implies \lambda_{1,2} = \pm 2j$（一对共轭纯虚根，对应角频率 $\omega=2$ 的简谐振荡）。</p>
+                  <ol>
+                    <li><strong>方法一：拉普拉斯反变换法（最直白！）</strong>
+                      $$sI - A = \begin{pmatrix}s & 1 \\ -4 & s\end{pmatrix},\qquad (sI-A)^{-1} = \frac{1}{s^2+4}\begin{pmatrix}s & -1 \\ 4 & s\end{pmatrix} = \begin{pmatrix}\dfrac{s}{s^2+2^2} & -\dfrac{1}{2}\cdot\dfrac{2}{s^2+2^2} \\[8pt] 2\cdot\dfrac{2}{s^2+2^2} & \dfrac{s}{s^2+2^2}\end{pmatrix}.$$
+                      逐项查拉氏反变换表得：
+                      $$\ee^{At} = \begin{pmatrix}\cos 2t & -\dfrac{1}{2}\sin 2t \\[6pt] 2\sin 2t & \cos 2t\end{pmatrix}.$$</li>
+                    <li><strong>方法二：凯莱-哈密顿有限项展开法（两行出答案！）</strong>
+                      设 $\ee^{At} = \alpha_0(t)I + \alpha_1(t)A$，代入互异特征值 $\lambda_1=2j,\;\lambda_2=-2j$：
+                      $$\begin{cases}\alpha_0 + 2j\alpha_1 = \ee^{2jt} \\ \alpha_0 - 2j\alpha_1 = \ee^{-2jt}\end{cases} \implies \begin{cases}\alpha_0(t) = \dfrac{\ee^{2jt}+\ee^{-2jt}}{2} = \cos 2t \\[6pt] \alpha_1(t) = \dfrac{\ee^{2jt}-\ee^{-2jt}}{4j} = \dfrac{1}{2}\sin 2t\end{cases}.$$
+                      回代得 $\ee^{At} = \cos(2t)\begin{pmatrix}1&0\\0&1\end{pmatrix} + \dfrac{1}{2}\sin(2t)\begin{pmatrix}0&-1\\4&0\end{pmatrix} = \begin{pmatrix}\cos 2t & -\frac{1}{2}\sin 2t \\ 2\sin 2t & \cos 2t\end{pmatrix}$。</li>
+                    <li><strong>方法三：幂级数定义法（利用 $A^2=-4I$ 分奇偶项求和！）</strong>
+                      算 $A^2 = \begin{pmatrix}0&-1\\4&0\end{pmatrix}\begin{pmatrix}0&-1\\4&0\end{pmatrix} = -4I$，于是 $A^{2k}=(-1)^k 2^{2k}I,\; A^{2k+1}=(-1)^k 2^{2k}A$：
+                      $$\ee^{At} = \sum_{k=0}^\infty \frac{(-1)^k (2t)^{2k}}{(2k)!}I + \frac{1}{2}\sum_{k=0}^\infty \frac{(-1)^k (2t)^{2k+1}}{(2k+1)!}A = \cos(2t)I + \frac{1}{2}\sin(2t)A = \begin{pmatrix}\cos 2t & -\frac{1}{2}\sin 2t \\ 2\sin 2t & \cos 2t\end{pmatrix}.$$
+                      三种方法结果分毫不差！（注：作业 2-4(2) 的 $A=\begin{pmatrix}1&1\\4&1\end{pmatrix}$ 特征值为 $3,-1$，完整三解法可见 <a href="homework.html#ch02-hw">作业全解 2-4</a>。）</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA 2: HW 2-5(1)(2)(3) -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 2 · 作业 2-5(1)(2)(3)（状态转移矩阵合法性两道安检与反求 $A$）】</strong>
+                判断下列矩阵能否作为某线性定常系统的状态转移矩阵？若能，求出相应的系统矩阵 $A$：<br>
+                (1) $\Phi_1(t) = \begin{pmatrix}1 & 0 & 0 \\ 0 & \sin t & \cos t \\ 0 & -\cos t & \sin t\end{pmatrix}$ &emsp;
+                (2) $\Phi_2(t) = \begin{pmatrix}1 & \frac{1}{2}(1-\ee^{-2t}) \\ 0 & \ee^{-2t}\end{pmatrix}$ &emsp;
+                (3) $\Phi_3(t) = \begin{pmatrix}2\ee^{-t}-\ee^{-2t} & 2\ee^{-t}-2\ee^{-2t} \\ \ee^{-t}-\ee^{-2t} & 2\ee^{-t}-\ee^{-2t}\end{pmatrix}$
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <p>牢记<strong>两道安检缺一不可</strong>：① $\Phi(0)=I$；② 算 $A=\dot{\Phi}(0)$ 后验证 $\dot{\Phi}(t)\equiv A\Phi(t)$ 对一切 $t$ 恒成立！</p>
+                  <ol>
+                    <li><strong>(1) 不能</strong>：
+                      代入 $t=0$ 得 $\Phi_1(0) = \begin{pmatrix}1&0&0\\0&0&1\\0&-1&0\end{pmatrix} \ne I_3$，第一道安检直接淘汰！</li>
+                    <li><strong>(2) 能，且 $A = \begin{pmatrix}0 & 1 \\ 0 & -2\end{pmatrix}$</strong>：
+                      <ul>
+                        <li>安检①：$\Phi_2(0) = \begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix} = I_2$（通过）；</li>
+                        <li>求导与候选阵：$\dot{\Phi}_2(t) = \begin{pmatrix}0 & \ee^{-2t} \\ 0 & -2\ee^{-2t}\end{pmatrix} \implies A = \dot{\Phi}_2(0) = \begin{pmatrix}0 & 1 \\ 0 & -2\end{pmatrix}$；</li>
+                        <li>安检②：$A\Phi_2(t) = \begin{pmatrix}0&1\\0&-2\end{pmatrix}\begin{pmatrix}1&\frac{1}{2}(1-\ee^{-2t})\\0&\ee^{-2t}\end{pmatrix} = \begin{pmatrix}0&\ee^{-2t}\\0&-2\ee^{-2t}\end{pmatrix} \equiv \dot{\Phi}_2(t)$（恒等通过！）。</li>
+                      </ul>
+                    </li>
+                    <li><strong>(3) 不能（⚠️ 超级高危陷阱题！）</strong>：
+                      <ul>
+                        <li>安检①：$\Phi_3(0) = \begin{pmatrix}2-1 & 2-2 \\ 1-1 & 2-1\end{pmatrix} = I_2$（第一关通过！千万别在这里直接停笔！）；</li>
+                        <li>求导与候选阵：$\dot{\Phi}_3(t) = \begin{pmatrix}-2\ee^{-t}+2\ee^{-2t} & -2\ee^{-t}+4\ee^{-2t} \\ -\ee^{-t}+2\ee^{-2t} & -2\ee^{-t}+2\ee^{-2t}\end{pmatrix} \implies A = \dot{\Phi}_3(0) = \begin{pmatrix}0 & 2 \\ 1 & 0\end{pmatrix}$；</li>
+                        <li>安检②：算 $A\Phi_3(t)$ 的 $(1,1)$ 元素为 $2(\ee^{-t}-\ee^{-2t})$，而 $\dot{\Phi}_{3,11}(t) = -2(\ee^{-t}-\ee^{-2t})$，<strong>两者互为相反数（不相等！）</strong>！（也可验行列式：$\det\Phi_3(t) = (2\ee^{-t}-\ee^{-2t})^2 - 2(\ee^{-t}-\ee^{-2t})^2 = 2\ee^{-2t}-\ee^{-4t}$，不是单指数 $\ee^{\tr(A)t}=1$！）故<strong>不能</strong>作为线性定常状态转移矩阵！</li>
+                      </ul>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA 3: Textbook 2-6 -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 3 · 刘豹教材好题 2-6（非齐次状态方程完整阶跃响应——零输入 + 零状态 + 输出响应）】</strong>
+                已知线性定常系统：
+                $$\dot{x} = \begin{pmatrix}0 & 1 \\ -2 & -3\end{pmatrix}x + \begin{pmatrix}0 \\ 1\end{pmatrix}u,\qquad y = \begin{pmatrix}1 & 0\end{pmatrix}x,$$
+                初始状态 $x(0) = \begin{pmatrix}1 \\ 0\end{pmatrix}$，输入为单位阶跃函数 $u(t) = 1(t)\;(t\ge 0)$。求系统的状态转移矩阵 $\ee^{At}$、零输入响应 $x_{zi}(t)$、零状态响应 $x_{zs}(t)$、状态全响应 $x(t)$ 及输出响应 $y(t)$（并用拉氏变换法交叉验算）。
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <ol>
+                    <li><strong>求状态转移矩阵 $\ee^{At}$</strong>：
+                      $$sI - A = \begin{pmatrix}s & -1 \\ 2 & s+3\end{pmatrix},\qquad \det(sI-A) = s^2+3s+2 = (s+1)(s+2),$$
+                      $$(sI-A)^{-1} = \frac{1}{(s+1)(s+2)}\begin{pmatrix}s+3 & 1 \\ -2 & s\end{pmatrix} = \begin{pmatrix}\dfrac{2}{s+1}-\dfrac{1}{s+2} & \dfrac{1}{s+1}-\dfrac{1}{s+2} \\[8pt] -\dfrac{2}{s+1}+\dfrac{2}{s+2} & -\dfrac{1}{s+1}+\dfrac{2}{s+2}\end{pmatrix},$$
+                      $$\ee^{At} = \iLap\bigl[(sI-A)^{-1}\bigr] = \begin{pmatrix}2\ee^{-t}-\ee^{-2t} & \ee^{-t}-\ee^{-2t} \\ -2\ee^{-t}+2\ee^{-2t} & -\ee^{-t}+2\ee^{-2t}\end{pmatrix}.$$</li>
+                    <li><strong>零输入响应（自由运动）</strong>：
+                      $$x_{zi}(t) = \ee^{At}x(0) = \begin{pmatrix}2\ee^{-t}-\ee^{-2t} \\ -2\ee^{-t}+2\ee^{-2t}\end{pmatrix}.$$</li>
+                    <li><strong>零状态响应（强迫运动）</strong>：换元 $\sigma = t-\tau$，因 $B=(0,1)^\top$ 只抽取 $\ee^{A\sigma}$ 的第 2 列且 $u(\tau)\equiv 1$：
+                      $$x_{zs}(t) = \int_0^t \ee^{A\sigma}B\,\dd\sigma = \int_0^t \begin{pmatrix}\ee^{-\sigma}-\ee^{-2\sigma} \\ -\ee^{-\sigma}+2\ee^{-2\sigma}\end{pmatrix}\dd\sigma = \left.\begin{pmatrix}-\ee^{-\sigma}+\frac{1}{2}\ee^{-2\sigma} \\ \ee^{-\sigma}-\ee^{-2\sigma}\end{pmatrix}\right|_0^t = \begin{pmatrix}\dfrac{1}{2}-\ee^{-t}+\dfrac{1}{2}\ee^{-2t} \\[6pt] \ee^{-t}-\ee^{-2t}\end{pmatrix}.$$</li>
+                    <li><strong>状态全响应与输出响应</strong>：
+                      $$x(t) = x_{zi}(t) + x_{zs}(t) = \begin{pmatrix}\dfrac{1}{2} + \ee^{-t} - \dfrac{1}{2}\ee^{-2t} \\[6pt] -\ee^{-t} + \ee^{-2t}\end{pmatrix},\qquad y(t) = Cx(t) = x_1(t) = \frac{1}{2} + \ee^{-t} - \frac{1}{2}\ee^{-2t}\quad (t\ge 0).$$</li>
+                    <li><strong>拉氏变换法一步验算</strong>：
+                      $$X(s) = (sI-A)^{-1}\bigl(x(0)+BU(s)\bigr) = \frac{1}{(s+1)(s+2)}\begin{pmatrix}s+3&1\\-2&s\end{pmatrix}\begin{pmatrix}1\\1/s\end{pmatrix} = \begin{pmatrix}\dfrac{s^2+3s+1}{s(s+1)(s+2)} \\[8pt] \dfrac{-1}{(s+1)(s+2)}\end{pmatrix} = \begin{pmatrix}\dfrac{1/2}{s}+\dfrac{1}{s+1}-\dfrac{1/2}{s+2} \\[8pt] -\dfrac{1}{s+1}+\dfrac{1}{s+2}\end{pmatrix},$$
+                      反变换得完全一致的 $x(t)$！且 $x(0)=(1,0)^\top$ ✓，$x(\infty)=(1/2,0)^\top$ ✓！</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA 4: HW 2-3 -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 4 · 作业 2-3（3×3 重根友矩阵：拉氏反变换法求 $\ee^{At}$ 的神级降维技巧）】</strong>
+                已知矩阵 $A = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ 2 & -5 & 4\end{pmatrix}$，试用拉普拉斯反变换法求 $\ee^{At}$。
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <p><strong>零基础提速大招（友阵求导省 80% 计算量！）</strong>：本题伴随阵共有 9 个分式，若 9 个全分别做部分分式展开极易算错！只需算出<strong> 1 个母函数</strong> $f(t)=\iLap\bigl[\frac{1}{(s-1)^2(s-2)}\bigr]$，由于 $f(0)=f'(0)=0$，乘 $s$ 就等价于对 $t$ 求一阶导、乘 $s^2$ 就等价于求二阶导，3 秒钟线性组合出全部 9 个元素！</p>
+                  <ol>
+                    <li><strong>求特征多项式与伴随矩阵</strong>：
+                      $$sI - A = \begin{pmatrix}s & -1 & 0 \\ 0 & s & -1 \\ -2 & 5 & s-4\end{pmatrix},\qquad \det(sI-A) = s^3 - 4s^2 + 5s - 2 = (s-1)^2(s-2).$$
+                      逐个算代数余子式并转置，得：
+                      $$\adj(sI-A) = \begin{pmatrix}s^2-4s+5 & s-4 & 1 \\ 2 & s^2-4s & s \\ 2s & 2-5s & s^2\end{pmatrix}.$$
+                      （快检：$(sI-A)\cdot\adj(sI-A)$ 第 1 行第 1 列 $= s(s^2-4s+5)-2 = s^3-4s^2+5s-2=\det(sI-A)$ ✓！）</li>
+                    <li><strong>计算 3 个基本反变换（重根留数展开 + 求导法则）</strong>：
+                      设 $\dfrac{1}{(s-1)^2(s-2)} = \dfrac{c_1}{s-1} + \dfrac{c_2}{(s-1)^2} + \dfrac{c_3}{s-2}$：
+                      <br>• $c_2 = \left.\frac{1}{s-2}\right|_{s=1} = -1$；
+                      <br>• $c_3 = \left.\frac{1}{(s-1)^2}\right|_{s=2} = 1$；
+                      <br>• 令 $s=0$ 得 $-\frac{1}{2} = -c_1 + c_2 - \frac{1}{2}c_3 \implies c_1 = -1$。
+                      <br>因此得到 3 个核心基函数：
+                      <ul>
+                        <li>$f_0(t) = \iLap\!\left[\dfrac{1}{(s-1)^2(s-2)}\right] = -\ee^t - t\ee^t + \ee^{2t}$；</li>
+                        <li>$f_1(t) = \iLap\!\left[\dfrac{s}{(s-1)^2(s-2)}\right] = f_0'(t) = -2\ee^t - t\ee^t + 2\ee^{2t}$；</li>
+                        <li>$f_2(t) = \iLap\!\left[\dfrac{s^2}{(s-1)^2(s-2)}\right] = f_1'(t) = -3\ee^t - t\ee^t + 4\ee^{2t}$。</li>
+                      </ul>
+                    </li>
+                    <li><strong>线性组合一步写出全部 9 个元素</strong>（把 $\adj(sI-A)$ 中的 $1, s, s^2$ 直接替换成 $f_0, f_1, f_2$！）：
+                      <ul>
+                        <li>$(1,1)$：$f_2 - 4f_1 + 5f_0 = (-3+8-5)\ee^t + (-1+4-5)t\ee^t + (4-8+5)\ee^{2t} = -2t\ee^t + \ee^{2t}$；</li>
+                        <li>$(1,2)$：$f_1 - 4f_0 = 2\ee^t + 3t\ee^t - 2\ee^{2t}$；&emsp; $(1,3)$：$f_0 = -\ee^t - t\ee^t + \ee^{2t}$；</li>
+                        <li>$(2,1)$：$2f_0 = -2\ee^t - 2t\ee^t + 2\ee^{2t}$；&emsp; $(2,2)$：$f_2-4f_1 = 5\ee^t + 3t\ee^t - 4\ee^{2t}$；&emsp; $(2,3)$：$f_1 = -2\ee^t - t\ee^t + 2\ee^{2t}$；</li>
+                        <li>$(3,1)$：$2f_1 = -4\ee^t - 2t\ee^t + 4\ee^{2t}$；&emsp; $(3,2)$：$2f_0-5f_1 = 8\ee^t + 3t\ee^t - 8\ee^{2t}$；&emsp; $(3,3)$：$f_2 = -3\ee^t - t\ee^t + 4\ee^{2t}$。</li>
+                      </ul>
+                      整理为最终矩阵：
+                      $$\ee^{At} = \begin{pmatrix}
+                        -2t\ee^t + \ee^{2t} & (2+3t)\ee^t - 2\ee^{2t} & (-1-t)\ee^t + \ee^{2t} \\
+                        (-2-2t)\ee^t + 2\ee^{2t} & (5+3t)\ee^t - 4\ee^{2t} & (-2-t)\ee^t + 2\ee^{2t} \\
+                        (-4-2t)\ee^t + 4\ee^{2t} & (8+3t)\ee^t - 8\ee^{2t} & (-3-t)\ee^t + 4\ee^{2t}
+                      \end{pmatrix}.$$
+                      <strong>友阵终极秒检</strong>：观察第 2 行正好是第 1 行的导数、第 3 行正好是第 2 行的导数，且 $t=0$ 时为 $I_3$，$\dot{\Phi}(0)=A$，100% 精确无误！</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <div class="tldr">
+              <strong>第 2 章一句话通关：</strong>齐次解 $x=\ee^{At}x(0)$，非齐次解 $x=\ee^{At}x(0)+\int_0^t\ee^{A(t-\tau)}Bu(\tau)\dd\tau$（或拉氏法一步合算）；求 $\ee^{At}$ 牢记<strong>拉氏法通杀 + 凯莱-哈密顿（重根对 $\lambda$ 求导）速算 + 约当块 $\ee^{\lambda t}\begin{pmatrix}1&t\\0&1\end{pmatrix}$</strong>；检验合法 $\Phi(t)$ 必须双检<strong>$\Phi(0)=I$ 与 $\dot{\Phi}(t)\equiv A\Phi(t)$</strong>！学会了“怎么解系统”，下一章我们马上直击现代控制最核心的灵魂问题——“系统到底管不管得住、看看得清”：<a href="03.html">第 3 章：线性控制系统的能控性与能观性 →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

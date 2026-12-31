@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 1–6 章作业全解 + 教材精选好题宝典 · 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/widgets.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">COMPLETE HOMEWORK SOLUTIONS &amp; TEXTBOOK GEMS · CH 01–06</div>
+            <h1>第 1–6 章作业习题册全解 + 刘豹教材精选好题宝典</h1>
+            <p class="lead">
+              期末复习大纲明确写着：<strong>“题型同平时作业，共七道题，内容覆盖 1–6 章主要知识点。”</strong>本页完整收录《现代控制理论》第 1–6 章<strong>全部作业原题与原图</strong>，并在每章精准补充<strong>精选自刘豹《现代控制理论（第 3 版）》的 10 道高危考纲好题</strong>（专门填补作业未覆盖、但考纲红线要求“掌握”的题型：克拉索夫斯基法、MIMO 状态反馈积分型解耦、单摆平衡点、零极点对消、含参能控能观等）。每道题均采用<strong>先思考、再展开</strong>的零基础卡片，带“审题思路 + 逐行验算”，刷完本页即可直奔考场！
+            </p>
+            <div class="chips">
+              <span class="chip">完整覆盖 1–6 章全部平时作业</span>
+              <span class="chip">嵌入全部 7 张原题插图</span>
+              <span class="chip" style="background:var(--ex-bg);color:var(--ex);">📚 含 10 道刘豹第 3 版教材精选好题</span>
+              <span class="chip">逐行演算 · 交叉验算</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn primary" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">点击任意题目卡片下方按钮单独展开解析 · 点击任意原图全屏放大</span>
+            </div>
+
+            <!-- ==================== CHAPTER 1 ==================== -->
+            <div class="part-label">CHAPTER 01 · 控制系统的状态空间表达式</div>
+            <h2 id="ch01-hw">第 1 章 作业全解（1-2, 1-4, 1-5, 1-9）+ 教材精选 1-6 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <div class="qa hidden">
+              <div class="q">【作业 1-2】有电路如图 1.28 所示。以电压 $u(t)$ 为输入量，求以电感内的电流和电容上的电压作为状态变量的状态方程，和以电阻 $R_2$ 上的电压作为输出量的输出方程。
+                <figure class="fig sm" style="margin:12px auto 4px;">
+                  <img src="../assets/figs/hw/fig1_28_circuit.png" alt="图 1.28 电路图" loading="lazy">
+                  <figcaption>图 1.28 作业 1-2 原电路图</figcaption>
+                </figure>
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：物理电路建模铁律——<strong>电感电流 $i_L$、电容电压 $u_C$ 就是状态变量</strong>！本题共有 3 个独立储能元件（$L_1, L_2, C$），所以是 <strong>3 阶系统</strong>。分别对左网孔列 KVL、右网孔列 KVL、节点 $a$ 列 KCL，就能直接把 $\dot{i}_1,\dot{i}_2,\dot{u}_C$ 各自孤立到等号左边！</p>
+                <ol>
+                  <li><strong>选取状态变量</strong>：设 $x_1 = i_1,\; x_2 = i_2,\; x_3 = u_C$，输入为 $u(t)$，输出为 $y = u_{R_2} = R_2 i_2$。</li>
+                  <li><strong>列写三大电路定律</strong>：
+                    <ul>
+                      <li>左回路 KVL：$u(t) = R_1 i_1 + L_1 \dfrac{\dd i_1}{\dd t} + u_C \;\Longrightarrow\; \dot{x}_1 = -\dfrac{R_1}{L_1}x_1 - \dfrac{1}{L_1}x_3 + \dfrac{1}{L_1}u$；</li>
+                      <li>右回路 KVL：$u_C = L_2 \dfrac{\dd i_2}{\dd t} + R_2 i_2 \;\Longrightarrow\; \dot{x}_2 = -\dfrac{R_2}{L_2}x_2 + \dfrac{1}{L_2}x_3$；</li>
+                      <li>节点 $a$ KCL：$i_1 = C\dfrac{\dd u_C}{\dd t} + i_2 \;\Longrightarrow\; \dot{x}_3 = \dfrac{1}{C}x_1 - \dfrac{1}{C}x_2$。</li>
+                    </ul>
+                  </li>
+                  <li><strong>整理为矩阵形式</strong>：
+                    $$\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2 \\ \dot{x}_3\end{pmatrix} = \begin{pmatrix}-\dfrac{R_1}{L_1} & 0 & -\dfrac{1}{L_1} \\[6pt] 0 & -\dfrac{R_2}{L_2} & \dfrac{1}{L_2} \\[6pt] \dfrac{1}{C} & -\dfrac{1}{C} & 0\end{pmatrix}\begin{pmatrix}x_1 \\ x_2 \\ x_3\end{pmatrix} + \begin{pmatrix}\dfrac{1}{L_1} \\[6pt] 0 \\[6pt] 0\end{pmatrix}u,\qquad y = \begin{pmatrix}0 & R_2 & 0\end{pmatrix}\begin{pmatrix}x_1 \\ x_2 \\ x_3\end{pmatrix}$$
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 1-4】两输入 $u_1$、$u_2$，两输出 $y_1$、$y_2$ 的系统，其模拟结构图如图 1.30 所示，试求其状态空间表达式和传递函数阵。
+                <figure class="fig sm" style="margin:12px auto 4px;">
+                  <img src="../assets/figs/hw/fig1_30_mimo.png" alt="图 1.30 双输入—双输出系统模拟结构图" loading="lazy">
+                  <figcaption>图 1.30 作业 1-4 原模拟结构图</figcaption>
+                </figure>
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：看图建模口诀——<strong>“每个积分器 $\int$ 的输出标成 $x_i$，它的输入就是 $\dot{x}_i$”</strong>！图中有 4 个积分器，故系统为 4 阶。求 $2\times 2$ 传递函数阵时，直接对 4 条拉氏代数方程消元化为 $2\times 2$ 线性方程组用克莱姆法则，比硬算 $4\times 4$ 伴随矩阵快 10 倍且绝不出错！</p>
+                <ol>
+                  <li><strong>标注状态变量并读出状态方程</strong>：
+                    设右上积分器输出为 $x_1$（即 $y_1=x_1$），左上积分器输出为 $x_2$；右下积分器输出为 $x_3$（即 $y_2=x_3$），左下积分器输出为 $x_4$。逐个核对各加法器正负号：
+                    $$\begin{cases}
+                      \dot{x}_1 = x_2 \\
+                      \dot{x}_2 = -a_2 x_1 - a_1 x_2 - a_6 x_4 + b_1 u_1 \\
+                      \dot{x}_3 = x_1 + x_4 \\
+                      \dot{x}_4 = -a_5 x_2 - a_4 x_3 - a_3 x_4 + b_2 u_2
+                    \end{cases},\qquad \begin{pmatrix}y_1 \\ y_2\end{pmatrix} = \begin{pmatrix}1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0\end{pmatrix}x$$
+                    矩阵形式为：
+                    $$\dot{x} = \begin{pmatrix}0 & 1 & 0 & 0 \\ -a_2 & -a_1 & 0 & -a_6 \\ 1 & 0 & 0 & 1 \\ 0 & -a_5 & -a_4 & -a_3\end{pmatrix}x + \begin{pmatrix}0 & 0 \\ b_1 & 0 \\ 0 & 0 \\ 0 & b_2\end{pmatrix}\begin{pmatrix}u_1 \\ u_2\end{pmatrix}$$
+                  </li>
+                  <li><strong>求传递函数阵 $W(s) = C(sI-A)^{-1}B$</strong>：零初始条件下取拉氏变换：
+                    由第 1、3 式得 $X_2(s) = sX_1(s)$，$X_4(s) = sX_3(s) - X_1(s)$。代回第 2、4 式（注意 $Y_1=X_1,\; Y_2=X_3$）：
+                    $$\begin{cases}
+                      (s^2 + a_1 s + a_2 - a_6)Y_1(s) + a_6 s\, Y_2(s) = b_1 U_1(s) \\
+                      \bigl[(a_5 - 1)s - a_3\bigr]Y_1(s) + (s^2 + a_3 s + a_4)Y_2(s) = b_2 U_2(s)
+                    \end{cases}$$
+                    记特征多项式 $\Delta(s) = (s^2 + a_1 s + a_2 - a_6)(s^2 + a_3 s + a_4) - a_6 s\bigl[(a_5 - 1)s - a_3\bigr]$，用 $2\times 2$ 矩阵求逆立得：
+                    $$W(s) = \frac{1}{\Delta(s)}\begin{pmatrix} b_1(s^2 + a_3 s + a_4) & -a_6 b_2 s \\[6pt] b_1\bigl[(1 - a_5)s + a_3\bigr] & b_2(s^2 + a_1 s + a_2 - a_6) \end{pmatrix}$$
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 1-5】系统的动态特性由下列微分方程描述：<br>
+                (1) $\dddot{y} + 5\ddot{y} + 7\dot{y} + 3y = \dot{u} + 2u$<br>
+                (2) $\dddot{y} + 5\ddot{y} + 7\dot{y} + 3y = \ddot{u} + 3\dot{u} + 2u$<br>
+                列写其相应的状态空间表达式，并画出相应的模拟结构图。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：两题右边都含有输入的导数（即传递函数<strong>有零点</strong>），且分子阶次 $m &lt; n=3$，所以无直接穿透项 $D=0$！直接采用<strong>第一能控标准形（直接分解法）</strong>：分母系数取反放 $A$ 底行 $[-3,-7,-5]$，分子系数按升幂放 $C$ 行向量！</p>
+                <ul>
+                  <li><strong>(1) $W(s) = \dfrac{s+2}{s^3+5s^2+7s+3}$</strong>（$b_0=2,\; b_1=1,\; b_2=0$）：
+                    $$\dot{x} = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ -3 & -7 & -5\end{pmatrix}x + \begin{pmatrix}0 \\ 0 \\ 1\end{pmatrix}u,\qquad y = \begin{pmatrix}2 & 1 & 0\end{pmatrix}x$$
+                    <strong>结构图画法</strong>：3 个积分器串联（从右向左输出依次为 $x_1, x_2, x_3$）；输入 $u$ 与三条负反馈支路 $-3x_1, -7x_2, -5x_3$ 汇入最左加法器进入第 3 个积分器；输出 $y$ 由 $2x_1 + 1\cdot x_2$ 相加引出。</li>
+                  <li><strong>(2) $W(s) = \dfrac{s^2+3s+2}{s^3+5s^2+7s+3}$</strong>（$b_0=2,\; b_1=3,\; b_2=1$）：
+                    $$\dot{x} = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ -3 & -7 & -5\end{pmatrix}x + \begin{pmatrix}0 \\ 0 \\ 1\end{pmatrix}u,\qquad y = \begin{pmatrix}2 & 3 & 1\end{pmatrix}x$$
+                    <strong>结构图画法</strong>：状态反馈链与 (1) 完全相同，仅输出加法器改为 $y = 2x_1 + 3x_2 + x_3$。
+                    <br>（💡 进阶提示：因 $s^3+5s^2+7s+3=(s+1)^2(s+3)$ 且 $s^2+3s+2=(s+1)(s+2)$，若先对消公共因子 $(s+1)$ 可得到 2 阶最小实现，但由原 3 阶微分方程直接实现时应保留 3 阶能控标准形！）</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 1-9】试将下列状态空间表达式化成约旦标准型（并联分解）：<br>
+                (1) $\begin{pmatrix}\dot{x}_1\\\dot{x}_2\end{pmatrix} = \begin{pmatrix}-2&1\\1&-2\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix} + \begin{pmatrix}0\\1\end{pmatrix}u,\quad y=(1,\;0)x$<br>
+                (2) $\begin{pmatrix}\dot{x}_1\\\dot{x}_2\\\dot{x}_3\end{pmatrix} = \begin{pmatrix}4&1&-2\\1&0&2\\1&-1&3\end{pmatrix}\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix} + \begin{pmatrix}3&1\\2&7\\5&3\end{pmatrix}u,\quad \begin{pmatrix}y_1\\y_2\end{pmatrix} = \begin{pmatrix}1&2&0\\0&1&1\end{pmatrix}x$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：化约当标准形四步走——① 解特征方程 $\det(\lambda I-A)=0$；② 求特征向量（遇到重根若特征向量不够，解广义链 $(A-\lambda I)p_{\text{广}}=p_{\text{特}}$）；③ 拼 $P$ 并求 $P^{-1}$；④ 算 $\bar{A}=P^{-1}AP,\;\bar{B}=P^{-1}B,\;\bar{C}=CP$！</p>
+                <p><strong>(1) 相异实根（对角形）</strong>：</p>
+                <ul>
+                  <li>$\det(\lambda I-A) = (\lambda+2)^2-1 = (\lambda+1)(\lambda+3)=0 \implies \lambda_1=-1,\; \lambda_2=-3$。</li>
+                  <li>$\lambda_1=-1$：$(A+I)p_1=\begin{pmatrix}-1&1\\1&-1\end{pmatrix}p_1=0 \implies p_1=\begin{pmatrix}1\\1\end{pmatrix}$；
+                    $\lambda_2=-3$：$(A+3I)p_2=\begin{pmatrix}1&1\\1&1\end{pmatrix}p_2=0 \implies p_2=\begin{pmatrix}1\\-1\end{pmatrix}$。</li>
+                  <li>令 $x=P\bar{x}$，$P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$，$P^{-1}=\frac{1}{2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$：
+                    $$\dot{\bar{x}} = \begin{pmatrix}-1 & 0 \\ 0 & -3\end{pmatrix}\bar{x} + \begin{pmatrix}1/2 \\ -1/2\end{pmatrix}u,\qquad y = \begin{pmatrix}1 & 1\end{pmatrix}\bar{x}$$
+                  </li>
+                </ul>
+                <p><strong>(2) 含二重根约当块（必考重头戏！）</strong>：</p>
+                <ul>
+                  <li>求特征值：$\det(\lambda I-A) = \det\begin{pmatrix}\lambda-4&-1&2\\-1&\lambda&-2\\-1&1&\lambda-3\end{pmatrix}$。第 2 行减第 3 行提取 $(\lambda-1)$ 得：
+                    $$(\lambda-1)\det\begin{pmatrix}\lambda-4&-1&2\\0&1&-1\\-1&1&\lambda-3\end{pmatrix} = (\lambda-1)[(\lambda-4)(\lambda-2)+1] = (\lambda-1)(\lambda-3)^2 = 0$$
+                    故 $\lambda_1=1,\;\lambda_2=\lambda_3=3$（迹检验：$4+0+3=7=1+3+3$；行列式检验：$\det A=9=1\times 3^2$）。</li>
+                  <li>$\lambda_1=1$：$(A-I)p_1=\begin{pmatrix}3&1&-2\\1&-1&2\\1&-1&2\end{pmatrix}p_1=0 \implies p_1=\begin{pmatrix}0\\2\\1\end{pmatrix}$。</li>
+                  <li>$\lambda_{2,3}=3$：$A-3I=\begin{pmatrix}1&1&-2\\1&-3&2\\1&-1&0\end{pmatrix}$，秩为 2，只有 1 个线性无关特征向量 $p_2=\begin{pmatrix}1\\1\\1\end{pmatrix}$。</li>
+                  <li>求广义特征向量 $(A-3I)p_3 = p_2$：解 $\begin{cases}a+b-2c=1\\a-3b+2c=1\\a-b=1\end{cases}$，取 $b=0$ 立得 $a=1,c=0$，即 $p_3=\begin{pmatrix}1\\0\\0\end{pmatrix}$（验算 $Ap_3=(4,1,1)^\top=3p_3+p_2$！）。</li>
+                  <li>拼变换阵 $P=\begin{pmatrix}0&1&1\\2&1&0\\1&1&0\end{pmatrix}$（$\det P=1$），求逆得 $P^{-1}=\begin{pmatrix}0&1&-1\\0&-1&2\\1&1&-2\end{pmatrix}$：
+                    $$\bar{A} = P^{-1}AP = \begin{pmatrix}1 & 0 & 0 \\ 0 & 3 & 1 \\ 0 & 0 & 3\end{pmatrix},\quad \bar{B} = P^{-1}B = \begin{pmatrix}-3 & 4 \\ 8 & -1 \\ -5 & 2\end{pmatrix},\quad \bar{C} = CP = \begin{pmatrix}4 & 3 & 1 \\ 3 & 2 & 0\end{pmatrix}$$
+                  </li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 1-6】已知传递函数 $W(s) = \dfrac{10(s-1)}{s(s+1)(s+3)}$，试求其约旦标准形（并联分解）状态空间实现，并说明模拟结构图画法。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：由传递函数直接写约当/对角标准形，不需要先化能控标准形再算特征向量！直接做<strong>部分分式展开（留数法）</strong>一步到位！</p>
+                <ol>
+                  <li><strong>部分分式展开</strong>（3 个互异实极点 $0, -1, -3$）：
+                    $$W(s) = \frac{c_1}{s} + \frac{c_2}{s+1} + \frac{c_3}{s+3}$$
+                    用遮盖法求留数：
+                    $$c_1 = \left.\frac{10(s-1)}{(s+1)(s+3)}\right|_{s=0} = -\frac{10}{3},\qquad c_2 = \left.\frac{10(s-1)}{s(s+3)}\right|_{s=-1} = \frac{-20}{-2} = 10,\qquad c_3 = \left.\frac{10(s-1)}{s(s+1)}\right|_{s=-3} = \frac{-40}{6} = -\frac{20}{3}$$
+                  </li>
+                  <li><strong>直接写出对角（约旦）标准形实现</strong>：
+                    $$\dot{x} = \begin{pmatrix}0 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -3\end{pmatrix}x + \begin{pmatrix}1 \\ 1 \\ 1\end{pmatrix}u,\qquad y = \begin{pmatrix}-\dfrac{10}{3} & 10 & -\dfrac{20}{3}\end{pmatrix}x$$
+                    <strong>结构图</strong>：3 条完全独立的并联支路——输入 $u$ 同时送入三个一阶环节 $\frac{1}{s}$、$\frac{1}{s+1}$（积分器配 $-1$ 反馈）、$\frac{1}{s+3}$（积分器配 $-3$ 反馈），各自输出 $x_1, x_2, x_3$ 分别乘以增益 $-\frac{10}{3}, 10, -\frac{20}{3}$ 后在输出加法器相加即得 $y$。</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <!-- ==================== CHAPTER 2 ==================== -->
+            <div class="part-label">CHAPTER 02 · 控制系统状态空间表达式的解</div>
+            <h2 id="ch02-hw">第 2 章 作业全解（2-3, 2-4, 2-5, 2-9）+ 教材精选 2-6 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <div class="qa hidden">
+              <div class="q">【作业 2-3】已知矩阵 $A = \begin{pmatrix}0&1&0\\0&0&1\\2&-5&4\end{pmatrix}$，试用拉氏反变换法求 $\ee^{At}$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：3 阶友阵求 $\ee^{At}$ 用拉氏反变换 $\ee^{At}=\iLap[(sI-A)^{-1}]$ 最稳！窍门：先算出 $\frac{1}{(s-1)^2(s-2)},\;\frac{s}{(s-1)^2(s-2)},\;\frac{s^2}{(s-1)^2(s-2)}$ 三个基本反变换，其余 9 个元素全都是它们的线性组合，且第 2 行必是第 1 行的导数、第 3 行必是第 2 行的导数（友阵神级自检技巧！）</p>
+                <ol>
+                  <li><strong>求特征多项式与伴随矩阵</strong>：
+                    $$sI - A = \begin{pmatrix}s & -1 & 0 \\ 0 & s & -1 \\ -2 & 5 & s-4\end{pmatrix},\qquad \det(sI-A) = s^3 - 4s^2 + 5s - 2 = (s-1)^2(s-2)$$
+                    逐个算代数余子式并转置得：
+                    $$\adj(sI-A) = \begin{pmatrix}s^2-4s+5 & s-4 & 1 \\ 2 & s^2-4s & s \\ 2s & 2-5s & s^2\end{pmatrix}$$
+                  </li>
+                  <li><strong>3 个基础部分分式反变换</strong>：
+                    <ul>
+                      <li>$\iLap\!\left[\dfrac{1}{(s-1)^2(s-2)}\right] = \iLap\!\left[\dfrac{-1}{s-1}-\dfrac{1}{(s-1)^2}+\dfrac{1}{s-2}\right] = -\ee^t - t\ee^t + \ee^{2t}$；</li>
+                      <li>$\iLap\!\left[\dfrac{s}{(s-1)^2(s-2)}\right] = \dfrac{\dd}{\dd t}(-\ee^t - t\ee^t + \ee^{2t}) = -2\ee^t - t\ee^t + 2\ee^{2t}$；</li>
+                      <li>$\iLap\!\left[\dfrac{s^2}{(s-1)^2(s-2)}\right] = \dfrac{\dd}{\dd t}(-2\ee^t - t\ee^t + 2\ee^{2t}) = -3\ee^t - t\ee^t + 4\ee^{2t}$。</li>
+                    </ul>
+                  </li>
+                  <li><strong>线性组合得全部 9 个元素</strong>：
+                    $$\ee^{At} = \begin{pmatrix}
+                      -2t\ee^t + \ee^{2t} & 2\ee^t + 3t\ee^t - 2\ee^{2t} & -\ee^t - t\ee^t + \ee^{2t} \\
+                      -2\ee^t - 2t\ee^t + 2\ee^{2t} & 5\ee^t + 3t\ee^t - 4\ee^{2t} & -2\ee^t - t\ee^t + 2\ee^{2t} \\
+                      -4\ee^t - 2t\ee^t + 4\ee^{2t} & 8\ee^t + 3t\ee^t - 8\ee^{2t} & -3\ee^t - t\ee^t + 4\ee^{2t}
+                    \end{pmatrix}$$
+                    （自检：$t=0$ 恰为单位阵 $I_3$；对 $t$ 求导后令 $t=0$ 恰得原阵 $A$，100% 精确！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 2-4】用<strong>三种方法</strong>计算以下矩阵指数函数 $\ee^{At}$：<br>
+                (1) $A = \begin{pmatrix}0&-1\\4&0\end{pmatrix}$ &emsp;&emsp; (2) $A = \begin{pmatrix}1&1\\4&1\end{pmatrix}$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：第 2 章必考“多法求 $\ee^{At}$”！这里给出最实用的<strong>法一：拉氏反变换法</strong>、<strong>法二：凯莱-哈密顿有限项法</strong>、<strong>法三：幂级数定义法（或约当对角化法）</strong>，三种方法交叉验证！</p>
+                <p><strong>(1) $A = \begin{pmatrix}0&-1\\4&0\end{pmatrix}$</strong>（特征值 $\lambda_{1,2} = \pm 2j$）：</p>
+                <ul>
+                  <li><strong>法一（拉氏反变换法）</strong>：$(sI-A)^{-1} = \begin{pmatrix}s&1\\-4&s\end{pmatrix}^{-1} = \dfrac{1}{s^2+4}\begin{pmatrix}s&-1\\4&s\end{pmatrix} \xrightarrow{\iLap} \begin{pmatrix}\cos 2t & -\frac{1}{2}\sin 2t \\ 2\sin 2t & \cos 2t\end{pmatrix}$。</li>
+                  <li><strong>法二（凯莱-哈密顿法）</strong>：设 $\ee^{At} = \alpha_0 I + \alpha_1 A$，代入 $\lambda = \pm 2j$ 得 $\begin{cases}\alpha_0+2j\alpha_1=\ee^{2jt}\\\alpha_0-2j\alpha_1=\ee^{-2jt}\end{cases} \implies \alpha_0=\cos 2t,\;\alpha_1=\frac{1}{2}\sin 2t$，回代得 $\ee^{At} = \begin{pmatrix}\cos 2t & -\frac{1}{2}\sin 2t \\ 2\sin 2t & \cos 2t\end{pmatrix}$。</li>
+                  <li><strong>法三（幂级数法）</strong>：算得 $A^2 = -4I,\; A^3 = -4A,\; A^4 = 16I,\dots$，奇偶项分离：
+                    $$\ee^{At} = \left(1 - \frac{(2t)^2}{2!} + \frac{(2t)^4}{4!} - \cdots\right)I + \frac{1}{2}\left(2t - \frac{(2t)^3}{3!} + \cdots\right)A = \cos(2t)I + \frac{1}{2}\sin(2t)A$$</li>
+                </ul>
+                <p><strong>(2) $A = \begin{pmatrix}1&1\\4&1\end{pmatrix}$</strong>（$\det(\lambda I-A)=(\lambda-1)^2-4=(\lambda-3)(\lambda+1)=0 \implies \lambda_1=3,\;\lambda_2=-1$）：</p>
+                <ul>
+                  <li><strong>法一（拉氏反变换法）</strong>：
+                    $$(sI-A)^{-1} = \frac{1}{(s-3)(s+1)}\begin{pmatrix}s-1 & 1 \\ 4 & s-1\end{pmatrix} = \begin{pmatrix}\frac{1/2}{s-3}+\frac{1/2}{s+1} & \frac{1/4}{s-3}-\frac{1/4}{s+1} \\ \frac{1}{s-3}-\frac{1}{s+1} & \frac{1/2}{s-3}+\frac{1/2}{s+1}\end{pmatrix} \xrightarrow{\iLap} \begin{pmatrix}\frac{1}{2}(\ee^{3t}+\ee^{-t}) & \frac{1}{4}(\ee^{3t}-\ee^{-t}) \\ \ee^{3t}-\ee^{-t} & \frac{1}{2}(\ee^{3t}+\ee^{-t})\end{pmatrix}$$
+                  </li>
+                  <li><strong>法二（凯莱-哈密顿法）</strong>：$\begin{cases}\alpha_0+3\alpha_1=\ee^{3t}\\\alpha_0-\alpha_1=\ee^{-t}\end{cases} \implies \alpha_1=\frac{1}{4}(\ee^{3t}-\ee^{-t}),\;\alpha_0=\frac{1}{4}(\ee^{3t}+3\ee^{-t})$，算 $\alpha_0 I + \alpha_1 A$ 得完全相同结果！</li>
+                  <li><strong>法三（对角相似变换法）</strong>：$\lambda_1=3 \to p_1=(1,2)^\top$；$\lambda_2=-1 \to p_2=(1,-2)^\top$；$P=\begin{pmatrix}1&1\\2&-2\end{pmatrix},\;P^{-1}=\frac{1}{4}\begin{pmatrix}2&1\\2&-1\end{pmatrix}$，计算 $\ee^{At}=P\diag(\ee^{3t},\ee^{-t})P^{-1}$ 同样得上述结果！</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 2-5】下列矩阵是否满足状态转移矩阵的条件，如果满足，试求与之对应的 $A$ 阵：<br>
+                (1) $\Phi(t) = \begin{pmatrix}1&0&0\\0&\sin t&\cos t\\0&-\cos t&\sin t\end{pmatrix}$ &emsp;
+                (2) $\Phi(t) = \begin{pmatrix}1&\frac{1}{2}(1-\ee^{-2t})\\0&\ee^{-2t}\end{pmatrix}$<br>
+                (3) $\Phi(t) = \begin{pmatrix}2\ee^{-t}-\ee^{-2t}&2\ee^{-t}-2\ee^{-2t}\\\ee^{-t}-\ee^{-2t}&2\ee^{-t}-\ee^{-2t}\end{pmatrix}$ &emsp;
+                (4) $\Phi(t) = \begin{pmatrix}\frac{1}{2}(\ee^{-t}-\ee^{3t})&-\frac{1}{4}(\ee^{-t}+\ee^{3t})\\-\ee^{-t}+\ee^{3t}&\frac{1}{2}(\ee^{-t}+\ee^{3t})\end{pmatrix}$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：检验线性定常状态转移矩阵必须过<strong>两道安检</strong>（缺一不可！）：
+                  ① <strong>初值安检</strong>：$\Phi(0) = I$；
+                  ② <strong>微分安检</strong>：算出候选矩阵 $A = \dot{\Phi}(0)$ 后，必须检验是否对一切 $t$ 恒有 $\dot{\Phi}(t) \equiv A\Phi(t)$（等价于 $\Phi(t_1+t_2)=\Phi(t_1)\Phi(t_2)$）！</p>
+                <ol>
+                  <li><strong>(1) 不满足</strong>：$\Phi(0) = \begin{pmatrix}1&0&0\\0&0&1\\0&-1&0\end{pmatrix} \ne I_3$，第一关直接淘汰！</li>
+                  <li><strong>(2) 满足</strong>：
+                    <br>① $\Phi(0) = \begin{pmatrix}1&0\\0&1\end{pmatrix} = I_2$（通过）；
+                    <br>② $\dot{\Phi}(t) = \begin{pmatrix}0 & \ee^{-2t} \\ 0 & -2\ee^{-2t}\end{pmatrix} \implies A = \dot{\Phi}(0) = \begin{pmatrix}0 & 1 \\ 0 & -2\end{pmatrix}$；
+                    <br>检验 $A\Phi(t) = \begin{pmatrix}0&1\\0&-2\end{pmatrix}\begin{pmatrix}1&\frac{1}{2}(1-\ee^{-2t})\\0&\ee^{-2t}\end{pmatrix} = \begin{pmatrix}0&\ee^{-2t}\\0&-2\ee^{-2t}\end{pmatrix} \equiv \dot{\Phi}(t)$（通过！）。故满足条件，对应 $A = \begin{pmatrix}0&1\\0&-2\end{pmatrix}$。</li>
+                  <li><strong>(3) 不满足（⚠️ 超级经典陷阱！）</strong>：
+                    <br>① $\Phi(0) = I_2$（第一关通过！）；
+                    <br>② $\dot{\Phi}(t) = \begin{pmatrix}-2\ee^{-t}+2\ee^{-2t} & -2\ee^{-t}+4\ee^{-2t} \\ -\ee^{-t}+2\ee^{-2t} & -2\ee^{-t}+2\ee^{-2t}\end{pmatrix} \implies A = \dot{\Phi}(0) = \begin{pmatrix}0&2\\1&0\end{pmatrix}$；
+                    <br>检验 $A\Phi(t)$ 的 $(1,1)$ 元为 $2(\ee^{-t}-\ee^{-2t})$，而 $\dot{\Phi}_{11}(t) = -2(\ee^{-t}-\ee^{-2t})$，<strong>符号相反！</strong>（也可看 $\det\Phi(t) = 2\ee^{-2t}-\ee^{-4t}$ 不是纯指数 $\ee^{\tr(A)t}$！）故<strong>不满足</strong>状态转移矩阵条件！</li>
+                  <li><strong>(4) 不满足</strong>：$\Phi(0) = \begin{pmatrix}0&-1/2\\0&1\end{pmatrix} \ne I_2$，第一关直接淘汰！</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 2-9 · <span class="syllabus-pill know">📌 大纲：了解</span>】有系统如图 2.2 所示，试求离散化的状态空间表达式。设采样周期分别为 $T=0.1\text{ s}$ 和 $1\text{ s}$，而 $u_1$ 和 $u_2$ 为分段常数。
+                <figure class="fig sm" style="margin:12px auto 4px;">
+                  <img src="../assets/figs/hw/fig2_2_block.png" alt="图 2.2 系统结构图" loading="lazy">
+                  <figcaption>图 2.2 作业 2-9 原系统结构图</figcaption>
+                </figure>
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：先由结构图写出连续方程 $(A,B,C)$，再套精确离散化公式 $G(T)=\ee^{AT},\; H(T)=\int_0^T \ee^{A\tau}B\,\dd\tau$，最后代入 $T=0.1$ 和 $T=1$！</p>
+                <ol>
+                  <li><strong>连续状态空间表达式</strong>：由图 2.2 知 $X_1(s)=\frac{K}{s+1}U_1(s) \Rightarrow \dot{x}_1=-x_1+Ku_1$；$\dot{x}_2=x_1-u_2$；$y=2x_1+x_2$。即：
+                    $$A = \begin{pmatrix}-1 & 0 \\ 1 & 0\end{pmatrix},\quad B = \begin{pmatrix}K & 0 \\ 0 & -1\end{pmatrix},\quad C = \begin{pmatrix}2 & 1\end{pmatrix}$$
+                  </li>
+                  <li><strong>计算 $G(T)=\ee^{AT}$ 与 $H(T)$</strong>：
+                    $$(sI-A)^{-1} = \begin{pmatrix}\frac{1}{s+1} & 0 \\ \frac{1}{s(s+1)} & \frac{1}{s}\end{pmatrix} \implies G(T) = \ee^{AT} = \begin{pmatrix}\ee^{-T} & 0 \\ 1-\ee^{-T} & 1\end{pmatrix}$$
+                    $$H(T) = \int_0^T \begin{pmatrix}\ee^{-\tau} & 0 \\ 1-\ee^{-\tau} & 1\end{pmatrix}\begin{pmatrix}K & 0 \\ 0 & -1\end{pmatrix}\dd\tau = \begin{pmatrix}K(1-\ee^{-T}) & 0 \\ K(T-1+\ee^{-T}) & -T\end{pmatrix}$$
+                  </li>
+                  <li><strong>代入两个采样周期</strong>（离散方程为 $x(k+1)=G(T)x(k)+H(T)u(k),\; y(k)=(2,1)x(k)$）：
+                    <ul>
+                      <li>当 $T = 0.1\text{ s}$（$\ee^{-0.1}\approx 0.9048$）：$G(0.1) = \begin{pmatrix}0.9048 & 0 \\ 0.0952 & 1\end{pmatrix},\; H(0.1) = \begin{pmatrix}0.0952K & 0 \\ 0.0048K & -0.1\end{pmatrix}$；</li>
+                      <li>当 $T = 1\text{ s}$（$\ee^{-1}\approx 0.3679$）：$G(1) = \begin{pmatrix}0.3679 & 0 \\ 0.6321 & 1\end{pmatrix},\; H(1) = \begin{pmatrix}0.6321K & 0 \\ 0.3679K & -1\end{pmatrix}$。</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 2-6】已知系统 $\dot{x} = \begin{pmatrix}0&1\\-2&-3\end{pmatrix}x + \begin{pmatrix}0\\1\end{pmatrix}u$，初始状态 $x(0)=\begin{pmatrix}1\\0\end{pmatrix}$，输入为单位阶跃函数 $u(t)=1(t)\;(t\ge 0)$。求系统的状态转移矩阵 $\ee^{At}$、零输入响应、零状态响应及全响应 $x(t)$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：平时作业 2-3/2-4 只练了求 $\ee^{At}$，没练<strong>非齐次全响应</strong>，但大纲明确要求“掌握线性定常非齐次方程的解”！本题一步补齐：全响应 = 零输入 $\ee^{At}x(0)$ + 零状态 $\int_0^t \ee^{A(t-\tau)}bu(\tau)\dd\tau$。</p>
+                <ol>
+                  <li><strong>求 $\ee^{At}$</strong>：$(sI-A)^{-1} = \dfrac{1}{(s+1)(s+2)}\begin{pmatrix}s+3&1\\-2&s\end{pmatrix} \xrightarrow{\iLap} \ee^{At} = \begin{pmatrix}2\ee^{-t}-\ee^{-2t} & \ee^{-t}-\ee^{-2t} \\ -2\ee^{-t}+2\ee^{-2t} & -\ee^{-t}+2\ee^{-2t}\end{pmatrix}$。</li>
+                  <li><strong>零输入响应</strong>：$x_{zi}(t) = \ee^{At}x(0) = \begin{pmatrix}2\ee^{-t}-\ee^{-2t} \\ -2\ee^{-t}+2\ee^{-2t}\end{pmatrix}$。</li>
+                  <li><strong>零状态响应</strong>（换元 $\tau'=t-\tau$，当 $u\equiv 1$ 时即直接积 $\int_0^t \ee^{A\tau'}b\,\dd\tau'$）：
+                    $$x_{zs}(t) = \int_0^t \begin{pmatrix}\ee^{-\tau'}-\ee^{-2\tau'} \\ -\ee^{-\tau'}+2\ee^{-2\tau'}\end{pmatrix}\dd\tau' = \begin{pmatrix}\frac{1}{2}-\ee^{-t}+\frac{1}{2}\ee^{-2t} \\ \ee^{-t}-\ee^{-2t}\end{pmatrix}$$
+                  </li>
+                  <li><strong>全响应</strong>：
+                    $$x(t) = x_{zi}(t) + x_{zs}(t) = \begin{pmatrix}\dfrac{1}{2} + \ee^{-t} - \dfrac{1}{2}\ee^{-2t} \\[6pt] -\ee^{-t} + \ee^{-2t}\end{pmatrix}$$
+                    （快速验算：$x(0)=(1,0)^\top$，$\dot{x}_1=x_2$，$\dot{x}_2=-2x_1-3x_2+1$，完全准确！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <!-- ==================== CHAPTER 3 ==================== -->
+            <div class="part-label">CHAPTER 03 · 线性控制系统的能控性与能观性</div>
+            <h2 id="ch03-hw">第 3 章 作业全解（3-7, 3-8, 3-9, 3-13, 3-14）+ 4 道教材精选好题 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <div class="qa hidden">
+              <div class="q">【作业 3-7】已知能控系统的状态方程 $A, b$ 阵为 $A = \begin{pmatrix}1&-2\\3&4\end{pmatrix},\; b = \begin{pmatrix}1\\1\end{pmatrix}$，试将该状态方程变换为能控标准型。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：化第一能控标准形铁律 3 步——① 算 $Q_c=[b, Ab]$ 并求 $Q_c^{-1}$；② 揪出 $Q_c^{-1}$ 的<strong>最后一行 $q^\top$</strong>；③ 令 $P^{-1}=\begin{pmatrix}q^\top\\q^\top A\end{pmatrix}$，做变换 $\bar{x}=P^{-1}x$！</p>
+                <ol>
+                  <li>$Ab = \begin{pmatrix}-1\\7\end{pmatrix}$，故 $Q_c = \begin{pmatrix}1 & -1 \\ 1 & 7\end{pmatrix}$，$\det Q_c = 8 \ne 0$，$Q_c^{-1} = \dfrac{1}{8}\begin{pmatrix}7 & 1 \\ -1 & 1\end{pmatrix}$。</li>
+                  <li>取 $Q_c^{-1}$ 最后一行 $q^\top = \left(-\frac{1}{8},\;\frac{1}{8}\right)$，计算 $q^\top A = \left(\frac{1}{4},\;\frac{3}{4}\right)$。</li>
+                  <li>构造 $P^{-1} = \begin{pmatrix}-1/8 & 1/8 \\ 1/4 & 3/4\end{pmatrix}$，求逆得 $P = \begin{pmatrix}-6 & 1 \\ 2 & 1\end{pmatrix}$。</li>
+                  <li>验证变换结果（$\det(sI-A)=s^2-5s+10$，底行必为 $[-10, 5]$）：
+                    $$\bar{A} = P^{-1}AP = \begin{pmatrix}0 & 1 \\ -10 & 5\end{pmatrix},\qquad \bar{b} = P^{-1}b = \begin{pmatrix}0 \\ 1\end{pmatrix}$$
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 3-8】已知能观系统的 $A, b, C$ 阵为 $A = \begin{pmatrix}1&-1\\1&1\end{pmatrix},\; b = \begin{pmatrix}2\\1\end{pmatrix},\; C = (-1,\;1)$，试将该状态空间表达式变换为能观标准型。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：与 3-7 完全对偶！① 算 $Q_o=\begin{pmatrix}C\\CA\end{pmatrix}$ 并求 $Q_o^{-1}$；② 揪出 $Q_o^{-1}$ 的<strong>最后一列 $q$</strong>；③ 令 $P=[q, Aq]$，做变换 $x=P\bar{x}$！</p>
+                <ol>
+                  <li>$CA = (0, 2)$，故 $Q_o = \begin{pmatrix}-1 & 1 \\ 0 & 2\end{pmatrix}$，$\det Q_o = -2 \ne 0$，$Q_o^{-1} = \begin{pmatrix}-1 & 1/2 \\ 0 & 1/2\end{pmatrix}$。</li>
+                  <li>取 $Q_o^{-1}$ 最后一列 $q = \begin{pmatrix}1/2\\1/2\end{pmatrix}$，算 $Aq = \begin{pmatrix}0\\1\end{pmatrix}$，得 $P = \begin{pmatrix}1/2 & 0 \\ 1/2 & 1\end{pmatrix}$，$P^{-1} = \begin{pmatrix}2 & 0 \\ -1 & 1\end{pmatrix}$。</li>
+                  <li>计算标准形（$\det(sI-A)=s^2-2s+2$，右列必为 $[-2, 2]^\top$）：
+                    $$\bar{A} = P^{-1}AP = \begin{pmatrix}0 & -2 \\ 1 & 2\end{pmatrix},\qquad \bar{b} = P^{-1}b = \begin{pmatrix}4 \\ -1\end{pmatrix},\qquad \bar{C} = CP = \begin{pmatrix}0 & 1\end{pmatrix}$$
+                    （自检：变换前后传递函数均为 $\dfrac{4-s}{s^2-2s+2}$，100% 准确！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 3-9】已知系统的传递函数为 $W(s) = \dfrac{s^2+6s+8}{s^2+4s+3}$，试求其能控标准型和能观标准型。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：⚠️ 分子分母同阶（$m=n=2$），<strong>第一步必须长除分离直通项 $d$</strong>，切忌直接把 $s^2$ 系数硬塞进 2 维向量！</p>
+                <p>先分离常数项：$W(s) = \dfrac{(s^2+4s+3)+(2s+5)}{s^2+4s+3} = \mathbf{1} + \dfrac{2s+5}{s^2+4s+3}$，故直通项 $d = 1$，$a_0=3,\;a_1=4,\;b_0=5,\;b_1=2$。</p>
+                <ul>
+                  <li><strong>第一能控标准形</strong>：$\dot{x} = \begin{pmatrix}0&1\\-3&-4\end{pmatrix}x + \begin{pmatrix}0\\1\end{pmatrix}u,\quad y = (5,\;2)x + u$。</li>
+                  <li><strong>第一能观标准形</strong>（对偶转置）：$\dot{\bar{x}} = \begin{pmatrix}0&-3\\1&-4\end{pmatrix}\bar{x} + \begin{pmatrix}5\\2\end{pmatrix}u,\quad y = (0,\;1)\bar{x} + u$。</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 3-13】试将下列系统按能控性和能观性进行结构分解：<br>
+                (1) $A = \begin{pmatrix}1&0&0\\2&2&3\\-2&0&1\end{pmatrix},\; b = \begin{pmatrix}1\\2\\2\end{pmatrix},\; C = (1,\;1,\;2)$<br>
+                (2) $A = \begin{pmatrix}1&0&0&0\\2&-3&0&0\\1&0&-2&0\\4&-1&-2&-4\end{pmatrix},\; b = \begin{pmatrix}0\\0\\1\\2\end{pmatrix},\; C = (3,\;0,\;1,\;0)$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：结构分解第一步永远是<strong>先算 $\rank Q_c$ 和 $\rank Q_o$</strong>！千万别想当然认为题目一定缺秩——如果本来就满秩，直接下结论！</p>
+                <p><strong>(1) 严格检验秩</strong>：</p>
+                <ul>
+                  <li>能控性：$b=(1,2,2)^\top,\; Ab=(1,12,0)^\top,\; A^2b=(1,26,-2)^\top$，
+                    $$\det Q_c = \det\begin{pmatrix}1&1&1\\2&12&26\\2&0&-2\end{pmatrix} = \det\begin{pmatrix}1&0&0\\2&10&24\\2&-2&-4\end{pmatrix} = -40+48 = 8 \ne 0 \implies \rank Q_c = 3$$</li>
+                  <li>能观性：$C=(1,1,2),\; CA=(-1,2,5),\; CA^2=(-7,4,11)$，
+                    $$\det Q_o = \det\begin{pmatrix}1&1&2\\-1&2&5\\-7&4&11\end{pmatrix} = \det\begin{pmatrix}1&1&2\\0&3&7\\0&11&25\end{pmatrix} = 75-77 = -2 \ne 0 \implies \rank Q_o = 3$$</li>
+                  <li><strong>结论</strong>：系统 (1) <strong>本身已完全能控且完全能观</strong>（仅含能控能观子系统 $S_{co}$，维数 $n_{co}=3$，其余三个子空间均为 0 维，无需进一步分解！）。</li>
+                </ul>
+                <p><strong>(2) 四部分解完美示范（只需重排坐标！）</strong>：</p>
+                <ul>
+                  <li>算能控性：$b=(0,0,1,2)^\top,\; Ab=(0,0,-2,-10)^\top,\; A^2b=(0,0,4,44)^\top$，前两行恒为 0，后两行秩为 2 $\implies$ 能控子空间为 $\operatorname{span}\{e_3, e_4\}$（$x_3, x_4$ 能控，$x_1, x_2$ 不能控）。</li>
+                  <li>算能观性：$C=(3,0,1,0),\; CA=(4,0,-2,0),\; CA^2=(2,0,4,0)$，第 2、4 列恒为 0，第 1、3 列秩为 2 $\implies$ 能观子空间为 $\operatorname{span}\{e_1, e_3\}$（$x_1, x_3$ 能观，$x_2, x_4$ 不能观）。</li>
+                  <li>交集一目了然：
+                    <strong>$x_3 \in co$（能控能观）</strong>，<strong>$x_4 \in c\bar{o}$（能控不能观）</strong>，<strong>$x_1 \in \bar{c}o$（不能控能观）</strong>，<strong>$x_2 \in \bar{c}\bar{o}$（不能控不能观）</strong>！</li>
+                  <li>取置换变换 $\bar{x} = (x_3,\; x_4,\; x_1,\; x_2)^\top$（即 $P=[e_3, e_4, e_1, e_2]$），立得标准 Kalman 四部分解形：
+                    $$\dot{\bar{x}} = \begin{pmatrix}
+                      \mathbf{-2} & 0 & 1 & 0 \\
+                      -2 & \mathbf{-4} & 4 & -1 \\
+                      0 & 0 & \mathbf{1} & 0 \\
+                      0 & 0 & 2 & \mathbf{-3}
+                    \end{pmatrix}\bar{x} + \begin{pmatrix}1 \\ 2 \\ 0 \\ 0\end{pmatrix}u,\qquad y = \begin{pmatrix}1 & 0 & 3 & 0\end{pmatrix}\bar{x}$$
+                    （其传递函数完全由 $co$ 子系统决定：$W(s) = \dfrac{1}{s+2}$！）</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 3-14】求下列传递函数阵的最小实现：<br>
+                (1) $W(s) = \begin{pmatrix}\dfrac{1}{s+1} & \dfrac{1}{s+1} \\[8pt] \dfrac{1}{s+1} & \dfrac{1}{s+1}\end{pmatrix}$ &emsp;&emsp;
+                (2) $W(s) = \begin{pmatrix}\dfrac{1}{s} & \dfrac{1}{s^2} \\[8pt] \dfrac{1}{s^2} & \dfrac{1}{s^3}\end{pmatrix}$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：最小实现 = <strong>既能控又能观（阶次最低）</strong>的实现！单极点看留数阵的秩；高阶重极点用约当积分链构造并检验 $\rank Q_c = \rank Q_o = n$！</p>
+                <ul>
+                  <li><strong>(1)</strong> $W(s) = \dfrac{1}{s+1}\begin{pmatrix}1&1\\1&1\end{pmatrix}$，留数阵 $R=\begin{pmatrix}1&1\\1&1\end{pmatrix}$ 的秩为 $1$，分解为 $R = \begin{pmatrix}1\\1\end{pmatrix}\begin{pmatrix}1&1\end{pmatrix}$。故最小实现维数 $n_{\min}=1$：
+                    $$\dot{x} = -x + \begin{pmatrix}1 & 1\end{pmatrix}u,\qquad y = \begin{pmatrix}1 \\ 1\end{pmatrix}x$$
+                  </li>
+                  <li><strong>(2)</strong> 注意 $W(s)=\dfrac{1}{s^3}\begin{pmatrix}s^2&s\\s&1\end{pmatrix}$ 的 $2\times 2$ 子式恒为 0，所有 $1\times 1$ 子式分母最小公倍式为 $s^3$，故最小实现维数 $n_{\min}=3$！用 3 级串联积分器实现：
+                    $$\dot{x} = \begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}x + \begin{pmatrix}0&0\\1&0\\0&1\end{pmatrix}u,\qquad y = \begin{pmatrix}0&1&0\\1&0&0\end{pmatrix}x$$
+                    <strong>逐项验算</strong>：$\dot{x}_3=u_2 \Rightarrow X_3=\frac{1}{s}U_2$；$\dot{x}_2=x_3+u_1 \Rightarrow Y_1=X_2=\frac{1}{s}U_1+\frac{1}{s^2}U_2$；$\dot{x}_1=x_2 \Rightarrow Y_2=X_1=\frac{1}{s^2}U_1+\frac{1}{s^3}U_2$！且 $\rank Q_c=\rank Q_o=3$，确为最小实现！</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 3-3】已知系统 $A = \begin{pmatrix}-1&1&0\\0&-1&0\\0&0&-2\end{pmatrix},\; b = \begin{pmatrix}a_1\\a_2\\1\end{pmatrix},\; C = (1,\; a_1,\; a_2)$，求使系统完全能控、完全能观的待定参数 $a_1, a_2$ 应满足的充要条件。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：$A$ 已经是约当标准形（一个 2 阶约当块 $\lambda=-1$，一个 1 阶块 $\lambda=-2$），直接用<strong>约当判据</strong>秒杀，再用秩判据交叉验算！</p>
+                <ul>
+                  <li><strong>完全能控条件</strong>：对 $\lambda=-1$ 的 2 阶约当块，对应 $b$ 的<strong>最后一行</strong>必须非零 $\Rightarrow a_2 \ne 0$；对 $\lambda=-2$ 的 1 阶块，对应行 $1\ne 0$ 自动满足。
+                    <br>（秩验算：$\det Q_c = \det\begin{pmatrix}a_1&-a_1+a_2&a_1-2a_2\\a_2&-a_2&a_2\\1&-2&4\end{pmatrix} = -a_2^2 \ne 0 \iff a_2\ne 0$！）</li>
+                  <li><strong>完全能观条件</strong>：对 $\lambda=-1$ 的 2 阶约当块，对应 $C$ 的<strong>第一列</strong>必须非零 $\Rightarrow 1\ne 0$ 自动满足；对 $\lambda=-2$ 的 1 阶块，对应列必须非零 $\Rightarrow a_2 \ne 0$。
+                    <br>（秩验算：$\det Q_o = \det\begin{pmatrix}1&a_1&a_2\\-1&1-a_1&-2a_2\\1&-2+a_1&4a_2\end{pmatrix} = a_2 \ne 0 \iff a_2\ne 0$！）</li>
+                  <li><strong>结论</strong>：无论 $a_1$ 取何实数，系统完全能控和完全能观的充要条件均为 $a_2 \ne 0$！</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 3-4】考虑存在零极点对消的传递函数 $W(s) = \dfrac{s+2}{(s+1)(s+2)(s+3)}$：(1) 写出不对消时的 3 阶能控标准形与能观标准形，并判断各自的能控性与能观性；(2) 写出最小实现。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：核心定理——<strong>传递函数存在零极点对消 $\iff$ 任何未对消的高阶实现必然不完全能控或不完全能观</strong>！</p>
+                <ol>
+                  <li>分母 $s^3+6s^2+11s+6$：
+                    <ul>
+                      <li><strong>3 阶能控标准形</strong>：$A_c=\begin{pmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{pmatrix},\; b_c=\begin{pmatrix}0\\0\\1\end{pmatrix},\; C_c=(2,1,0)$。显然完全能控（$\rank Q_c=3$），但 $Q_o=\begin{pmatrix}2&1&0\\0&2&1\\-6&-11&-4\end{pmatrix}$ 满足 $3R_1+4R_2+R_3=0 \implies \rank Q_o=2&lt;3$，<strong>能控但不能观</strong>（极点 $s=-2$ 被零点遮住变成不可观模态！）。</li>
+                      <li><strong>3 阶能观标准形</strong>：$A_o=A_c^\top,\; b_o=(2,1,0)^\top,\; C_o=(0,0,1)$。由对偶原理知其<strong>能观但不能控</strong>（极点 $s=-2$ 不可控！）。</li>
+                    </ul>
+                  </li>
+                  <li><strong>最小实现</strong>：先对消 $(s+2)$ 得 $W(s)=\dfrac{1}{s^2+4s+3}$，2 阶实现 $A=\begin{pmatrix}0&1\\-3&-4\end{pmatrix},\; b=\begin{pmatrix}0\\1\end{pmatrix},\; C=(1,0)$ 既能控又能观！</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 3-6】已知三阶微分方程 $\dddot{y}+6\ddot{y}+11\dot{y}+6y = 2\dot{u}+u$，写出其状态空间表达式及对应的对偶系统，并验证两者传递函数完全相等。</div>
+              <div class="a"><div class="a-body">
+                <ol>
+                  <li><strong>原系统（第一能控标准形）</strong>：$A=\begin{pmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{pmatrix},\; b=\begin{pmatrix}0\\0\\1\end{pmatrix},\; C=(1,2,0)$，传递函数 $W(s)=\dfrac{2s+1}{s^3+6s^2+11s+6}$。</li>
+                  <li><strong>对偶系统</strong>：$A_d = A^\top = \begin{pmatrix}0&0&-6\\1&0&-11\\0&1&-6\end{pmatrix},\; b_d = C^\top = \begin{pmatrix}1\\2\\0\end{pmatrix},\; C_d = b^\top = (0,0,1)$。</li>
+                  <li><strong>传递函数验证</strong>：对 SISO 标量转置不变：
+                    $$W_d(s) = C_d(sI-A_d)^{-1}b_d = \bigl[b^\top(sI-A^\top)^{-1}C^\top\bigr]^\top = C(sI-A)^{-1}b = W(s)$$
+                    且原系统能控性与对偶系统能观性等价，原系统能观性与对偶系统能控性等价！</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 3-15】两个均完全能控且完全能观的子系统 $S_1: G_1(s)=\dfrac{s+1}{s+2}$（$\dot{x}_1=-2x_1+u_1,\;y_1=-x_1+u_1$）与 $S_2: G_2(s)=\dfrac{1}{s+1}$（$\dot{x}_2=-x_2+u_2,\;y_2=x_2$）。分别分析：(1) $S_1$ 在前、$S_2$ 在后串联；(2) $S_2$ 在前、$S_1$ 在后串联；(3) 两者并联时的能控性与能观性。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：记住这条黄金口诀——<strong>“前零消后极 $\Rightarrow$ 失能控；后零消前极 $\Rightarrow$ 失能观；并联有重极 $\Rightarrow$ 失能控且失能观”</strong>！下面用矩阵严格验证：</p>
+                <ol>
+                  <li><strong>串联 1（$S_1 \to S_2$，$u_2=y_1$）</strong>：$\dot{x}_1=-2x_1+u,\;\dot{x}_2=-x_1-x_2+u,\;y=x_2$。
+                    $A=\begin{pmatrix}-2&0\\-1&-1\end{pmatrix},\;b=\begin{pmatrix}1\\1\end{pmatrix},\;C=(0,1)$。
+                    $Q_c=\begin{pmatrix}1&-2\\1&-2\end{pmatrix}$（秩 1，<strong>不能控！</strong>）；$Q_o=\begin{pmatrix}0&1\\-1&-1\end{pmatrix}$（秩 2，<strong>能观！</strong>）。</li>
+                  <li><strong>串联 2（$S_2 \to S_1$，$u_1=y_2$）</strong>：$\dot{x}_2=-x_2+u,\;\dot{x}_1=-2x_1+x_2,\;y=-x_1+x_2$。
+                    $A=\begin{pmatrix}-1&0\\1&-2\end{pmatrix},\;b=\begin{pmatrix}1\\0\end{pmatrix},\;C=(1,-1)$。
+                    $Q_c=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$（秩 2，<strong>能控！</strong>）；$Q_o=\begin{pmatrix}1&-1\\-2&2\end{pmatrix}$（秩 1，<strong>不能观！</strong>）。</li>
+                  <li><strong>并联（$u_1=u_2=u,\;y=y_1+y_2$）</strong>：$A=\diag(-2,-1),\;b=(1,1)^\top,\;C=(-1,1),\;d=1$。因两极点 $-2\ne -1$ 互异且 $b_i,c_i$ 均非零，故<strong>完全能控且完全能观</strong>！</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <!-- ==================== CHAPTER 4 ==================== -->
+            <div class="part-label">CHAPTER 04 · 稳定性与李雅普诺夫方法</div>
+            <h2 id="ch04-hw">第 4 章 作业全解（4-1, 4-3, 4-4, 4-7, 4-12）+ 教材精选 4-5 &amp; 4-10 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <div class="qa hidden">
+              <div class="q">【作业 4-1】判断下列二次型函数的符号性质：<br>
+                (1) $Q(x) = -x_1^2 - 3x_2^2 - 11x_3^2 + 2x_1x_2 - x_2x_3 - 2x_1x_3$<br>
+                (2) $Q(x) = x_1^2 + 4x_2^2 + x_3^2 - 2x_1x_2 - 6x_2x_3 - 2x_1x_3$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：写实对称阵 $P$ 时，<strong>交叉项系数必须除以 2</strong>！然后算顺序主子式 $\Delta_1,\Delta_2,\Delta_3$：全正 $\Rightarrow$ 正定；负正负 $\Rightarrow$ 负定！</p>
+                <ul>
+                  <li><strong>(1)</strong> $P = \begin{pmatrix}-1 & 1 & -1 \\ 1 & -3 & -1/2 \\ -1 & -1/2 & -11\end{pmatrix}$：
+                    $$\Delta_1 = -1 &lt; 0,\qquad \Delta_2 = (-1)(-3)-1 = 2 &gt; 0$$
+                    $$\Delta_3 = (-1)\!\left(33-\frac{1}{4}\right) - 1\!\left(-11-\frac{1}{2}\right) + (-1)\!\left(-\frac{1}{2}-3\right) = -\frac{131}{4} + \frac{23}{2} + \frac{7}{2} = -\frac{71}{4} &lt; 0$$
+                    因 $\Delta_1&lt;0,\;\Delta_2&gt;0,\;\Delta_3&lt;0$（奇负偶正），故 $Q(x)$ 为<strong>负定</strong>！</li>
+                  <li><strong>(2)</strong> $P = \begin{pmatrix}1 & -1 & -1 \\ -1 & 4 & -3 \\ -1 & -3 & 1\end{pmatrix}$：
+                    $$\Delta_1 = 1 &gt; 0,\qquad \Delta_2 = 4-1 = 3 &gt; 0,\qquad \Delta_3 = 1(4-9) + 1(-1-3) - 1(3+4) = -5-4-7 = -16 &lt; 0$$
+                    取 $x=(1,0,0)^\top$ 得 $Q=1&gt;0$；取 $x=(1,1,1)^\top$ 得 $Q=1+4+1-2-6-2=-4&lt;0$（且 $\det P=\lambda_1\lambda_2\lambda_3=-16&lt;0$ 必有负特征值），故 $Q(x)$ 为<strong>不定</strong>！</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 4-3】以李雅普诺夫第二法确定下列系统原点的稳定性：<br>
+                (1) $\dot{x} = \begin{pmatrix}-1&1\\2&-3\end{pmatrix}x$ &emsp;&emsp;
+                (2) $\dot{x} = \begin{pmatrix}-1&1\\-1&-1\end{pmatrix}x$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：线性定常系统用李氏第二法——取 $Q=I_2$，解李雅普诺夫方程 $A^\top P + PA = -I_2$，检验对称解 $P$ 是否正定（若能一眼猜出 $V=x_1^2+x_2^2$ 使 $\dot{V}&lt;0$ 则更快！）</p>
+                <ul>
+                  <li><strong>(1)</strong> 设对称阵 $P=\begin{pmatrix}p_{11}&p_{12}\\p_{12}&p_{22}\end{pmatrix}$，代入 $A^\top P + PA = -I_2$：
+                    $$\begin{cases}-2p_{11}+4p_{12} = -1 \\ p_{11}-4p_{12}+2p_{22} = 0 \\ 2p_{12}-6p_{22} = -1\end{cases} \implies p_{12}=\frac{5}{8},\quad p_{11}=\frac{7}{4},\quad p_{22}=\frac{3}{8}$$
+                    检正定：$\Delta_1=\frac{7}{4}&gt;0,\;\Delta_2=\frac{21}{32}-\frac{25}{64}=\frac{17}{64}&gt;0 \implies P&gt;0$，且 $\|x\|\to\infty$ 时 $V=x^\top Px\to\infty$，$\dot{V}=-x^\top x&lt;0$，故原点<strong>大范围渐近稳定</strong>！</li>
+                  <li><strong>(2)</strong> 直接取正定径向无界函数 $V(x)=x_1^2+x_2^2$（即 $P=I_2$）：
+                    $$\dot{V} = 2x_1(-x_1+x_2) + 2x_2(-x_1-x_2) = -2(x_1^2+x_2^2) &lt; 0\quad(\forall x\ne 0)$$
+                    故原点<strong>大范围渐近稳定</strong>！</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 4-4】描述两种生物个数的瓦尔特拉（Volterra）方程：$\dot{x}_1 = \alpha x_1 + \beta x_1 x_2,\;\dot{x}_2 = \gamma x_2 + \delta x_1 x_2$（$\alpha,\beta,\gamma,\delta$ 为非零实数）。(1) 确定系统的平衡点；(2) 在平衡点附近进行线性化，并讨论平衡点的稳定性。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：李氏第一法三步模板——① 令 $\dot{x}=0$ 找全部平衡点；② 算 Jacobian 阵 $J(x)$ 并代入各平衡点得 $A_i$；③ 解特征值判稳（注意纯虚根是临界情形！）</p>
+                <ol>
+                  <li><strong>全部平衡点</strong>：令 $x_1(\alpha+\beta x_2)=0,\; x_2(\gamma+\delta x_1)=0$，得两个平衡点：
+                    $$E_1 = \begin{pmatrix}0 \\ 0\end{pmatrix},\qquad E_2 = \begin{pmatrix}-\dfrac{\gamma}{\delta} \\[6pt] -\dfrac{\alpha}{\beta}\end{pmatrix}$$
+                  </li>
+                  <li><strong>Jacobian 矩阵</strong>：$J(x_1, x_2) = \begin{pmatrix}\alpha+\beta x_2 & \beta x_1 \\ \delta x_2 & \gamma+\delta x_1\end{pmatrix}$。
+                    <ul>
+                      <li><strong>在 $E_1(0,0)$ 处</strong>：$A_1 = \begin{pmatrix}\alpha & 0 \\ 0 & \gamma\end{pmatrix}$，特征值 $\lambda_1=\alpha,\; \lambda_2=\gamma$。
+                        <br>• 若 $\alpha&lt;0$ 且 $\gamma&lt;0$：$E_1$ <strong>渐近稳定</strong>；
+                        <br>• 若 $\alpha&gt;0$ 或 $\gamma&gt;0$：$E_1$ <strong>不稳定</strong>。</li>
+                      <li><strong>在 $E_2(-\gamma/\delta,\; -\alpha/\beta)$ 处</strong>：$A_2 = \begin{pmatrix}0 & -\beta\gamma/\delta \\ -\alpha\delta/\beta & 0\end{pmatrix}$，特征方程 $\lambda^2 - \alpha\gamma = 0 \implies \lambda_{1,2} = \pm\sqrt{\alpha\gamma}$。
+                        <br>• 若 $\alpha\gamma &gt; 0$（$\alpha,\gamma$ 同号）：必有一个正实根 $+\sqrt{\alpha\gamma}&gt;0 \implies E_2$ <strong>不稳定</strong>；
+                        <br>• 若 $\alpha\gamma &lt; 0$（$\alpha,\gamma$ 异号，捕食者-被捕食者模型）：特征值为一对纯虚根 $\pm j\sqrt{|\alpha\gamma|} \implies$ <strong>临界情形，李雅普诺夫第一法无法判定稳定性！</strong></li>
+                    </ul>
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 4-7】设线性离散系统的状态方程为 $x_1(k+1)=x_1(k)+3x_2(k),\; x_2(k+1)=-3x_1(k)-2x_2(k)-3x_3(k),\; x_3(k+1)=x_1(k)$，试确定平衡状态的稳定性。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：离散系统稳定 $\iff$ 矩阵 $G$ 全部特征值满足 $|z_i| &lt; 1$（位于单位圆内）！先算特征多项式，立刻检查常数项绝对值 $|a_0|$ 是否小于 1！</p>
+                <ol>
+                  <li>写出状态矩阵 $G = \begin{pmatrix}1 & 3 & 0 \\ -3 & -2 & -3 \\ 1 & 0 & 0\end{pmatrix}$。</li>
+                  <li>求特征多项式：
+                    $$D(z) = \det(zI-G) = \det\begin{pmatrix}z-1 & -3 & 0 \\ 3 & z+2 & 3 \\ -1 & 0 & z\end{pmatrix} = z\bigl[(z-1)(z+2)+9\bigr] + (-1)(-9) = z^3 + z^2 + 7z + 9$$
+                  </li>
+                  <li>由韦达定理（或 Jury 必要条件 $|a_0| &lt; a_n$）：三个特征值之积的模为 $|z_1 z_2 z_3| = |-9| = 9 &gt; 1$，因此必然至少存在一个特征值满足 $|z_i| &gt; 1$（位于单位圆外）！</li>
+                  <li><strong>结论</strong>：该离散系统平衡状态<strong>不稳定</strong>！</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 4-12(1)】试用变量梯度法构造系统 $\begin{cases}\dot{x}_1 = -x_1 + 2x_1^2 x_2 \\ \dot{x}_2 = -x_2\end{cases}$ 的李雅普诺夫函数，并判定原点的稳定性。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：变量梯度法五步曲——① 设 $\nabla V=[g_1, g_2]^\top$；② 算 $\dot{V}=g_1\dot{x}_1+g_2\dot{x}_2$ 并选取系数使 $\dot{V}$ 负定；③ <strong>必验旋度对称条件</strong> $\frac{\partial g_1}{\partial x_2}=\frac{\partial g_2}{\partial x_1}$；④ 沿坐标轴线积分求 $V(x)$；⑤ 确定使 $V&gt;0,\dot{V}&lt;0$ 的渐近稳定区域！</p>
+                <ol>
+                  <li>设梯度向量 $\nabla V(x) = \begin{pmatrix}g_1 \\ g_2\end{pmatrix} = \begin{pmatrix}a_{11}x_1 + a_{12}x_2 \\ a_{21}x_1 + a_{22}x_2\end{pmatrix}$，按常规先取 $a_{22}=2$。</li>
+                  <li>代入 $\dot{V}$：
+                    $$\dot{V} = (a_{11}x_1+a_{12}x_2)(-x_1+2x_1^2x_2) + (a_{21}x_1+2x_2)(-x_2)$$
+                    为消去多余交叉项并使平方项全负，取 $a_{12}=a_{21}=0,\; a_{11}=2$，即 $\nabla V = \begin{pmatrix}2x_1 \\ 2x_2\end{pmatrix}$。</li>
+                  <li><strong>检验旋度对称条件</strong>：$\dfrac{\partial g_1}{\partial x_2} = 0 = \dfrac{\partial g_2}{\partial x_1}$，严格满足！</li>
+                  <li><strong>分段线积分求 $V(x)$</strong>：
+                    $$V(x) = \int_0^{x_1} g_1(s,0)\,\dd s + \int_0^{x_2} g_2(x_1,s)\,\dd s = \int_0^{x_1} 2s\,\dd s + \int_0^{x_2} 2s\,\dd s = x_1^2 + x_2^2 &gt; 0\quad(\text{正定！})$$
+                  </li>
+                  <li><strong>判定稳定区域</strong>：
+                    $$\dot{V}(x) = 2x_1(-x_1+2x_1^2x_2) - 2x_2^2 = -2x_1^2(1 - 2x_1x_2) - 2x_2^2$$
+                    只要 $1 - 2x_1 x_2 &gt; 0$（即 $x_1 x_2 &lt; \frac{1}{2}$），便有 $\dot{V}(x) &lt; 0$（对 $x\ne 0$）。在不变圆域 $\Omega = \{x : V(x) = x_1^2+x_2^2 &lt; 1\}$ 内，由均值不等式恒有 $2x_1 x_2 \le x_1^2+x_2^2 &lt; 1$，故原点<strong>局部渐近稳定</strong>（且圆域 $x_1^2+x_2^2&lt;1$ 包含在吸引域内！注：因 $\frac{\dd}{\dd t}(x_1x_2)=2x_1x_2(x_1x_2-1)$，当 $x_1x_2&gt;1$ 时轨线发散，故系统并非大范围稳定！）。</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 4-5】已知非线性阻尼单摆状态方程为 $\dot{x}_1 = x_2,\; \dot{x}_2 = -\sin x_1 - x_2$，求系统的全部平衡点，并用李雅普诺夫第一法判断各平衡点的稳定性。</div>
+              <div class="a"><div class="a-body">
+                <ol>
+                  <li><strong>求全部平衡点</strong>：令 $x_2=0$ 且 $-\sin x_1=0 \implies x_e = (k\pi,\; 0)^\top\;(k=0,\pm 1,\pm 2,\dots)$。</li>
+                  <li><strong>Jacobian 矩阵</strong>：$J(x_1, x_2) = \begin{pmatrix}0 & 1 \\ -\cos x_1 & -1\end{pmatrix}$。</li>
+                  <li><strong>分奇偶讨论</strong>：
+                    <ul>
+                      <li><strong>偶数平衡点 $x_e = (2m\pi,\;0)^\top$（单摆自然下垂位置）</strong>：$\cos(2m\pi)=1 \implies A = \begin{pmatrix}0&1\\-1&-1\end{pmatrix}$，特征方程 $\lambda^2+\lambda+1=0 \implies \lambda_{1,2}=-\frac{1}{2}\pm j\frac{\sqrt{3}}{2}$，实部全负 $\implies$ <strong>渐近稳定</strong>！</li>
+                      <li><strong>奇数平衡点 $x_e = ((2m+1)\pi,\;0)^\top$（单摆倒立最高点）</strong>：$\cos((2m+1)\pi)=-1 \implies A = \begin{pmatrix}0&1\\1&-1\end{pmatrix}$，特征方程 $\lambda^2+\lambda-1=0 \implies \lambda_{1,2}=\frac{-1\pm\sqrt{5}}{2}$，含正实根 $\frac{\sqrt{5}-1}{2}&gt;0 \implies$ <strong>不稳定</strong>！</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 4-10/4-11 · 补齐考纲核心空白！】试用<strong>克拉索夫斯基（Krasovskii）方法</strong>证明非线性系统 $\begin{cases}\dot{x}_1 = -x_1 - x_2 \\ \dot{x}_2 = x_1 - x_2 - x_2^3\end{cases}$ 的原点是大范围渐近稳定的。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：平时作业没布置克拉索夫斯基法，但<strong>考试大纲第 4 章明确要求「掌握」</strong>！只需背住三步公式：算 $J(x)=\frac{\partial f}{\partial x}$ $\to$ 拼对称阵 $\hat{J}(x)=J^\top(x)+J(x)$ $\to$ 用 Sylvester 证明 $\hat{J}(x)$ 负定，立刻构造出 $V(x)=f^\top(x)f(x)$！</p>
+                <ol>
+                  <li><strong>验证唯一平衡点</strong>：令 $\dot{x}=0 \implies x_1=-x_2$，代入第二式得 $-2x_2-x_2^3=-x_2(2+x_2^2)=0 \implies x_2=0, x_1=0$，原点是唯一平衡点。</li>
+                  <li><strong>计算 Jacobian 阵与 Krasovskii 对称阵</strong>：
+                    $$J(x) = \frac{\partial f}{\partial x} = \begin{pmatrix}-1 & -1 \\ 1 & -1-3x_2^2\end{pmatrix},\qquad \hat{J}(x) = J^\top(x) + J(x) = \begin{pmatrix}-2 & 0 \\ 0 & -2-6x_2^2\end{pmatrix}$$
+                  </li>
+                  <li><strong>用 Sylvester 判据证明 $\hat{J}(x)$ 在全空间 $\R^2$ 严格负定</strong>：
+                    $$\Delta_1 = -2 &lt; 0,\qquad \Delta_2 = (-2)(-2-6x_2^2) = 4 + 12x_2^2 \ge 4 &gt; 0\quad(\forall x\in\R^2)$$
+                  </li>
+                  <li><strong>构造李氏函数并验径向无界</strong>：取 $V(x) = f^\top(x)f(x) = (x_1+x_2)^2 + (x_1-x_2-x_2^3)^2$，对所有 $x\ne 0$ 有 $V(x)&gt;0$，且：
+                    $$\dot{V}(x) = f^\top(x)\hat{J}(x)f(x) = -2f_1^2 - (2+6x_2^2)f_2^2 &lt; 0\quad(\forall x\ne 0)$$
+                    当 $\|x\|\to\infty$ 时，必有 $f_1^2+f_2^2\to\infty$（径向无界），由克拉索夫斯基定理知原点<strong>大范围渐近稳定</strong>！</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <!-- ==================== CHAPTER 5 ==================== -->
+            <div class="part-label">CHAPTER 05 · 线性定常系统的综合</div>
+            <h2 id="ch05-hw">第 5 章 作业全解（5-1, 5-5, 5-7, 5-11, 5-12）+ 教材精选 5-4 &amp; 5-8 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <div class="qa hidden">
+              <div class="q">【作业 5-1】已知系统状态方程为 $\dot{x} = \begin{pmatrix}1&-1&1\\0&1&1\\1&0&1\end{pmatrix}x + \begin{pmatrix}0\\0\\1\end{pmatrix}u$，试设计一状态反馈阵使闭环系统极点配置为 $-1,\;-2,\;-3$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：先验完全能控！因为 $b=(0,0,1)^\top$ 极其简单，直接令 $u = Kx + v = [k_1,k_2,k_3]x + v$，把 $A+bK$ 的特征多项式展开与 $(s+1)(s+2)(s+3)=s^3+6s^2+11s+6$ 逐项对照，比化标准形快一倍！</p>
+                <ol>
+                  <li><strong>检验能控性</strong>：$b=(0,0,1)^\top,\;Ab=(1,1,1)^\top,\;A^2b=(1,2,2)^\top$，$\det Q_c = \det\begin{pmatrix}0&1&1\\0&1&2\\1&1&2\end{pmatrix} = 1 \ne 0$，完全能控，可任意配置极点！</li>
+                  <li><strong>展开闭环特征多项式</strong>（按教材惯例 $u = Kx + v$）：
+                    $$A + bK = \begin{pmatrix}1 & -1 & 1 \\ 0 & 1 & 1 \\ 1+k_1 & k_2 & 1+k_3\end{pmatrix}$$
+                    $$\det\bigl(sI-(A+bK)\bigr) = (s-1)\bigl[(s-1)(s-1-k_3)-k_2\bigr] - (1+k_1)(s-2)$$
+                    $$= s^3 + (-3-k_3)s^2 + (2+2k_3-k_2-k_1)s + (1-k_3+k_2+2k_1)$$
+                  </li>
+                  <li><strong>对比期望特征多项式 $s^3+6s^2+11s+6$</strong>：
+                    $$\begin{cases}-3-k_3 = 6 \\ 2+2k_3-k_2-k_1 = 11 \\ 1-k_3+k_2+2k_1 = 6\end{cases} \implies \begin{cases}k_3 = -9 \\ k_1+k_2 = -27 \\ 2k_1+k_2 = -4\end{cases} \implies k_1 = 23,\quad k_2 = -50,\quad k_3 = -9$$
+                  </li>
+                  <li><strong>最终结果</strong>：状态反馈阵 $K = \begin{pmatrix}23 & -50 & -9\end{pmatrix}$（对应 $u = Kx + v$；若采用 $u = -Kx + v$ 惯例，则 $K = (-23,\;50,\;9)$）。
+                    <br>（快速验算 $A+bK$：迹 $=1+1-8=-6$，行列式 $=-6$，与 $(-1,-2,-3)$ 完全吻合！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 5-5】试判断下列系统通过状态反馈能否镇定：<br>
+                (1) $A = \begin{pmatrix}-1&-2&-2\\0&-1&1\\1&0&-1\end{pmatrix},\; b = \begin{pmatrix}2\\0\\1\end{pmatrix}$<br>
+                (2) $A = \begin{pmatrix}-2&1&0&0&0\\0&-2&1&0&0\\0&0&-2&0&0\\0&0&0&-5&1\\0&0&0&0&-5\end{pmatrix},\; b = \begin{pmatrix}4\\5\\0\\7\\0\end{pmatrix}$</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：镇定判据——<strong>系统可状态反馈镇定 $\iff$ 所有不能控模态的特征值均具有负实部</strong>！（若系统本身完全能控，则必然可镇定！）</p>
+                <ul>
+                  <li><strong>(1)</strong> 计算能控性矩阵：$b=(2,0,1)^\top,\;Ab=(-4,1,1)^\top,\;A^2b=(0,0,-5)^\top$：
+                    $$\det Q_c = \det\begin{pmatrix}2 & -4 & 0 \\ 0 & 1 & 0 \\ 1 & 1 & -5\end{pmatrix} = -10 \ne 0 \implies \rank Q_c = 3$$
+                    系统<strong>完全能控</strong>，不仅可以镇定，而且可任意配置闭环极点！故<strong>能够镇定</strong>。</li>
+                  <li><strong>(2)</strong> $A$ 已为两个约当块（$\lambda=-2$ 的 3 阶块与 $\lambda=-5$ 的 2 阶块）：
+                    由约当判据，两块对应 $b$ 的末行元素 $b_3=0,\; b_5=0$，故系统<strong>不完全能控</strong>（不能控特征值为 $\lambda=-2$ 和 $\lambda=-5$）。但所有不能控特征值均满足 $\text{Re}(\lambda)&lt;0$（位于左半复平面），因此该系统<strong>可以通过状态反馈镇定</strong>！</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 5-7】设计一前馈补偿器，使系统 $W(s) = \begin{pmatrix}\dfrac{1}{s+1} & \dfrac{1}{s+2} \\[8pt] \dfrac{1}{s(s+1)} & \dfrac{1}{s}\end{pmatrix}$ 解耦，且解耦后的极点为 $-1,\;-1,\;-2,\;-2$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：前馈补偿器解耦核心公式 $W(s)G_c(s) = W^*(s) \implies G_c(s) = W^{-1}(s)W^*(s)$，关键是选好对角目标阵 $W^*(s)$ 使 $G_c(s)$ 每个元素都是真分式（物理可实现）且无不稳定零极点对消！</p>
+                <ol>
+                  <li><strong>求 $W^{-1}(s)$</strong>：
+                    $$\det W(s) = \frac{1}{s(s+1)} - \frac{1}{s(s+1)(s+2)} = \frac{s+1}{s(s+1)(s+2)} = \frac{1}{s(s+2)}$$
+                    $$W^{-1}(s) = s(s+2)\begin{pmatrix}\dfrac{1}{s} & -\dfrac{1}{s+2} \\[6pt] -\dfrac{1}{s(s+1)} & \dfrac{1}{s+1}\end{pmatrix} = \begin{pmatrix}s+2 & -s \\[6pt] -\dfrac{s+2}{s+1} & \dfrac{s(s+2)}{s+1}\end{pmatrix}$$
+                  </li>
+                  <li><strong>选取解耦期望对角阵 $W^*(s)$</strong>：要求闭环极点为 $-1,-1,-2,-2$，且需抵消 $W^{-1}(s)$ 中分子比 $s$ 高 1 阶的趋势，取：
+                    $$W^*(s) = \begin{pmatrix}\dfrac{1}{(s+1)^2} & 0 \\[8pt] 0 & \dfrac{1}{(s+2)^2}\end{pmatrix}$$
+                  </li>
+                  <li><strong>计算前馈补偿器 $G_c(s) = W^{-1}(s)W^*(s)$</strong>：
+                    $$G_c(s) = \begin{pmatrix}\dfrac{s+2}{(s+1)^2} & \dfrac{-s}{(s+2)^2} \\[10pt] -\dfrac{s+2}{(s+1)^3} & \dfrac{s}{(s+1)(s+2)}\end{pmatrix}$$
+                    （检验：$G_c(s)$ 各元素全为严格真分式且极点全在左半平面，物理可实现且内部稳定！注：若取 $W^*(s)=\diag\bigl(\frac{1}{(s+1)(s+2)},\;\frac{1}{(s+1)(s+2)}\bigr)$，亦得更简洁的真分式补偿器 $G_c(s)=\begin{pmatrix}\frac{1}{s+1} & \frac{-s}{(s+1)(s+2)} \\ \frac{-1}{(s+1)^2} & \frac{s}{(s+1)^2}\end{pmatrix}$，同样满分！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 5-11】已知系统 $\dot{x} = \begin{pmatrix}-2&1\\0&-1\end{pmatrix}x + \begin{pmatrix}0\\1\end{pmatrix}u,\; y = (1,\;0)x$，设状态变量 $x_2$ 不能测取，试设计全维和降维观测器，使观测器极点为 $-3,\;-3$（降维观测器极点为 $-3$）。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：观测器设计最易错的是符号——<strong>全维是 $A-GC$，降维是 $A_{22}-GA_{12}$</strong>！且本题 $C=(1,0)$ 已经把可测状态 $x_1=y$ 放在首位，降维时直接分块无需变换！</p>
+                <ol>
+                  <li><strong>检验能观性</strong>：$Q_o = \begin{pmatrix}1&0\\-2&1\end{pmatrix}$，$\det Q_o = 1 \ne 0$，完全能观！</li>
+                  <li><strong>全维观测器设计（极点 $-3,-3$）</strong>：设 $G=(g_1, g_2)^\top$，
+                    $$A - GC = \begin{pmatrix}-2-g_1 & 1 \\ -g_2 & -1\end{pmatrix},\qquad \det\bigl(sI-(A-GC)\bigr) = s^2 + (3+g_1)s + (2+g_1+g_2)$$
+                    令其等于 $(s+3)^2 = s^2+6s+9 \implies g_1=3,\; g_2=4$。故全维观测器方程为：
+                    $$\dot{\hat{x}} = \begin{pmatrix}-5 & 1 \\ -4 & -1\end{pmatrix}\hat{x} + \begin{pmatrix}0 \\ 1\end{pmatrix}u + \begin{pmatrix}3 \\ 4\end{pmatrix}y$$
+                  </li>
+                  <li><strong>降维观测器设计（1 维，极点 $-3$）</strong>：分块得 $A_{11}=-2,\;A_{12}=1,\;A_{21}=0,\;A_{22}=-1,\;B_1=0,\;B_2=1$。
+                    <br>令 $A_{22} - gA_{12} = -1 - g = -3 \implies g = 2$。
+                    <br>引入中间变量 $w = \hat{x}_2 - gy = \hat{x}_2 - 2y$，代入标准降维公式：
+                    $$\dot{w} = (A_{22}-gA_{12})w + \bigl[(A_{22}-gA_{12})g + A_{21} - gA_{11}\bigr]y + (B_2-gB_1)u$$
+                    算 $y$ 系数：$(-3)(2) + 0 - 2(-2) = -2$，故降维观测器为：
+                    $$\dot{w} = -3w - 2y + u,\qquad \hat{x}_2 = w + 2y$$
+                    （误差自检：$e=x_2-\hat{x}_2 \implies \dot{e} = (-x_2+u)-(-3w-2x_1+u)-2(-2x_1+x_2) = -3(x_2-w-2x_1) = -3e$，100% 准确！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 5-12】已知系统 $\dot{x} = \begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}x + \begin{pmatrix}0\\0\\1\end{pmatrix}u,\; y = (1,\;0,\;0)x$，设计一降维观测器，使观测器极点为 $-4,\;-5$。画出模拟结构图。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：3 阶系统、1 个可测输出 $y=x_1$ $\Rightarrow$ 降维观测器为 <strong>2 阶</strong>（估计 $\bar{x}_2=[x_2, x_3]^\top$）！</p>
+                <ol>
+                  <li><strong>直接分块</strong>：$A_{11}=0,\;A_{12}=(1,0),\;A_{21}=\begin{pmatrix}0\\0\end{pmatrix},\;A_{22}=\begin{pmatrix}0&1\\0&0\end{pmatrix},\;B_1=0,\;B_2=\begin{pmatrix}0\\1\end{pmatrix}$。</li>
+                  <li><strong>配置 $(A_{22}-GA_{12})$ 的极点为 $-4,-5$</strong>：设 $G=\begin{pmatrix}g_1\\g_2\end{pmatrix}$，
+                    $$A_{22} - GA_{12} = \begin{pmatrix}-g_1 & 1 \\ -g_2 & 0\end{pmatrix},\qquad \det\bigl(sI-(A_{22}-GA_{12})\bigr) = s^2 + g_1 s + g_2$$
+                    令其等于 $(s+4)(s+5) = s^2+9s+20 \implies g_1 = 9,\; g_2 = 20$。</li>
+                  <li><strong>套标准公式写出降维观测器</strong>（设 $w = \hat{\bar{x}}_2 - Gy$）：
+                    算 $y$ 的增益列：$(A_{22}-GA_{12})G + A_{21} - GA_{11} = \begin{pmatrix}-9&1\\-20&0\end{pmatrix}\begin{pmatrix}9\\20\end{pmatrix} = \begin{pmatrix}-61\\-180\end{pmatrix}$。故：
+                    $$\begin{pmatrix}\dot{w}_1 \\ \dot{w}_2\end{pmatrix} = \begin{pmatrix}-9 & 1 \\ -20 & 0\end{pmatrix}\begin{pmatrix}w_1 \\ w_2\end{pmatrix} + \begin{pmatrix}-61 \\ -180\end{pmatrix}y + \begin{pmatrix}0 \\ 1\end{pmatrix}u,\qquad \begin{pmatrix}\hat{x}_2 \\ \hat{x}_3\end{pmatrix} = \begin{pmatrix}w_1 \\ w_2\end{pmatrix} + \begin{pmatrix}9 \\ 20\end{pmatrix}y$$
+                  </li>
+                  <li><strong>降维观测器模拟结构图</strong>（仅需 2 个积分器，绝不含微分器 $\dot{y}$！）：
+                    <figure class="fig" style="margin:12px auto 6px;">
+                      <svg class="diagram" viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" style="max-width:740px;background:#fff;">
+                        <defs>
+                          <marker id="arr512" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2937"/>
+                          </marker>
+                        </defs>
+                        <style>
+                          .s-line { stroke:#1f2937; stroke-width:1.8; fill:none; }
+                          .s-box { fill:#f8fafc; stroke:#334155; stroke-width:1.8; rx:6; }
+                          .s-int { fill:#eef4fb; stroke:#3b6ea8; stroke-width:2; rx:6; }
+                          .s-sum { fill:#ffffff; stroke:#1f2937; stroke-width:1.8; }
+                          .s-txt { font-family:Inter, sans-serif; font-size:13px; fill:#1f2937; font-weight:600; }
+                          .s-sm { font-family:Inter, sans-serif; font-size:11.5px; fill:#475569; }
+                        </style>
+                        <!-- Inputs u and y -->
+                        <text x="16" y="74" class="s-txt">u</text>
+                        <line x1="34" y1="70" x2="108" y2="70" class="s-line" marker-end="url(#arr512)"/>
+                        <text x="16" y="214" class="s-txt">y</text>
+                        <line x1="34" y1="210" x2="660" y2="210" class="s-line"/>
+                        <!-- Sum 2 (for w2_dot) -->
+                        <circle cx="122" cy="70" r="13" class="s-sum"/>
+                        <text x="117" y="75" class="s-txt">+</text>
+                        <text x="137" y="64" class="s-sm">ẇ₂</text>
+                        <!-- Int w2 -->
+                        <line x1="135" y1="70" x2="180" y2="70" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="182" y="50" width="54" height="40" class="s-int"/>
+                        <text x="200" y="75" class="s-txt">1/s</text>
+                        <line x1="236" y1="70" x2="318" y2="70" class="s-line" marker-end="url(#arr512)"/>
+                        <text x="262" y="62" class="s-txt">w₂</text>
+                        <!-- Sum 1 (for w1_dot) -->
+                        <circle cx="332" cy="70" r="13" class="s-sum"/>
+                        <text x="327" y="75" class="s-txt">+</text>
+                        <text x="348" y="64" class="s-sm">ẇ₁</text>
+                        <!-- Int w1 -->
+                        <line x1="345" y1="70" x2="395" y2="70" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="397" y="50" width="54" height="40" class="s-int"/>
+                        <text x="415" y="75" class="s-txt">1/s</text>
+                        <line x1="451" y1="70" x2="598" y2="70" class="s-line" marker-end="url(#arr512)"/>
+                        <text x="515" y="62" class="s-txt">w₁</text>
+                        <!-- Feedback from w1: -9 to Sum 1, -20 to Sum 2 -->
+                        <circle cx="485" cy="70" r="3" fill="#1f2937"/>
+                        <polyline points="485,70 485,130 430,130" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="380" y="114" width="48" height="32" class="s-box"/>
+                        <text x="395" y="135" class="s-txt">-9</text>
+                        <polyline points="380,130 332,130 332,85" class="s-line" marker-end="url(#arr512)"/>
+                        <polyline points="485,130 485,165 268,165" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="210" y="149" width="56" height="32" class="s-box"/>
+                        <text x="225" y="170" class="s-txt">-20</text>
+                        <polyline points="210,165 122,165 122,85" class="s-line" marker-end="url(#arr512)"/>
+                        <!-- y branches: -180 to Sum 2, -61 to Sum 1 -->
+                        <circle cx="72" cy="210" r="3" fill="#1f2937"/>
+                        <line x1="72" y1="210" x2="72" y2="152" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="44" y="116" width="56" height="34" class="s-box"/>
+                        <text x="55" y="138" class="s-txt">-180</text>
+                        <polyline points="72,116 72,82 108,82" class="s-line" marker-end="url(#arr512)"/>
+
+                        <circle cx="304" cy="210" r="3" fill="#1f2937"/>
+                        <line x1="304" y1="210" x2="304" y2="132" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="278" y="96" width="52" height="34" class="s-box"/>
+                        <text x="291" y="118" class="s-txt">-61</text>
+                        <polyline points="304,96 304,80 318,80" class="s-line" marker-end="url(#arr512)"/>
+
+                        <!-- Output x2_hat = w1 + 9y -->
+                        <circle cx="612" cy="70" r="13" class="s-sum"/>
+                        <text x="607" y="75" class="s-txt">+</text>
+                        <line x1="625" y1="70" x2="710" y2="70" class="s-line" marker-end="url(#arr512)"/>
+                        <text x="718" y="75" class="s-txt">x̂₂</text>
+                        <circle cx="612" cy="210" r="3" fill="#1f2937"/>
+                        <line x1="612" y1="210" x2="612" y2="158" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="590" y="122" width="44" height="34" class="s-box"/>
+                        <text x="607" y="144" class="s-txt">9</text>
+                        <line x1="612" y1="122" x2="612" y2="85" class="s-line" marker-end="url(#arr512)"/>
+
+                        <!-- Output x3_hat = w2 + 20y -->
+                        <circle cx="270" cy="70" r="3" fill="#1f2937"/>
+                        <polyline points="270,70 270,22 660,22 660,115" class="s-line" marker-end="url(#arr512)"/>
+                        <circle cx="660" cy="130" r="13" class="s-sum"/>
+                        <text x="655" y="135" class="s-txt">+</text>
+                        <line x1="673" y1="130" x2="710" y2="130" class="s-line" marker-end="url(#arr512)"/>
+                        <text x="718" y="135" class="s-txt">x̂₃</text>
+                        <line x1="660" y1="210" x2="660" y2="188" class="s-line" marker-end="url(#arr512)"/>
+                        <rect x="638" y="154" width="44" height="32" class="s-box"/>
+                        <text x="651" y="175" class="s-txt">20</text>
+                        <line x1="660" y1="154" x2="660" y2="145" class="s-line" marker-end="url(#arr512)"/>
+                      </svg>
+                      <figcaption>作业 5-12 二阶降维观测器模拟结构图（2 个积分器输出 $w_1,w_2$，再叠加 $9y,20y$ 得 $\hat{x}_2,\hat{x}_3$）</figcaption>
+                    </figure>
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 5-4】已知系统 $A=\begin{pmatrix}0&1\\-2&-3\end{pmatrix},\; b=\begin{pmatrix}0\\1\end{pmatrix},\; C=(4,\;1)$。(1) 证明状态反馈 $u=Kx+v$ 不改变传递函数的零点；(2) 若用状态反馈把闭环极点配置到 $-4,\;-5$，求 $K$ 并分析此时闭环系统的能控性与能观性。</div>
+              <div class="a"><div class="a-body">
+                <ol>
+                  <li><strong>证明零点不变</strong>：原开环传递函数 $W(s) = \dfrac{s+4}{s^2+3s+2}$。引入 $u = [k_1, k_2]x + v$ 后，$A+bK = \begin{pmatrix}0&1\\-2+k_1 & -3+k_2\end{pmatrix}$，$b,C$ 不变，故闭环传递函数为：
+                    $$W_K(s) = C\bigl(sI-(A+bK)\bigr)^{-1}b = \frac{s+4}{s^2 + (3-k_2)s + (2-k_1)}$$
+                    分子始终是 $(s+4)$，<strong>状态反馈既不能移动也不能增减传递函数的零点！</strong></li>
+                  <li><strong>极点配置到 $-4,-5$</strong>：令 $s^2+(3-k_2)s+(2-k_1) = (s+4)(s+5) = s^2+9s+20$，得 $k_1 = -18,\; k_2 = -6$。此时：
+                    $$W_K(s) = \frac{s+4}{(s+4)(s+5)} = \frac{1}{s+5}$$
+                    <strong>发生零极点对消！</strong>检验闭环能观性：$C(A+bK)=(4,1)\begin{pmatrix}0&1\\-20&-9\end{pmatrix}=(-20,-5)=-5C \implies \rank Q_o=1&lt;2$！
+                    <br>💡 <strong>必背性质</strong>：状态反馈<strong>不改变能控性</strong>，但把极点配置到零点处时，会<strong>破坏系统的能观性</strong>！</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><span class="chip" style="background:var(--ex-bg);color:var(--ex);margin-right:6px;">📚 教材精选好题</span>【刘豹教材 5-8 · 直击考纲第 5 章第 3 条！】已知 MIMO 系统 $A=\begin{pmatrix}0&1&0\\0&0&1\\-1&-2&-3\end{pmatrix},\; B=\begin{pmatrix}0&0\\1&1\\0&1\end{pmatrix},\; C=\begin{pmatrix}1&0&0\\0&0&1\end{pmatrix}$。(1) 检验能否通过状态反馈 $u=Kx+Fv$ 实现积分型解耦；(2) 求积分型解耦矩阵 $K, F$；(3) 进一步配置闭环解耦极点为通道 1：$-1,-2$，通道 2：$-3$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：平时作业 5-7 只考了前馈解耦，但<strong>大纲明确要求掌握「多变量状态反馈积分型解耦条件及方法」</strong>！牢记 4 步公式：① 对每行 $c_i$ 算相对阶 $d_i$（使 $c_i A^{d_i}B \ne 0$ 的最小非负整数）；② 拼解耦阵 $E=[c_i A^{d_i}B]$ 验 $\det E\ne 0$；③ 拼 $A^*=[c_i A^{d_i+1}]$；④ 直接套 $F=E^{-1},\; K=-E^{-1}A^*$！</p>
+                <ol>
+                  <li><strong>求相对阶 $d_1, d_2$ 与解耦条件</strong>：
+                    <ul>
+                      <li>通道 1（$c_1=(1,0,0)$）：$c_1 B=(0,0)=0$；$c_1 A=(0,1,0) \implies c_1 AB = (1,1) \ne 0$，故 $d_1 = 1$，$c_1 A^2 = (0,0,1)$；</li>
+                      <li>通道 2（$c_2=(0,0,1)$）：$c_2 B=(0,1) \ne 0$，故 $d_2 = 0$，$c_2 A = (-1,-2,-3)$。</li>
+                    </ul>
+                    拼解耦矩阵 $E = \begin{pmatrix}c_1 AB \\ c_2 B\end{pmatrix} = \begin{pmatrix}1 & 1 \\ 0 & 1\end{pmatrix}$，$\det E = 1 \ne 0 \implies$ <strong>可实现状态反馈积分型解耦！</strong></li>
+                  <li><strong>求积分型解耦阵 $F, K$</strong>：
+                    $$E^{-1} = \begin{pmatrix}1 & -1 \\ 0 & 1\end{pmatrix},\qquad A^* = \begin{pmatrix}c_1 A^2 \\ c_2 A\end{pmatrix} = \begin{pmatrix}0 & 0 & 1 \\ -1 & -2 & -3\end{pmatrix}$$
+                    $$F = E^{-1} = \begin{pmatrix}1 & -1 \\ 0 & 1\end{pmatrix},\qquad K = -E^{-1}A^* = -\begin{pmatrix}1&2&4\\-1&-2&-3\end{pmatrix} = \begin{pmatrix}-1 & -2 & -4 \\ 1 & 2 & 3\end{pmatrix}$$
+                    验算解耦后闭环方程：$A+BK=\begin{pmatrix}0&1&0\\0&0&0\\0&0&0\end{pmatrix},\; BF=\begin{pmatrix}0&0\\1&0\\0&1\end{pmatrix}$，即 $Y_1(s)=\dfrac{1}{s^2}V_1(s),\; Y_2(s)=\dfrac{1}{s}V_2(s)$，完美积分型解耦！</li>
+                  <li><strong>解耦后极点配置</strong>：令 $v_1 = -2x_1 - 3x_2 + w_1$（使通道 1 极点为 $-1,-2$），$v_2 = -3x_3 + w_2$（使通道 2 极点为 $-3$），合并到总反馈阵：
+                    $$K_{\text{总}} = K + F\begin{pmatrix}-2 & -3 & 0 \\ 0 & 0 & -3\end{pmatrix} = \begin{pmatrix}-3 & -5 & -1 \\ 1 & 2 & 0\end{pmatrix}$$
+                    （验算：$A+BK_{\text{总}}=\begin{pmatrix}0&1&0\\-2&-3&0\\0&0&-3\end{pmatrix}$，闭环传函阵 $W_{\text{cl}}(s)=\diag\!\left(\frac{1}{(s+1)(s+2)},\;\frac{1}{s+3}\right)$，100% 完美！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <!-- ==================== CHAPTER 6 ==================== -->
+            <div class="part-label">CHAPTER 06 · 最优控制（变分法核心必练 + 了解/扩展折叠留存）</div>
+            <h2 id="ch06-hw">第 6 章 作业全解：第一部分 · 变分法必考核心（6-4, 6-8~6-11, 6-3, 6-5~6-7） <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-4 · 核心必练】他励直流电动机如图 6.45 所示，其动态方程为 $J\dfrac{\dd\omega}{\dd t} + T_f = C_M I_a$（$T_f$ 为恒定负载转矩，$J$ 为惯性矩，$R_a$ 为电枢电阻，$\omega$ 为转速）。设电动机从静止起动 $\omega(0)=0$，经 $t_f$ 时刻停止 $\omega(t_f)=0$。求电枢电流 $I_a$，使电枢电阻能量消耗 $J_{\text{损}} = \int_0^{t_f} I_a^2 R_a\,\dd t$ 最小，约束条件为总角位移 $\int_0^{t_f}\omega\,\dd t = \theta =$ 常数。
+                <figure class="fig sm" style="margin:12px auto 4px;">
+                  <img src="../assets/figs/hw/fig6_45_motor.png" alt="图 6.45 他励直流电动机" loading="lazy">
+                  <figcaption>图 6.45 作业 6-4 原图</figcaption>
+                </figure>
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：把积分约束 $\int_0^{t_f}\omega\,\dd t=\theta$ 转化成状态变量 $x_1(t)=\int_0^t\omega\,\dd\tau$（角位移），立刻变成标准的<strong>二阶双积分变分法问题</strong>！</p>
+                <ol>
+                  <li><strong>建立状态空间模型</strong>：取 $x_1 = \theta(t),\; x_2 = \omega(t),\; u = I_a(t)$，则：
+                    $$\dot{x}_1 = x_2,\qquad \dot{x}_2 = \frac{C_M}{J}u - \frac{T_f}{J}$$
+                    边界条件：$x_1(0)=0,\; x_2(0)=0,\; x_1(t_f)=\theta,\; x_2(t_f)=0$；性能指标 $J_{\text{损}} = \int_0^{t_f} R_a u^2\,\dd t$。</li>
+                  <li><strong>哈密顿函数与正则/控制方程</strong>：
+                    $$H = R_a u^2 + \lambda_1 x_2 + \lambda_2\!\left(\frac{C_M}{J}u - \frac{T_f}{J}\right)$$
+                    $$\frac{\partial H}{\partial u} = 2R_a u + \frac{C_M}{J}\lambda_2 = 0 \implies u^* = -\frac{C_M}{2R_a J}\lambda_2$$
+                    $$\dot{\lambda}_1 = 0 \implies \lambda_1 = C_1,\qquad \dot{\lambda}_2 = -\lambda_1 = -C_1 \implies \lambda_2(t) = -C_1 t + C_2$$
+                    由此知 $u^*(t)$ 是时间 $t$ 的线性函数，故角加速度 $\dot{\omega}(t) = \frac{C_M}{J}u^* - \frac{T_f}{J} = \alpha t + \beta$ 也是线性函数！</li>
+                  <li><strong>用边界条件定 $\alpha, \beta$</strong>：由 $\omega(0)=0$ 得 $\omega(t) = \frac{1}{2}\alpha t^2 + \beta t$；由 $\omega(t_f)=0$ 得 $\beta = -\frac{1}{2}\alpha t_f$，即 $\omega(t) = \frac{1}{2}\alpha t(t-t_f)$。
+                    <br>代入角位移约束 $\int_0^{t_f}\omega(t)\,\dd t = \theta$：
+                    $$\frac{1}{2}\alpha\left(\frac{t_f^3}{3} - \frac{t_f^3}{2}\right) = -\frac{1}{12}\alpha t_f^3 = \theta \implies \alpha = -\frac{12\theta}{t_f^3},\quad \beta = \frac{6\theta}{t_f^2}$$
+                  </li>
+                  <li><strong>回代求最优电枢电流 $I_a^*(t)$</strong>：
+                    $$\dot{\omega}^*(t) = \frac{6\theta}{t_f^2}\left(1 - \frac{2t}{t_f}\right) \implies I_a^*(t) = \frac{J\dot{\omega}^*(t)+T_f}{C_M} = \frac{1}{C_M}\!\left[T_f + \frac{6J\theta}{t_f^2}\left(1 - \frac{2t}{t_f}\right)\right]$$
+                    （物理直觉：转速 $\omega^*(t)=\frac{6\theta}{t_f^3}t(t_f-t)$ 是对称抛物线，电流线性减小——前半程加速、后半程制动，最省电阻焦耳热！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-8 · 核心必练】已知系统 $\dot{x} = \begin{pmatrix}0&1\\0&0\end{pmatrix}x + \begin{pmatrix}0\\1\end{pmatrix}u$，边界条件 $x(0)=\begin{pmatrix}1\\1\end{pmatrix}$，$x(2)=\begin{pmatrix}0\\0\end{pmatrix}$。试用矢量形式求 $J = \int_0^2 \frac{1}{2}u^2(t)\,\dd t$ 的极值。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：标准双积分固定终端变分法（对应第 6 章交互实验 6 默认预设！）。</p>
+                <ol>
+                  <li>$H = \frac{1}{2}u^2 + \lambda^\top(Ax+Bu) = \frac{1}{2}u^2 + \lambda_1 x_2 + \lambda_2 u$。</li>
+                  <li>$\frac{\partial H}{\partial u}=u+\lambda_2=0 \implies u^*=-\lambda_2$；$\dot{\lambda}=-A^\top\lambda=(0,-\lambda_1)^\top \implies \lambda_1=c_1,\;\lambda_2=-c_1t+c_2$，故 $u^*(t)=c_1t-c_2$。</li>
+                  <li>代入状态方程并用 $x_1(0)=1, x_2(0)=1$ 积分：$x_2(t)=1+\frac{1}{2}c_1t^2-c_2t$，$x_1(t)=1+t+\frac{1}{6}c_1t^3-\frac{1}{2}c_2t^2$。</li>
+                  <li>由 $x_2(2)=0$ 和 $x_1(2)=0$ 得 $\begin{cases}1+2c_1-2c_2=0\\3+\frac{4}{3}c_1-2c_2=0\end{cases} \implies c_1=3,\;c_2=\dfrac{7}{2}$。</li>
+                  <li><strong>答案</strong>：$u^*(t) = 3t - \dfrac{7}{2}$，$x_1^*(t) = \dfrac{1}{2}t^3 - \dfrac{7}{4}t^2 + t + 1$，$x_2^*(t) = \dfrac{3}{2}t^2 - \dfrac{7}{2}t + 1$，极小值 $J^* = \dfrac{1}{2}\int_0^2(3t-\frac{7}{2})^2\dd t = \dfrac{13}{4} = 3.25$。</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-9 · 核心必练】已知系统 $\dot{x}_1 = x_2$，边界条件 $x(0)=\begin{pmatrix}1\\1\end{pmatrix}$，$x(2)=\begin{pmatrix}0\\0\end{pmatrix}$。试求性能指标 $J = \frac{1}{2}\int_0^2 \dot{x}_2^2\,\dd t$ 的极小值。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：只需把 $\dot{x}_2$ 命名为控制量 $u \triangleq \dot{x}_2$，立刻化为与<strong>作业 6-8 完全相同</strong>的问题！</p>
+                <p>令 $u = \dot{x}_2$，状态方程即 $\dot{x}_1=x_2,\;\dot{x}_2=u$，指标为 $J=\frac{1}{2}\int_0^2 u^2\dd t$，边界条件完全一致！故由作业 6-8 直接得：</p>
+                $$x_1^*(t) = \frac{1}{2}t^3 - \frac{7}{4}t^2 + t + 1,\qquad x_2^*(t) = \frac{3}{2}t^2 - \frac{7}{2}t + 1,\qquad J^* = \frac{13}{4} = 3.25$$
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-10 · 核心必练（自由终端时刻！）】给定系统 $\dot{x}=u,\; x(0)=1$，使性能指标 $J = t_f + \frac{1}{2}\int_0^{t_f} u^2\,\dd t$ 极小。终端时刻 $t_f$ 未定，$x(t_f)=0$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：情形 3（$t_f$ 自由），$\Phi(t_f)=t_f,\; L=\frac{1}{2}u^2$，一定要加<strong>时间横截条件 $H(t_f)+\frac{\partial\Phi}{\partial t_f}=H(t_f)+1=0$</strong>！</p>
+                <ol>
+                  <li>$H = \frac{1}{2}u^2 + \lambda u$；$\frac{\partial H}{\partial u}=0 \implies u^*=-\lambda$；$\dot{\lambda}=-\frac{\partial H}{\partial x}=0 \implies \lambda=c_1,\; u^*=-c_1$。</li>
+                  <li>由 $\dot{x}=-c_1,\; x(0)=1$ 得 $x(t)=1-c_1t$；由 $x(t_f)=0$ 得 $c_1 = 1/t_f &gt; 0$。</li>
+                  <li>时间横截条件：$H(t_f) + 1 = \frac{1}{2}(-c_1)^2 + c_1(-c_1) + 1 = -\frac{1}{2}c_1^2 + 1 = 0 \implies c_1 = \sqrt{2}$。</li>
+                  <li><strong>答案</strong>：$t_f^* = \dfrac{\sqrt{2}}{2}$，$u^*(t) = -\sqrt{2}$，$x^*(t) = 1 - \sqrt{2}t$，$J^* = \sqrt{2}$。</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-11 · 核心必练（终端惩罚 + 反馈控制律）】已知系统 $\dot{x}(t)=-ax(t)+bu(t),\;x(0)=x_0$，求最优反馈控制律使 $J = \frac{1}{2}C[x(t_f)]^2 + \frac{1}{2}\int_0^{t_f} u^2(t)\,\dd t$（$C&gt;0$）取极小值。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：情形 1（$t_f$ 给定、$x(t_f)$ 自由）$\Rightarrow \lambda(t_f)=\frac{\partial\Phi}{\partial x}=Cx(t_f)$。求<strong>反馈控制律</strong>的秘诀是从当前时刻 $t$ 积到 $t_f$，把 $x(t_f)$ 用 $x(t)$ 表达！</p>
+                <ol>
+                  <li>$H = \frac{1}{2}u^2 + \lambda(-ax+bu)$；$\frac{\partial H}{\partial u}=0 \implies u^*=-b\lambda$；$\dot{\lambda}=a\lambda$ 结合 $\lambda(t_f)=Cx(t_f)$ 得 $\lambda(t)=Cx(t_f)\ee^{-a(t_f-t)}$。</li>
+                  <li>代回 $\dot{x}+ax = -b^2Cx(t_f)\ee^{-at_f}\ee^{at}$，两边乘 $\ee^{at}$ 后从 $t$ 积分至 $t_f$（$a\ne 0$）：
+                    $$\ee^{at_f}x(t_f)-\ee^{at}x(t) = -b^2Cx(t_f)\ee^{-at_f}\frac{\ee^{2at_f}-\ee^{2at}}{2a}$$
+                    解得 $x(t_f) = \dfrac{\ee^{-a(t_f-t)}}{1+\frac{b^2C}{2a}\bigl(1-\ee^{-2a(t_f-t)}\bigr)}x(t)$。</li>
+                  <li>代回 $u^*(t)=-bC\ee^{-a(t_f-t)}x(t_f)$ 得最优状态反馈律：
+                    $$u^*(t) = -\frac{bC\,\ee^{-2a(t_f-t)}}{1+\dfrac{b^2C}{2a}\bigl(1-\ee^{-2a(t_f-t)}\bigr)}\,x(t)\qquad\Bigl(a=0\text{ 时退化为 }u^*(t)=-\frac{bC}{1+b^2C(t_f-t)}x(t)\Bigr)$$
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-3 · 变分法等周拓展】如图 6.44 所示 $RC$ 网络，求输入电压 $u(t)$，使电容电压从 $u_C(0)=0$ 充电至 $u_C(t_f)=u_f$（常数），且平均电压 $J = \int_0^{t_f}\frac{u_C(t)}{t_f}\,\dd t$ 最大，约束为电阻能耗定值 $\int_0^{t_f} i^2 R\,\dd t = K$。
+                <figure class="fig sm" style="margin:12px auto 4px;">
+                  <img src="../assets/figs/hw/fig6_44_rc.png" alt="图 6.44 RC网络" loading="lazy">
+                  <figcaption>图 6.44 作业 6-3 原图</figcaption>
+                </figure>
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题思路</strong>：典型的<strong>等周变分问题</strong>！由 $i=C\dot{u}_C$ 与 $u=RC\dot{u}_C+u_C$，先引入常数乘子 $\lambda$ 把能耗积分并入被积函数，套欧拉方程求出 $u_C(t)$ 是二次抛物线，再选使 $J$ <strong>最大</strong>的符号！</p>
+                <ol>
+                  <li>增广被积函数 $L_a = \dfrac{u_C}{t_f} + \lambda R C^2 \dot{u}_C^2$。欧拉方程：$\dfrac{1}{t_f} - 2\lambda RC^2\ddot{u}_C = 0 \implies \ddot{u}_C = A$（常数）。</li>
+                  <li>积分并代入 $u_C(0)=0,\; u_C(t_f)=u_f$：
+                    $$u_C(t) = \frac{u_f}{t_f}t + \frac{1}{2}A t(t-t_f),\qquad \dot{u}_C(t) = \frac{u_f}{t_f} + A\!\left(t - \frac{t_f}{2}\right)$$
+                  </li>
+                  <li>代入能耗约束 $RC^2\int_0^{t_f}\dot{u}_C^2\,\dd t = K$（交叉项 $\int_0^{t_f}(t-\frac{t_f}{2})\dd t=0$ 消去！）：
+                    $$RC^2\left(\frac{u_f^2}{t_f} + \frac{A^2 t_f^3}{12}\right) = K \implies A^2 = \frac{12}{t_f^3}\left(\frac{K}{RC^2}-\frac{u_f^2}{t_f}\right)$$
+                  </li>
+                  <li>计算平均电压 $J = \frac{u_f}{2} - \frac{A t_f^2}{12}$：要使 $J$ <strong>最大</strong>，必须取<strong>负根</strong> $A = -\sqrt{\dfrac{12}{t_f^3}\left(\dfrac{K}{RC^2}-\dfrac{u_f^2}{t_f}\right)}$（存在条件 $K\ge\frac{RC^2u_f^2}{t_f}$）。</li>
+                  <li>最终最优输入电压：$u^*(t) = RC\dot{u}_C^*(t) + u_C^*(t) = RC\left[\dfrac{u_f}{t_f} + A\!\left(t-\dfrac{t_f}{2}\right)\right] + \dfrac{u_f}{t_f}t + \dfrac{1}{2}At(t-t_f)$。</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-5（课件例 6.3 原题）】求 $J = \int_0^{\pi/2}(\dot{x}_1^2+\dot{x}_2^2+2x_1x_2)\,\dd t$ 在 $x_1(0)=x_2(0)=0,\; x_1(\frac{\pi}{2})=x_2(\frac{\pi}{2})=1$ 下的极值曲线。</div>
+              <div class="a"><div class="a-body">
+                <p>由欧拉方程得 $\ddot{x}_1=x_2,\;\ddot{x}_2=x_1 \implies x_1^{(4)}-x_1=0$，通解 $x_1=c_1\ee^t+c_2\ee^{-t}+c_3\sin t+c_4\cos t$，$x_2=\ddot{x}_1=c_1\ee^t+c_2\ee^{-t}-c_3\sin t-c_4\cos t$。代入 4 个边界条件解得 $c_3=c_4=0,\; c_1=-c_2=\dfrac{1}{2\sinh(\pi/2)}$，故极值曲线为：</p>
+                $$x_1^*(t) = x_2^*(t) = \frac{\sinh t}{\sinh(\pi/2)}$$
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-6】求 $J = \int_0^1(\dot{x}^2+1)\,\dd t$ 在 $x(0)=0,\; x(1)$ 自由下的极值曲线。</div>
+              <div class="a"><div class="a-body">
+                <p>欧拉方程：$0 - \frac{\dd}{\dd t}(2\dot{x})=0 \implies \ddot{x}=0 \implies x(t)=c_1t+c_2$。由 $x(0)=0$ 得 $c_2=0$；由自由端点横截条件 $\left.\frac{\partial L}{\partial\dot{x}}\right|_{t=1} = 2\dot{x}(1)=0$ 得 $c_1=0$。故极值曲线为 $x^*(t) \equiv 0$（此时 $J^* = 1$ 显然最小！）。</p>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【作业 6-7】已知 $J = \int_0^1 [x^2(t)+tx(t)]\,\dd t$，试求：(1) $\delta J$ 表达式；(2) 当 $x(t)=t^2$，$\delta x=0.1t$ 和 $\delta x=0.2t$ 时的 $\delta J$ 值。</div>
+              <div class="a"><div class="a-body">
+                <p>(1) $\delta J = \left.\frac{\partial}{\partial\varepsilon}\int_0^1[(x+\varepsilon\delta x)^2+t(x+\varepsilon\delta x)]\dd t\right|_{\varepsilon=0} = \int_0^1 [2x(t)+t]\delta x(t)\,\dd t$。</p>
+                <p>(2) 代入 $x(t)=t^2$：当 $\delta x=0.1t$ 时，$\delta J = 0.1\int_0^1(2t^3+t^2)\dd t = 0.1\left(\frac{1}{2}+\frac{1}{3}\right)=\dfrac{1}{12}\approx 0.0833$；当 $\delta x=0.2t$ 时，$\delta J = 2\times\dfrac{1}{12} = \dfrac{1}{6}\approx 0.1667$。</p>
+              </div></div>
+            </div>
+
+            <!-- ==================== CH 6 PART 2 (SUPP BLOCK) ==================== -->
+            <div class="supp-block" data-title="第 6 章作业第二部分：动态规划（大纲了解）与静态极值 / 极小值原理（扩展留存）" data-src="作业 6-19, 6-20, 6-1, 6-2, 6-12, 6-21, 6-22" data-pill="📌 了解 / 扩展习题">
+              <div class="qa hidden">
+                <div class="q">【作业 6-19 · <span class="syllabus-pill know">📌 大纲：了解（动态规划）</span>】已知离散系统 $x(k+1)=x(k)+u(k),\; x(0)=10$，试用动态规划法求 $u(0), u(1), u(2)$ 使 $J=[x(3)-10]^2+\sum_{k=0}^2 [x^2(k)+u^2(k)]$ 最小。</div>
+                <div class="a"><div class="a-body">
+                  <ol>
+                    <li>$k=2$：$\min_{u_2}\{x_2^2+u_2^2+(x_2+u_2-10)^2\} \implies u_2^*=5-\frac{1}{2}x_2,\; J_1^*(x_2)=\frac{3}{2}x_2^2-10x_2+50$。</li>
+                    <li>$k=1$：$\min_{u_1}\{x_1^2+u_1^2+J_1^*(x_1+u_1)\} \implies u_1^*=2-\frac{3}{5}x_1,\; J_2^*(x_1)=\frac{8}{5}x_1^2-4x_1+40$。</li>
+                    <li>$k=0$：$\min_{u_0}\{x_0^2+u_0^2+J_2^*(x_0+u_0)\} \implies u_0^*=\frac{10-8x_0}{13}$。</li>
+                    <li>代入 $x(0)=10$ 正向推出：$u^*(0)=-\dfrac{70}{13},\; x^*(1)=\dfrac{60}{13},\; u^*(1)=-\dfrac{10}{13},\; x^*(2)=\dfrac{50}{13},\; u^*(2)=\dfrac{40}{13},\; x^*(3)=\dfrac{90}{13},\; J^*=\dfrac{2400}{13}\approx 184.62$。</li>
+                  </ol>
+                </div></div>
+              </div>
+
+              <div class="qa hidden">
+                <div class="q">【作业 6-20 · <span class="syllabus-pill know">📌 大纲：了解（动态规划）</span>】图 6.46 是城市一角街道示意图，图中数字表示两地距离（百公尺），求最短路线：(1) $A$ 到 $P$；(2) $H$ 到 $K$。
+                  <figure class="fig sm" style="margin:12px auto 4px;">
+                    <img src="../assets/figs/hw/fig6_46_street.png" alt="图 6.46 城市街道示意图" loading="lazy">
+                    <figcaption>图 6.46 作业 6-20 原图</figcaption>
+                  </figure>
+                </div>
+                <div class="a"><div class="a-body">
+                  <p><strong>动态规划逆推求解</strong>（注：原教材印刷图中 $CF$ 边漏印数字，按原图逐层逆推计算）：</p>
+                  <ul>
+                    <li><strong>(1) $A \to P$（从 $P$ 向左逆推）</strong>：
+                      $g(P)=0$；$g(N)=10,\; g(O)=3$；
+                      $g(L)=1+10=11,\; g(B)=\min(3+10,\,9+3)=12(O),\; g(M)=4+3=7$；
+                      $g(H)=2+11=13,\; g(I)=\min(3+11,\,2+12)=14(L\text{或}B),\; g(J)=\min(4+12,\,8+7)=15(M),\; g(K)=7+7=14$；
+                      $g(E)=\min(4+13,\,1+14)=15(I),\; g(F)=\min(1+14,\,5+15)=15(I),\; g(G)=\min(2+15,\,6+14)=17(J)$；
+                      $g(D)=\min(7+15,\,4+17)=21(G)$；$g(C)=3+15=18(E)$（若原图漏印的 $CF$ 权值 $w&lt;3$，则 $C\to F\to I$ 更短）；
+                      $g(A)=\min(1+18,\,2+21)=\mathbf{19}$！
+                      <br><strong>最短路线（两条并列，总长 19 百公尺）</strong>：$A\to C\to E\to I\to L\to N\to P$（$1+3+1+3+1+10=19$）与 $A\to C\to E\to I\to B\to O\to P$（$1+3+1+2+9+3=19$）。</li>
+                    <li><strong>(2) $H \to K$（从 $K$ 向上逆推，完全不受漏印边 $CF$ 影响！）</strong>：
+                      $f(K)=0$；$f(G)=6,\; f(M)=7$；
+                      $f(D)=4+6=10,\; f(J)=\min(2+6,\,8+7)=8(G),\; f(O)=4+7=11$；
+                      $f(A)=2+10=12,\; f(F)=\min(7+10,\,5+8)=13(J),\; f(B)=\min(4+8,\,9+11)=12(J),\; f(P)=3+11=14$；
+                      $f(C)=1+12=13(A),\; f(I)=\min(1+13,\,2+12)=14(F\text{或}B),\; f(N)=\min(3+12,\,10+14)=15(B)$；
+                      $f(E)=\min(3+13,\,1+14)=15(I),\; f(L)=\min(3+14,\,1+15)=16(N)$；
+                      $f(H)=\min(4+15,\,2+16)=\mathbf{18}(L)$！
+                      <br><strong>唯一最短路线（总长 18 百公尺）</strong>：$H\to L\to N\to B\to J\to G\to K$（$2+1+3+4+2+6=18$）。</li>
+                  </ul>
+                </div></div>
+              </div>
+
+              <div class="qa hidden">
+                <div class="q">【作业 6-1 &amp; 6-2 · 静态极值基础】<br>
+                  6-1：求 $J = 60-10x_1-4x_2+x_1^2+x_2^2-x_1x_2$ 在约束 $x_1+x_2-8=0$ 下的极值与性质。<br>
+                  6-2：电源 $U_E$、内阻 $R_i$ 给负载 $R_L$ 供电，求输出功率最大时的 $R_L$。</div>
+                <div class="a"><div class="a-body">
+                  <ul>
+                    <li><strong>6-1</strong>：构造拉格朗日函数 $L=J+\lambda(x_1+x_2-8)$，令 $\frac{\partial L}{\partial x_1}=-10+2x_1-x_2+\lambda=0$、$\frac{\partial L}{\partial x_2}=-4+2x_2-x_1+\lambda=0$，两式相减得 $x_1-x_2=2$，联立 $x_1+x_2=8$ 解得 $x_1^*=5,\; x_2^*=3,\; \lambda=3$，$J^*=17$。代回约束 $J(x_1)=3(x_1-5)^2+17\ge 17$，故为<strong>严格极小值点</strong>。</li>
+                    <li><strong>6-2</strong>：$P(R_L)=\dfrac{U_E^2 R_L}{(R_i+R_L)^2}$，求导 $\dfrac{\dd P}{\dd R_L}=U_E^2\dfrac{R_i-R_L}{(R_i+R_L)^3}=0 \implies R_L^* = R_i$，最大输出功率 $P_{\max}=\dfrac{U_E^2}{4R_i}$。</li>
+                  </ul>
+                </div></div>
+              </div>
+
+              <div class="qa hidden">
+                <div class="q">【作业 6-12、6-21、6-22 · 极小值原理与 Bang-Bang 精解】<br>
+                  • 6-12：(1) 无阻尼谐振子 $\dot{x}=\begin{pmatrix}0&1\\-1&0\end{pmatrix}x+\begin{pmatrix}0\\1\end{pmatrix}u$；(2) 阻尼振子 $\dot{x}=\begin{pmatrix}0&1\\-1&-1\end{pmatrix}x+\begin{pmatrix}0\\1\end{pmatrix}u$（$|u|\le 1$）到原点的时间最优控制。<br>
+                  • 6-21：$\dot{x}=x-u,\; x(0)=5,\;\frac{1}{2}\le u\le 1$，极小化 $J=\int_0^1(x+u)\,\dd t$。<br>
+                  • 6-22：如图 6.47 的 $RLC$ 网络，(1) 写状态方程；(2) $0\le u\le E$，极小化 $J=\int_0^{t_f}(-x_2)\,\dd t$。
+                  <figure class="fig sm" style="margin:12px auto 4px;">
+                    <img src="../assets/figs/hw/fig6_47_rlc.png" alt="图 6.47 RLC网络" loading="lazy">
+                    <figcaption>图 6.47 作业 6-22 原图</figcaption>
+                  </figure>
+                </div>
+                <div class="a"><div class="a-body">
+                  <ul>
+                    <li><strong>6-12(1)</strong>：$H=1+\lambda_1x_2-\lambda_2x_1+\lambda_2u \implies u^*=-\sign(\lambda_2)$；协态 $\lambda_2(t)=A\sin(t+\varphi)$ 每隔 $\pi$ 秒切换一次。相轨线是以 $(+1,0)$（$u=+1$）或 $(-1,0)$（$u=-1$）为圆心的顺时针圆弧，开关曲线由半径为 1、圆心在 $(\pm(2k-1),0)$ 的交替半圆弧连接而成！</li>
+                    <li><strong>6-12(2)</strong>：$u^*=-\sign(\lambda_2)$；协态 $\lambda_2(t)=A\ee^{t/2}\sin(\frac{\sqrt{3}}{2}t+\varphi)$ 每隔 $\frac{2\pi}{\sqrt{3}}$ 秒切换一次。相轨线是分别收敛到 $(\pm 1,0)$ 的衰减对数螺线，从原点反推各段半周期螺线弧即得开关曲线！</li>
+                    <li><strong>6-21（课件例 6.5 原题）</strong>：$H=(1+\lambda)x+(1-\lambda)u$，$\dot{\lambda}=-(1+\lambda),\;\lambda(1)=0 \implies \lambda^*(t)=\ee^{1-t}-1$。切换时刻 $\lambda^*(t_c)=1 \implies t_c=1-\ln 2\approx 0.307$：
+                      $t\in[0, 1-\ln 2)$ 时 $u^*=1,\; x^*(t)=4\ee^t+1$；
+                      $t\in[1-\ln 2, 1]$ 时 $u^*=\frac{1}{2},\; x^*(t)=(4+\ee^{-1})\ee^t+\frac{1}{2}$；
+                      最小指标 $J^* = 4\ee - \frac{3}{2} - \ln 2 \approx 8.68$。</li>
+                    <li><strong>6-22</strong>：(1) 由图 6.47（$x_1=u_C,\; x_2=i_L$）得 $\dot{x}_1=\dfrac{1}{C}x_2,\;\dot{x}_2=-\dfrac{1}{L}x_1-\dfrac{R}{L}x_2+\dfrac{1}{L}u$；
+                      (2) $H=-x_2+\frac{1}{C}\lambda_1 x_2+\lambda_2\bigl(-\frac{1}{L}x_1-\frac{R}{L}x_2+\frac{1}{L}u\bigr)$，由极小值原理最小化 $\frac{1}{L}\lambda_2 u$ 得 Bang-Bang 律 $u^*(t)=\begin{cases}E, & \lambda_2(t)&lt;0\\ 0, & \lambda_2(t)&gt;0\end{cases}$，其中协态满足 $\dot{\lambda}_1=\frac{1}{L}\lambda_2,\;\dot{\lambda}_2=1-\frac{1}{C}\lambda_1+\frac{R}{L}\lambda_2,\;\lambda_1(t_f)=\lambda_2(t_f)=0$（注：$J=-C[x_1(t_f)-x_1(0)]$，本质是使终端电容电压 $x_1(t_f)$ 最大化！）。</li>
+                  </ul>
+                </div></div>
+              </div>
+            </div>
+
+            <div class="tldr">
+              <strong>考前刷题通关建议：</strong>把上面 <strong>1–5 章全部作业 + 第 6 章第一部分变分法 + 10 道教材精选好题</strong>亲手在草稿纸上完整算一遍，然后前往 <a href="exam-prep.html">期末大纲 80 页全景与 7 大题万能冲刺模板 →</a> 对照 10 大避坑清单查漏补缺，1 月 4 日 7 道大题稳拿高分！
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

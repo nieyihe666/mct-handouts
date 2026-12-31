@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 线性定常系统的综合（状态反馈与观测器） · 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/widgets.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">CHAPTER 05 · LINEAR TIME-INVARIANT SYSTEM SYNTHESIS</div>
+            <h1>第 5 章：线性定常系统的综合（极点配置、镇定、解耦与观测器）</h1>
+            <p class="lead">
+              前四章都是在<strong>“认识世界”（系统分析）</strong>——给定一个系统，分析它稳不稳定、能控不能控、能观不能观。从第 5 章开始，我们正式进入<strong>“改造世界”（系统综合）</strong>！如果被控对象天生不稳定、响应太慢、多通道互相打架（耦合），或者装不起那么多传感器测不到内部状态，怎么办？本章给你现代控制理论最强大的四件“改造武器”：<strong>状态反馈极点配置</strong>（想把极点搬去哪就搬去哪）、<strong>系统镇定</strong>（把不稳定系统救活）、<strong>MIMO 系统解耦</strong>（让多输入多输出井水不犯河水）、以及<strong>全维 / 降维状态观测器</strong>（用软件“算”出买不起传感器测不到的内部状态）！
+            </p>
+            <div class="chips">
+              <span class="chip">第 5 章 · 共 144 页课件 · 22 幅原图全解</span>
+              <span class="chip">大纲 5 项“掌握”必考 · 1 项“了解”（分离特性）</span>
+              <span class="chip">期末 7 大题绝对主力：往往占 1–2 道大题！</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">点击任意课件原图可全屏放大 · 红标「★ 必考 · 掌握」必须熟练手算</span>
+            </div>
+
+            <!-- ==================== PART 0: SYLLABUS ==================== -->
+            <div class="part-label">SYLLABUS · 本章官方考试大纲红线</div>
+            <h2>零、第 5 章考核大纲与复习地图 <span class="src">大纲 P08</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/syllabus/p008.png" alt="第 5 章官方考试大纲原图" loading="lazy">
+              <figcaption><strong>图 5-0：南京大学《自动控制原理 II》第 5 章期末考试大纲原页（5 项掌握 + 1 项了解）</strong> <span class="src">大纲 P08</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>零基础抓重点解读：</strong>第 5 章是全书<strong>分量最重、最容易出 1–2 道期末大题</strong>的综合大章——
+              <ul>
+                <li><span class="syllabus-pill must">★ 必考 · 掌握（5 项）</span>：① <strong>状态反馈极点配置方法</strong>（完全能控充要条件 + 直接待定系数法 / 能控标准形规范法 / Ackermann 公式）；② <strong>状态反馈镇定条件与方法</strong>（不能控子系统渐近稳定 + 能控分解算 $K$）；③ <strong>MIMO 状态反馈积分型解耦</strong>（相对阶 $d_i$、结构特性阵 $E$ 非奇异、$F=E^{-1},\;K=-E^{-1}A^*$）及作业 5-7 <strong>前馈解耦</strong>；④ <strong>全维状态观测器</strong>（完全能观 + 对偶设计 / 直接系数对照）；⑤ <strong>降维状态观测器设计方法与模拟结构图</strong>（超级压轴高频题！）。</li>
+                <li><span class="syllabus-pill know">📌 了解（1 项）</span>：⑥ <strong>基于状态观测器的闭环系统综合（分离特性）</strong>——理解闭环特征多项式为何分解为 $\det(sI-A-BK)\det(sI-A+GC)$，控制器与观测器可各自独立设计！</li>
+              </ul>
+            </div>
+
+            <!-- ==================== PART 1: FEEDBACK STRUCTURES ==================== -->
+            <div class="part-label">PART 1 · 线性反馈控制系统的基本结构与特性</div>
+            <h2>一、状态反馈 vs 输出反馈：结构与能控/能观保持性 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P05–P17</span></h2>
+
+            <p>
+              对于严格真（$D=0$）线性定常被控对象 $\Sigma_0(A,B,C)$：$\dot{x}=Ax+Bu,\;y=Cx$，现代控制最核心的两种线性反馈是<strong>状态反馈</strong>和<strong>输出反馈</strong>。
+            </p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p005.png" alt="状态反馈结构图 u=Kx+v" loading="lazy">
+              <figcaption><strong>图 5-1：状态反馈闭环结构——控制律 $u = Kx + v$（⚠️ 牢记本课程加号约定，闭环阵为 $A+BK$！）</strong> <span class="src">PPT P05</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>⚠️ 考场第一防坑（符号约定！）：</strong>本课程（李华雄老师课件与刘豹第 3 版教材）一律将状态反馈控制律写为<strong>加号形式</strong>：
+              $$\hlpink{u = Kx + v} \implies \begin{cases}\dot{x} = (A + BK)x + Bv \\ y = Cx\end{cases}$$
+              有些外校教材或辅导书写成负反馈 $u = -Kx + v \Rightarrow \dot{x}=(A-BK)x+Bv$，两种写法本质完全相同，只是算出来的 $K$ <strong>相差一个负号</strong>！考场答卷请务必先在开头写明“设状态反馈控制律为 $u = Kx + v$”（与教材课件保持完全一致，绝不丢冤枉分）。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p008.png" alt="输出反馈结构图 u=Hy+v" loading="lazy">
+              <figcaption><strong>图 5-2：输出反馈闭环结构——控制律 $u = Hy + v$，闭环系统矩阵为 $A + BHC$</strong> <span class="src">PPT P08</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>物理直觉：</strong>输出反馈直接把传感器测到的输出 $y=Cx$ 乘以常数阵 $H$ 送回输入端 $u=Hy+v$，闭环方程为 $\dot{x}=(A+BHC)x+Bv$。结构最简单、最省硬件（经典控制的比例反馈就是它的特例）。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p011.png" alt="状态反馈与输出反馈能力对比" loading="lazy">
+              <figcaption><strong>图 5-3：状态反馈 vs 输出反馈终极对比——输出反馈只是“受限的部分状态反馈”（令 $K=HC$ 即可替代 $H$）</strong> <span class="src">PPT P11</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>为什么状态反馈比输出反馈强大得多？</strong>对比 $(A+BK)$ 和 $(A+BHC)$：只要令 $K=HC$，状态反馈就能 100% 复现任意输出反馈的效果；但反过来，输出矩阵 $C$ 往往只有 1 行（标量输出），$H$ 只有 1 个可调参数，根本摆不平 $n$ 阶系统的全部 $n$ 个极点（只能沿着经典根轨迹移动！）。而状态反馈 $K$ 有 $n$ 个独立可调参数，在系统能控时可以把全部 $n$ 个极点<strong>任意摆到复平面任何位置</strong>！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p015.png" alt="定理5.1.1和5.1.2 反馈对能控性和能观性的影响" loading="lazy">
+              <figcaption><strong>图 5-4：高频概念必背——状态反馈不改变能控性但可能破坏能观性；输出反馈既不改变能控也不改变能观！</strong> <span class="src">PPT P15</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>一条绝妙直觉记住这两个定理（PPT P15–P17）：</strong>
+              <table>
+                <thead>
+                  <tr><th>反馈类型</th><th>控制律</th><th>是否改变能控性？</th><th>是否改变能观性？</th><th>直觉原因</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>状态反馈</strong></td><td>$u = Kx + v$</td><td><span class="hl">绝对不改变！</span></td><td><strong>可能改变（可能变不能观！）</strong></td><td>状态反馈相当于给输入 $u$ 做可逆重排，原来推得动的状态依然推得动；但改变极点时，可能把某个极点恰好移到传函零点上造成<strong>零极点对消</strong>，从而破坏能观性！（如课件例 5.1：$A=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix},b=\binom{0}{1},c=[0,1]$ 原来能控能观，加 $K=[-1,0]$ 后 $A+bK=\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix}$，$\rank\binom{c}{c(A+bK)}=\rank\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix}=1&lt;2$，变得不能观！）</td></tr>
+                  <tr><td><strong>输出反馈</strong></td><td>$u = Hy + v$</td><td><span class="hl">绝对不改变！</span></td><td><span class="hl">绝对不改变！</span></td><td>输出反馈既是特殊状态反馈（故保能控），其对偶又是特殊输出到 $\dot{x}$ 反馈（故保能观）！</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- ==================== PART 2: POLE PLACEMENT ==================== -->
+            <div class="part-label">PART 2 · 状态反馈极点配置（三大考场算法全对比）</div>
+            <h2>二、线性定常系统的状态反馈极点配置 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P19–P41</span></h2>
+
+            <p>
+              系统的动态性能（上升时间、超调量、调节时间、是否稳定）几乎完全由闭环极点（即系统矩阵的特征值）决定。<strong>极点配置问题</strong>就是：给你一组期望闭环极点 $\Lambda^* = \{\lambda_1^*, \lambda_2^*, \dots, \lambda_n^*\}$（复极点必须共轭成对出现！），求状态反馈增益阵 $K$，使闭环系统矩阵 $A + BK$ 的特征值恰好等于 $\Lambda^*$！
+            </p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p022.png" alt="定理5.2.1 状态反馈任意配置极点的充要条件" loading="lazy">
+              <figcaption><strong>图 5-5：定理 5.2.1（现代控制最核心定理之一）——状态反馈可任意配置闭环极点 $\iff$ 系统状态完全能控！</strong> <span class="src">PPT P22</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>为什么充要条件恰好是“完全能控”？</strong>
+              <ul>
+                <li><strong>必要性</strong>：如果系统不完全能控，做能控性分解 $\bar{A}=\begin{pmatrix}\bar{A}_c &amp; \bar{A}_{12}\\ 0 &amp; \bar{A}_{\bar{c}}\end{pmatrix},\;\bar{B}=\begin{pmatrix}\bar{B}_c\\ 0\end{pmatrix}$，无论怎么选 $K=[\bar{K}_1, \bar{K}_2]$，闭环阵 $\bar{A}+\bar{B}\bar{K}=\begin{pmatrix}\bar{A}_c+\bar{B}_c\bar{K}_1 &amp; \bar{A}_{12}+\bar{B}_c\bar{K}_2\\ 0 &amp; \bar{A}_{\bar{c}}\end{pmatrix}$ 仍是分块上三角阵！右下角<strong>不能控块 $\bar{A}_{\bar{c}}$ 的特征值纹丝不动</strong>，绝不可能任意移动！</li>
+                <li><strong>充分性</strong>：若单输入系统完全能控，就一定能化为<strong>第一能控标准形</strong>，底行系数直接加上 $[k_0, k_1, \dots, k_{n-1}]$，特征多项式的全部 $n$ 个系数可以指哪打哪、任意指定！</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p032.png" alt="状态反馈极点配置方法一：规范算法" loading="lazy">
+              <figcaption><strong>图 5-6：极点配置方法一（规范算法）——化第一能控标准形，直接用系数差求 $\bar{K}$，再逆变换 $K=\bar{K}T_c^{-1}$</strong> <span class="src">PPT P32</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>规范算法核心公式（PPT P25–P32）：</strong>设原系统特征多项式 $f_0(s) = \det(sI-A) = s^n + a_{n-1}s^{n-1} + \dots + a_1 s + a_0$，期望闭环特征多项式 $f^*(s) = \prod_{i=1}^n (s - \lambda_i^*) = s^n + a_{n-1}^* s^{n-1} + \dots + a_1^* s + a_0^*$。
+              <ol>
+                <li>在第一能控标准形 $\bar{x}$ 下，底行原系数为 $[-a_0, -a_1, \dots, -a_{n-1}]$，加状态反馈 $\bar{u}=\bar{K}\bar{x}+v$ 后变成 $[-(a_0-\bar{k}_0), \dots, -(a_{n-1}-\bar{k}_{n-1})]$，因此能控标准形下的反馈增益一步秒出：
+                  $$\hlgreen{\bar{K} = \bigl[\,a_0 - a_0^*,\;\; a_1 - a_1^*,\;\; \dots,\;\; a_{n-1} - a_{n-1}^*\,\bigr]}$$
+                  <em>（口诀：“原系数减期望系数”！检查：$a_i - \bar{k}_i = a_i - (a_i - a_i^*) = a_i^*$ ✅！）</em></li>
+                <li>利用能控标准形变换阵 $x = T_c \bar{x}$（其中 $T_c = [b,\; Ab,\; \dots,\; A^{n-1}b]\begin{pmatrix}a_1 &amp; a_2 &amp; \cdots &amp; a_{n-1} &amp; 1\\ a_2 &amp; a_3 &amp; \cdots &amp; 1 &amp; 0\\ \vdots &amp; \vdots &amp; \cdots &amp; \vdots &amp; \vdots \\ 1 &amp; 0 &amp; \cdots &amp; 0 &amp; 0\end{pmatrix}$，或由 $Q_c^{-1}$ 末行 $q^\top$ 构造 $T_c^{-1} = \begin{pmatrix}q^\top\\ q^\top A\\ \vdots\\ q^\top A^{n-1}\end{pmatrix}$），变换回原坐标：
+                  $$\hlblue{K = \bar{K} T_c^{-1}}$$</li>
+              </ol>
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">三大算法横评</span><span>考场算 $K$ 的三种方法对比（2–3 阶怎么算最快最稳？）</span><span class="src">PPT P32–P39</span></div>
+              <table>
+                <thead>
+                  <tr><th style="width:18%;">算法名称</th><th style="width:48%;">核心计算公式（按本课程 $u=Kx+v \Rightarrow A+bK$）</th><th style="width:34%;">考场推荐指数与优缺点</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>方法一：直接待定系数法</strong><br>（解联立方程）</td>
+                    <td>直接设 $K=[k_1, k_2, \dots, k_n]$，算出闭环矩阵 $A+bK$，展开特征多项式 $\det(sI - A - bK)$，与期望多项式 $f^*(s)=\prod(s-\lambda_i^*)$ 逐幂次对照系数，解 $n$ 元一次方程组！</td>
+                    <td>⭐⭐⭐⭐⭐ <strong>2–3 阶考场绝对首选！</strong>无需算 $T_c$ 和矩阵求逆，过程透明、极不易错！</td>
+                  </tr>
+                  <tr>
+                    <td><strong>方法二：能控标准形规范算法</strong></td>
+                    <td>① 求原多项式系数 $a_i$ 与期望系数 $a_i^*$；② 得 $\bar{K}=[a_0-a_0^*, \dots, a_{n-1}-a_{n-1}^*]$；③ 算变换阵 $T_c^{-1}$；④ $K=\bar{K}T_c^{-1}$。</td>
+                    <td>⭐⭐⭐ 适合本身已是能控标准形（此时 $T_c=I$ 一秒出答案！）或题目明确要求“先化标准形再配极点”的情形。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>方法三：Ackermann（阿克曼）公式</strong></td>
+                    <td>$$\hlpink{K = -\begin{bmatrix}0 &amp; \cdots &amp; 0 &amp; 1\end{bmatrix} Q_c^{-1}\, f^*(A)}$$其中 $Q_c=[b,Ab,\dots,A^{n-1}b]$，$f^*(A)=A^n+a_{n-1}^*A^{n-1}+\dots+a_0^*I$！（⚠️ 注意 $u=Kx+v$ 前面有<strong>负号</strong>；若是 $u=-Kx+v$ 则无负号！）</td>
+                    <td>⭐⭐⭐⭐ <strong>极佳的考场验算大招！</strong>只需算 $Q_c^{-1}$ 的最后一行，特别适合检查直接法算出的 $K$ 有无算错！</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p035.png" alt="课件例5.3 状态反馈极点配置" loading="lazy">
+              <figcaption><strong>图 5-7：课件例 5.3——二阶系统极点配置到 $-1 \pm j$（先验 $\rank(Q_c)=2$ 完全能控！）</strong> <span class="src">PPT P35</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>一步到位演示直接法（对比 PPT P37–P39）：</strong>被控系统 $A=\begin{pmatrix}1&amp;3\\0&amp;-1\end{pmatrix},\;b=\begin{pmatrix}0\\1\end{pmatrix}$，期望极点 $\lambda_{1,2}^*=-1\pm j \implies f^*(s) = (s+1)^2+1 = s^2+2s+2$。
+              设 $K=[k_1, k_2]$，则 $A+bK = \begin{pmatrix}1 &amp; 3\\ k_1 &amp; -1+k_2\end{pmatrix}$。直接展开特征多项式：
+              $$\det(sI - A - bK) = \begin{vmatrix}s-1 &amp; -3\\ -k_1 &amp; s+1-k_2\end{vmatrix} = (s-1)(s+1-k_2) - 3k_1 = s^2 - k_2 s + (k_2 - 3k_1 - 1)$$
+              与 $s^2 + 2s + 2$ 逐项对照：$-k_2 = 2 \implies k_2 = -2$；$k_2 - 3k_1 - 1 = 2 \implies -2 - 3k_1 - 1 = 2 \implies k_1 = -\frac{5}{3}$！故 $K = \left[-\frac{5}{3},\; -2\right]$——3 行就算完，比化标准形快 3 倍！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p040.png" alt="课件例5.3 状态反馈闭环模拟结构图" loading="lazy">
+              <figcaption><strong>图 5-8：课件例 5.3 闭环模拟结构图——从原状态 $x_1, x_2$ 引出两条支路乘以 $-\frac{5}{3}$ 和 $-2$ 叠加到参考输入 $v(t)$</strong> <span class="src">PPT P40</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>画闭环结构图绝不出错的 3 步：</strong>① 先按原方程 $\dot{x}_1=x_1+3x_2,\;\dot{x}_2=-x_2+u,\;y=x_1+x_2$ 画出原被控对象的 2 个积分器框图；② 在输入端 $u$ 前放一个加法器：$u = v + k_1 x_1 + k_2 x_2$；③ 从 $x_1, x_2$ 引线经过增益块 $k_1=-\frac{5}{3},\;k_2=-2$ 接到该加法器即可！
+            </div>
+
+            <!-- ==================== PART 3: STABILIZATION ==================== -->
+            <div class="part-label">PART 3 · 线性定常系统的状态反馈镇定</div>
+            <h2>三、状态反馈镇定条件与方法 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P51–P59</span></h2>
+
+            <p>
+              极点配置要求“指哪打哪”，必须系统<strong>完全能控</strong>；但很多时候我们没那么苛刻，只要求系统别炸飞——只要通过状态反馈让闭环系统的<strong>全部极点都落到复平面左半平面（渐近稳定）</strong>就行了，这就叫<strong>系统镇定（Stabilization）</strong>！
+            </p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p052.png" alt="定理5.3.1 状态反馈可镇定的充要条件" loading="lazy">
+              <figcaption><strong>图 5-9：定理 5.3.1（必考！）——系统可状态反馈镇定的充要条件：其不能控子系统 $\bar{A}_{\bar{c}}$ 为渐近稳定！</strong> <span class="src">PPT P52</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>一句话秒懂为什么：</strong>做完能控性分解后，状态反馈能把左上角能控块 $\bar{A}_c + \bar{B}_c \bar{K}_1$ 的极点全都拉进左半平面，但对右下角<strong>不能控块 $\bar{A}_{\bar{c}}$ 的极点完全无能为力</strong>！所以系统能不能被救活（镇定），生死完全取决于那个“管不到的部分”自己乖不乖——
+              <ul>
+                <li>如果 $\bar{A}_{\bar{c}}$ 的特征值<strong>全具有严格负实部</strong>（它自己就能衰减到 0），那我们只需动手把能控块极点配到左半平面，整个系统就稳定了 $\implies$ <strong>可镇定！</strong></li>
+                <li>如果 $\bar{A}_{\bar{c}}$ 里哪怕有<strong>一个特征值实部 $\ge 0$</strong>（如 $0, +1, +2, \pm j$），它自己不衰减且反馈根本动不了它 $\implies$ <strong>绝对不可状态反馈镇定！</strong></li>
+              </ul>
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">考场四步模板</span><span>判别可镇定性 &amp; 设计镇定状态反馈阵 $K$</span><span class="src">对应作业 5-5</span></div>
+              <ol>
+                <li><strong>算能控性矩阵秩</strong>：计算 $Q_c = [B, AB, \dots, A^{n-1}B]$ 的秩 $n_c = \rank(Q_c)$。若 $n_c = n$（完全能控），直接结论：<strong>必可镇定</strong>（且可任意配置极点）！</li>
+                <li><strong>若 $n_c &lt; n$，做能控性分解</strong>：从 $Q_c$ 选 $n_c$ 个线性无关列作 $T_c$ 的前 $n_c$ 列，再任意补 $n - n_c$ 个列向量（常用单位基 $e_i$）使 $\det(T_c)\ne 0$，计算：
+                  $$\bar{A} = T_c^{-1} A T_c = \begin{pmatrix}A_c &amp; A_{12}\\ 0 &amp; A_{\bar{c}}\end{pmatrix},\qquad \bar{B} = T_c^{-1} B = \begin{pmatrix}B_c\\ 0\end{pmatrix}$$
+                  <em>（考场捷径：若只需“判断能否镇定”而不要求求 $K$，也可用 PBH 判据检验每个实部 $\ge 0$ 的特征值 $\lambda$ 是否满足 $\rank[\lambda I - A,\; B] = n$！但若题目要你求出具体的镇定阵 $K$，做能控分解最省事！）</em></li>
+                <li><strong>检查不能控块 $A_{\bar{c}}$ 的特征值</strong>：若全在左半平面 $\Rightarrow$ <strong>可镇定</strong>；否则直接答<strong>不可镇定</strong>并结束！</li>
+                <li><strong>对能控块 $(A_c, B_c)$ 配置左半平面极点</strong>：任选 $n_c$ 个负实数极点（如 $-1, -2$），算出 $1\times n_c$ 反馈阵 $\bar{K}_c$ 使 $A_c + B_c\bar{K}_c$ 具有这些极点，令 $\bar{K} = [\bar{K}_c,\; 0]$（不能控部分增益可取 0，也可任取），最后变换回原坐标：
+                  $$\hlgreen{K = \bar{K} T_c^{-1} = \begin{bmatrix}\bar{K}_c &amp; 0\end{bmatrix} T_c^{-1}}$$</li>
+              </ol>
+            </div>
+
+            <!-- ==================== PART 4: DECOUPLING ==================== -->
+            <div class="part-label">PART 4 · MIMO 多变量系统的解耦控制（前馈解耦 + 状态反馈积分型解耦）</div>
+            <h2>四、MIMO 系统解耦：积分型状态反馈解耦与前馈解耦 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P61–P85</span></h2>
+
+            <div class="intuition">
+              <div class="intuition-h">🎯 零基础生活比喻：什么是“耦合”，什么是“解耦”？</div>
+              <p>想象你在浴室调冷热水双龙头（输入 $u_1$ = 热水阀，$u_2$ = 冷水阀；输出 $y_1$ = 水温，$y_2$ = 水流量）：你拧大热水阀想升温（调 $y_1$），结果水流也跟着暴涨（影响了 $y_2$）！这就叫<strong>输入输出耦合（传函阵 $W(s)$ 存在非对角元 $w_{ij}(s)\ne 0$）</strong>。所谓<strong>解耦（Decoupling）</strong>，就是加一个控制器，把闭环传递函数矩阵变成<strong>对角矩阵</strong> $\diag\bigl(w_{11}^*(s), \dots, w_{mm}^*(s)\bigr)$，让第 $i$ 个新指令 $v_i$ <strong>只控制第 $i$ 个输出 $y_i$，绝不干扰其他通道</strong>！</p>
+            </div>
+
+            <h3>4.1 前馈补偿器解耦（对应作业 5-7）</h3>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p066.png" alt="前馈补偿器解耦结构图" loading="lazy">
+              <figcaption><strong>图 5-10：前馈补偿器解耦——在耦合对象 $G_0(s)$ 前串联补偿器 $G_c(s)$ 使总传函 $\Phi(s)=G_0(s)G_c(s)$ 成为对角阵</strong> <span class="src">PPT P66</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>一句话公式（作业 5-7 必会！）：</strong>设 $m\times m$ 被控对象传递函数阵为 $W(s)$（满秩，即 $\det W(s) \not\equiv 0$），期望解耦后的对角传递函数阵为 $W^*(s) = \diag(w_1^*(s), \dots, w_m^*(s))$，则直接由 $W(s)G_c(s) = W^*(s)$ 反解出前馈补偿器：
+              $$\hlblue{G_c(s) = W^{-1}(s)\,W^*(s)}$$
+              <strong>⚠️ 工程实现必须检查两点：</strong>① $G_c(s)$ 的每个元素必须是<strong>真有理分式</strong>（分子阶次 $\le$ 分母阶次，否则含纯微分器物理上不可实现！——所以通常给目标 $W^*(s)$ 多配几个左半平面极点把分母阶次压下去）；② $W^{-1}(s)$ 不能把原系统的右半平面零点变成 $G_c(s)$ 的不稳定极点（不能在右半平面发生不稳定零极点对消）。
+            </div>
+
+            <h3>4.2 状态反馈积分型解耦（大纲明确要求“★ 掌握”！）</h3>
+
+            <p>
+              前馈解耦会增加系统阶次且受限较多，现代控制最核心的方法是利用<strong>输入变换阵 $F$（$m\times m$）+ 状态反馈阵 $K$（$m\times n$）</strong>构成控制律 $u = Fv + Kx$，不增加阶次就能在闭环中直接实现解耦！
+            </p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p068.png" alt="状态反馈解耦结构图 u=Fv+Kx" loading="lazy">
+              <figcaption><strong>图 5-11：状态反馈解耦结构——控制律 $u = Fv + Kx$，闭环系统为 $\dot{x}=(A+BK)x+BFv,\; y=Cx$</strong> <span class="src">PPT P68</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>推导直觉（为什么要不停对 $y_i$ 求导？）：</strong>我们希望解耦后每个输出满足最简单的纯积分器链 $y_i^{(d_i+1)} = v_i$（即传函为 $\frac{1}{s^{d_i+1}}$，称为<strong>积分型解耦</strong>）。怎么找到 $u$ 在哪一阶导数第一次出现呢？
+              <ul>
+                <li>$y_i = c_i x$（$c_i$ 是输出矩阵 $C$ 的第 $i$ 行）；</li>
+                <li>求 1 阶导：$\dot{y}_i = c_i \dot{x} = c_i A x + c_i B u$。如果 $c_i B \ne 0$，输入 $u$ 已经露面了！停止，记 $d_i = 0$；</li>
+                <li>若 $c_i B = 0$，继续求 2 阶导：$\ddot{y}_i = c_i A \dot{x} = c_i A^2 x + c_i A B u$。如果 $c_i A B \ne 0$，停止，记 $d_i = 1$；</li>
+                <li>以此类推，直到找到满足 $\hlpink{c_i A^{d_i} B \ne 0}$ 的<strong>最小非负整数 $d_i$</strong>（称<strong>结构特性指数</strong>，而 $\alpha_i = d_i + 1$ 就是第 $i$ 路输出的<strong>相对阶</strong>！），此时：
+                  $$y_i^{(d_i+1)} = c_i A^{d_i+1} x + \bigl(c_i A^{d_i} B\bigr) u$$</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p074.png" alt="结构特性指数d_i与矩阵D、E、L的定义" loading="lazy">
+              <figcaption><strong>图 5-12：三大矩阵定义——结构特性指数 $d_i$、$D$ 阵、结构特性矩阵 $E = DB$ 以及 $L = DA$（教材亦记作 $A^*$）</strong> <span class="src">PPT P74</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>把 $m$ 个输出的 $y_i^{(d_i+1)}$ 方程叠成一个向量方程，一切瞬间豁然开朗！</strong>
+              $$\begin{pmatrix}y_1^{(d_1+1)}\\ \vdots\\ y_m^{(d_m+1)}\end{pmatrix} = \underbrace{\begin{pmatrix}c_1 A^{d_1+1}\\ \vdots\\ c_m A^{d_m+1}\end{pmatrix}}_{A^* \text{（课件记为 } L=DA\text{）}} x + \underbrace{\begin{pmatrix}c_1 A^{d_1} B\\ \vdots\\ c_m A^{d_m} B\end{pmatrix}}_{E = DB \;(m\times m)} u$$
+              现在把控制律 $u = Fv + Kx$ 代进去：
+              $$\begin{pmatrix}y_1^{(d_1+1)}\\ \vdots\\ y_m^{(d_m+1)}\end{pmatrix} = (A^* + EK)x + (EF)v$$
+              要想让右端严格变成干净的 $v$（彻底抹掉耦合项 $x$ 并让输入系数变成单位阵 $I_m$），只需令：
+              $$EF = I_m \quad \text{且} \quad A^* + EK = 0 \implies \hlgreen{F = E^{-1},\qquad K = -E^{-1}A^* = -E^{-1}L}$$
+              这需要且只需要 $m\times m$ 方阵 $E$ 可逆（$\det E \ne 0$）！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p076.png" alt="定理5.4.1 状态反馈能解耦的充要条件 det(E) != 0" loading="lazy">
+              <figcaption><strong>图 5-13：定理 5.4.1（能解耦充要条件）——$m\times m$ 结构特性矩阵 $E$ 非奇异（$\det(E)\ne 0$）！</strong> <span class="src">PPT P76</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>考场判断技巧：</strong>如果某一行算出 $c_i B = c_i AB = \dots = c_i A^{n-1}B = 0$（该输出根本不受输入影响），或者 $E$ 的两行成比例导致 $\det(E) = 0$，立即判定<strong>不能采用常规状态反馈实现解耦</strong>！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p077.png" alt="定理5.4.2 积分型解耦控制律与闭环对角传函阵" loading="lazy">
+              <figcaption><strong>图 5-14：定理 5.4.2——取 $F=E^{-1},\;K=-E^{-1}L$，闭环传函阵立即化为对角积分器阵 $W_{FK}(s)=\diag\left(\frac{1}{s^{d_1+1}},\dots,\frac{1}{s^{d_m+1}}\right)$</strong> <span class="src">PPT P77</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>进阶补充：积分型解耦后极点全在原点（不稳定），怎么同时实现“解耦 + 任意极点配置”？（PPT P82–P85）</strong>
+              积分型解耦后，系统已经被拆成了 $m$ 个互相完全独立的纯积分器链 $y_i^{(d_i+1)} = v_i$（总阶次为 $\sum_{i=1}^m (d_i+1)$）。只要 $\sum_{i=1}^m (d_i+1) = n$（无隐藏内部动态），我们对每一条解耦后的独立子通道单独再加一层状态反馈 $v_i = w_i - \beta_{i,0} y_i - \beta_{i,1} \dot{y}_i - \dots - \beta_{i,d_i} y_i^{(d_i)}$，就能让第 $i$ 路的传递函数变成：
+              $$W_{ii}(s) = \frac{1}{s^{d_i+1} + \beta_{i,d_i} s^{d_i} + \dots + \beta_{i,1} s + \beta_{i,0}}$$
+              把这一步并入原控制律，即可一步写出总反馈矩阵 $K_{\text{总}} = -E^{-1}(L + \tilde{K})$，既解耦又把所有极点配置到期望左半平面位置！（例如课件例 5.7，$d_1=d_2=1$，积分型解耦得 $\diag(s^{-2}, s^{-2})$，再对两路各配极点 $(-1,-1)$ 得 $v_1 = w_1 - x_1 - 2x_2,\; v_2 = w_2 - x_3 - 2x_4$，最终闭环传函阵为 $\diag\!\left(\frac{1}{(s+1)^2},\frac{1}{(s+1)^2}\right)$！）
+            </div>
+
+            <!-- ==================== PART 5: FULL-ORDER OBSERVER ==================== -->
+            <div class="part-label">PART 5 · 全维状态观测器（软件虚拟传感器）</div>
+            <h2>五、全维状态观测器构造条件与设计 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P87–P111</span></h2>
+
+            <p>
+              状态反馈 $u=Kx+v$ 威力无穷，但有个致命短板：它需要知道<strong>全部 $n$ 个状态分量 $x_1, \dots, x_n$</strong>！实际工程里，很多内部状态（如电机转子磁链、导弹攻角、化学反应中间浓度）要么根本测不到，要么传感器贵到买不起。于是 Luenberger 提出<strong>状态观测器（State Observer）</strong>：只利用现场能测到的<strong>输入 $u(t)$ 和输出 $y(t)$</strong>，在计算机里跑一个实时动态模型，输出状态估值 $\hat{x}(t)$，保证 $\lim_{t\to\infty}\hat{x}(t) = x(t)$！
+            </p>
+
+            <div class="box warn">
+              <div class="box-h"><span class="tag">为什么不直接求导？</span><span>两大朴素方案为何全被淘汰（概念简答高频！）</span><span class="src">PPT P89–P92</span></div>
+              <ol>
+                <li><strong>直接对输出 $y$ 连续求导法（$Z = Q_o x \Rightarrow x = Q_o^{-1} Z$）为何不可行？</strong>工程中纯微分器难以物理实现，且测量信号 $y(t)$ 混有高频噪声，求一次导噪声放大 $\omega$ 倍、求 $n-1$ 次导噪声直接把真实信号淹没！</li>
+                <li><strong>开环仿真器（$\dot{\hat{x}}=A\hat{x}+Bu$）为何不可行？</strong>它的估计误差 $\Delta_x(t) = \hat{x}(t) - x(t)$ 满足 $\Delta_x(t) = \ee^{At}(\hat{x}(0) - x(0))$——既无法消除未知初态偏差（若原系统不稳定或衰减慢，误差永远不收敛甚至发散），又无法抵抗模型参数漂移和外部干扰！</li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p093.png" alt="全维闭环状态观测器结构图与误差方程" loading="lazy">
+              <figcaption><strong>图 5-15：全维闭环渐近观测器核心结构——把输出偏差 $y - \hat{y}$ 乘以增益阵 $G$ 负反馈拉回，误差按 $\ee^{(A-GC)t}$ 指数归零！</strong> <span class="src">PPT P93</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>核心方程必背（注意减号！）：</strong>把模拟输出 $\hat{y}=C\hat{x}$ 与真实测量输出 $y=Cx$ 做差，乘以 $n\times m$ 输出偏差反馈增益阵 $G$ 用来修正仿真器：
+              $$\hlpink{\dot{\hat{x}} = A\hat{x} + Bu + G(y - C\hat{x}) = (A - GC)\hat{x} + Bu + Gy}$$
+              定义状态估计误差 $e(t) = x(t) - \hat{x}(t)$（或课件记 $\Delta_x = \hat{x} - x$，方程完全一样！），两式相减，$Bu$ 彻底抵消：
+              $$\hlgreen{\dot{e} = (A - GC)e \implies e(t) = \ee^{(A - GC)t} e(0)}$$
+              只要选合适的增益阵 $G$，把矩阵 $A - GC$ 的全部特征值（观测器极点）配置到复平面左半平面较深处（工程经验：通常比闭环控制器极点<strong>再往左 2–5 倍</strong>，让观测误差极快衰减到零！），无论初始猜的 $\hat{x}(0)$ 多离谱，估计值 $\hat{x}(t)$ 都会迅速死死咬住真实状态 $x(t)$！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p096.png" alt="定理5.5.1和5.5.2 全维状态观测器存在条件" loading="lazy">
+              <figcaption><strong>图 5-16：全维观测器存在条件——任意配置观测器极点 $\iff$ 完全能观；存在渐近观测器 $\iff$ 不能观子系统渐近稳定（能检测）！</strong> <span class="src">PPT P96</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>完美对偶记忆：</strong>
+              <ul>
+                <li>状态反馈任意配置极点 $\iff (A,B)$ <strong>完全能控</strong>；全维观测器任意配置极点 $\iff (A,C)$ <strong>完全能观</strong>！</li>
+                <li>状态反馈可镇定 $\iff$ 不能控子系统渐近稳定；全维渐近观测器存在 $\iff$ 不能观子系统渐近稳定（又称<strong>可检测性</strong>）！</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p102.png" alt="全维观测器对偶设计步骤" loading="lazy">
+              <figcaption><strong>图 5-17：全维观测器设计秘诀——因为 $\det(sI-(A-GC)) = \det(sI-(A^\top - C^\top G^\top))$，直接化为对偶系统的状态反馈极点配置！</strong> <span class="src">PPT P102</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>考场算 $G$ 的两种实战方法（与极点配置完全对称！）：</strong>
+              <ol>
+                <li><strong>方法一：直接待定系数法（2–3 阶首选，最不易错！）</strong>：设 $G=[g_1, g_2, \dots, g_n]^\top$，写出 $A - GC$，直接展开特征多项式 $\det(sI - A + GC)$，与观测器期望特征多项式 $f_o^*(s) = \prod_{i=1}^n (s - \mu_i^*)$ 逐幂次对照系数，解线性方程组立得 $G$！（如课件例 5.8 P110，4 行出解 $G=[2,4]^\top$！）</li>
+                <li><strong>方法二：对偶法 / 第二能观标准形规范法</strong>：构造对偶系统 $(A^\top, C^\top)$，用极点配置法求增益 $K_d$ 使 $A^\top + C^\top K_d$ 具有期望极点，则 $G = -K_d^\top$（因为 $A^\top - C^\top G^\top = A^\top + C^\top(-G^\top)$！）；或用 Ackermann 对偶公式：
+                  $$G = f_o^*(A)\,Q_o^{-1}\begin{pmatrix}0\\ \vdots\\ 0\\ 1\end{pmatrix}$$
+                  <em>（考场验算神技！）</em></li>
+              </ol>
+            </div>
+
+            <!-- ==================== PART 6: REDUCED-ORDER OBSERVER ==================== -->
+            <div class="part-label">PART 6 · 降维状态观测器（Luenberger 观测器 + 结构图全解）</div>
+            <h2>六、降维状态观测器（$n-m$ 维）设计与模拟结构图 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P112–P129</span></h2>
+
+            <p>
+              全维观测器虽然好算，但有点“浪费”：系统明明已经通过 $m$ 个独立传感器直接测出了 $y = Cx$（相当于已经白嫖到了 $m$ 个状态信息），为什么还要在观测器里把这 $m$ 个已知量也重新估计一遍呢？把这部分冗余砍掉，只建一个 <strong>$(n - m)$ 维动态系统</strong>去估计剩下那 $(n-m)$ 个未知状态，就是著名的<strong>降维（Luenberger）状态观测器</strong>！这是期末考最爱出的压轴综合题！
+            </p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p112.png" alt="降维观测器核心思想" loading="lazy">
+              <figcaption><strong>图 5-18：降维观测器动机——若 $\rank(C)=m$，只需建 $(n-m)$ 维动态观测器重构剩余状态，省去 $m$ 个积分器！</strong> <span class="src">PPT P112</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>一句话算维数：</strong>系统是 3 阶（$n=3$）、单输出（$m=1$），全维观测器要 3 个积分器（3 维），而降维观测器只需要 $3 - 1 = \mathbf{2}$ <strong>维（2 个积分器）</strong>！如果系统是 2 阶单输出，降维观测器甚至只需 <strong>1 维（1 个积分器）</strong>！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p115.png" alt="非奇异变换分离可测与不可测状态" loading="lazy">
+              <figcaption><strong>图 5-19：第一步（状态分离）——用非奇异变换把输出 $y$ 单独分离成一个坐标块，其余 $(n-m)$ 维待重构</strong> <span class="src">PPT P115</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>⚠️ 超级重要：两套分块记号一键打通（千万别看混下标 1 和 2！）：</strong>
+              <ul>
+                <li><strong>情形 A（最常见考题，如 $C=[1,0,\dots,0]$ 即 $y=x_1$ 直接测首位，无需变换！）</strong>：可测的 $m$ 维 $\bar{x}_1 = y$ 在<strong>上方</strong>，待估的 $(n-m)$ 维 $\bar{x}_2$ 在<strong>下方</strong>：
+                  $$\begin{pmatrix}\dot{\bar{x}}_1\\ \dot{\bar{x}}_2\end{pmatrix} = \begin{pmatrix}A_{11} &amp; A_{12}\\ A_{21} &amp; A_{22}\end{pmatrix}\begin{pmatrix}\bar{x}_1\\ \bar{x}_2\end{pmatrix} + \begin{pmatrix}B_1\\ B_2\end{pmatrix}u,\qquad y = \bar{x}_1$$
+                  此时待估子系统的状态矩阵是 $A_{22}$，“虚拟观测矩阵”是 $A_{12}$（因为 $\dot{y} - A_{11}y - B_1 u = A_{12}\bar{x}_2$！）。</li>
+                <li><strong>情形 B（李老师 PPT P113–P129 通用变换，适合一般 $C$ 如 $C=[1,0,1]$）</strong>：构造非奇异阵 $T = \begin{pmatrix}T_{n-m}\\ C\end{pmatrix}$，令 $\bar{x} = Tx = \begin{pmatrix}\bar{x}_1\\ \bar{x}_2\end{pmatrix}$，把可测的 $m$ 维 $\bar{x}_2 = y$ 放<strong>底部</strong>，待估的 $(n-m)$ 维 $\bar{x}_1$ 放<strong>顶部</strong>！此时待估子系统的状态矩阵是 $A_{11}$，“虚拟观测矩阵”是 $A_{21}$。</li>
+              </ul>
+              <p><strong>💡 记忆秘诀：两套记号其实就是把下标 $1 \leftrightarrow 2$ 互换！</strong>下面把两套等价公式并排摆给你，考场根据题目 $C$ 的长相哪个顺手用哪个，绝不出错！</p>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p120.png" alt="引入状态代换消除y的微分后的降维观测器标准方程" loading="lazy">
+              <figcaption><strong>图 5-20：核心妙招——为消去不可实现的微分项 $\dot{y}$，引入中间状态代换 $w = \hat{\bar{x}}_{\text{未测}} - Gy$！</strong> <span class="src">PPT P120</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>为什么必须引入中间状态 $w$？（3 行推懂终生不忘！）</strong>
+              以<strong>情形 A（$y=\bar{x}_1$ 在上方，待估 $\bar{x}_2$ 在下方）</strong>为例：
+              <ol>
+                <li>待估状态方程为 $\dot{\bar{x}}_2 = A_{22}\bar{x}_2 + (A_{21}y + B_2 u)$；虚拟输出为 $z \triangleq \dot{y} - A_{11}y - B_1 u = A_{12}\bar{x}_2$。</li>
+                <li>照抄全维观测器模板，写出 $\hat{\bar{x}}_2$ 的方程：
+                  $$\dot{\hat{\bar{x}}}_2 = (A_{22} - G A_{12})\hat{\bar{x}}_2 + A_{21}y + B_2 u + G(\dot{y} - A_{11}y - B_1 u)$$</li>
+                <li>讨厌的 $\dot{y}$ 出现了！怎么干掉它？把它移到等号左边与 $\dot{\hat{\bar{x}}}_2$ 合并成 $\frac{\dd}{\dd t}(\hat{\bar{x}}_2 - Gy)$！于是定义新状态 $\hlpink{w \triangleq \hat{\bar{x}}_2 - Gy}$，即 $\hlgreen{\hat{\bar{x}}_2 = w + Gy}$，回代右边，<strong>$\dot{y}$ 瞬间灰飞烟灭</strong>，得到降维观测器最终黄金方程：
+                  $$\hlblue{\begin{cases} \dot{w} = (A_{22} - G A_{12})w + \bigl[(A_{22} - G A_{12})G + A_{21} - G A_{11}\bigr]y + (B_2 - G B_1)u \\[4pt] \hat{\bar{x}}_2 = w + Gy \end{cases}}$$</li>
+              </ol>
+              <p><em>（若采用<strong>情形 B / PPT 记号</strong>把 $y=\bar{x}_2$ 放底部，只需把上面公式的 $1\leftrightarrow 2$ 互换：$\dot{w}=(A_{11}-G_1 A_{21})w + [(A_{11}-G_1 A_{21})G_1 + A_{12} - G_1 A_{22}]y + (B_1 - G_1 B_2)u$，$\hat{\bar{x}}_1 = w + G_1 y$，最后 $\hat{x}=T^{-1}\binom{w+G_1 y}{y}$——与图 5-20 一字不差！）</em></p>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">课件例 5.9 / 作业 5-12 同款精解</span><span>一般 $C=[1,0,1]$ 的 2 维降维观测器完整推导</span><span class="src">PPT P123–P129</span></div>
+              <p><strong>题目：</strong>已知三阶系统 $A=\begin{pmatrix}4&amp;0&amp;4\\-7&amp;0&amp;-8\\1&amp;1&amp;1\end{pmatrix},\; B=\begin{pmatrix}1\\0\\-1\end{pmatrix},\; C=\begin{pmatrix}1&amp;0&amp;1\end{pmatrix}$，设计极点为 $-4, -4$ 的降维状态观测器并画结构图。</p>
+              <p><strong>完整步骤：</strong></p>
+              <ol>
+                <li><strong>验能观性定维数</strong>：$Q_o = \begin{pmatrix}1&amp;0&amp;1\\5&amp;1&amp;5\\18&amp;5&amp;17\end{pmatrix}$，$\rank(Q_o)=3$ 完全能观；$m=\rank(C)=1$，故降维观测器为 $n-m=\mathbf{2}$ 维。</li>
+                <li><strong>构造变换阵 $T$ 把 $C$ 放到最底行</strong>：取最简单的前两行 $T_{n-m}=\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\end{pmatrix}$，得
+                  $$T = \begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\1&amp;0&amp;1\end{pmatrix},\qquad T^{-1} = \begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\-1&amp;0&amp;1\end{pmatrix}$$
+                  作变换 $\bar{x} = Tx$（即 $\bar{x}_1=x_1,\;\bar{x}_2=x_2,\;\bar{x}_3=x_1+x_3=y$），算得：
+                  $$\bar{A} = TAT^{-1} = \begin{pmatrix}\begin{array}{cc|c}0 &amp; 0 &amp; 4\\ 1 &amp; 0 &amp; -8\\ \hline 0 &amp; 1 &amp; 5\end{array}\end{pmatrix},\qquad \bar{B} = TB = \begin{pmatrix}1\\ 0\\ \hline 0\end{pmatrix},\qquad \bar{C} = CT^{-1} = \begin{pmatrix}0 &amp; 0 &amp; 1\end{pmatrix}$$
+                  读出分块：$A_{11}=\begin{pmatrix}0&amp;0\\1&amp;0\end{pmatrix},\;A_{12}=\begin{pmatrix}4\\-8\end{pmatrix},\;A_{21}=\begin{pmatrix}0&amp;1\end{pmatrix},\;A_{22}=5,\;B_1=\begin{pmatrix}1\\0\end{pmatrix},\;B_2=0$。</li>
+                <li><strong>配置降维观测器极点求 $G_1$</strong>：设 $G_1=\binom{g_1}{g_2}$，则 $A_{11}-G_1 A_{21} = \begin{pmatrix}0 &amp; -g_1\\ 1 &amp; -g_2\end{pmatrix}$。
+                  $$\det(\lambda I - (A_{11}-G_1 A_{21})) = \lambda^2 + g_2\lambda + g_1 \overset{!}{=} (\lambda+4)^2 = \lambda^2 + 8\lambda + 16 \implies G_1 = \begin{pmatrix}16\\8\end{pmatrix}$$</li>
+                <li><strong>套入黄金公式算系数</strong>：
+                  <ul>
+                    <li>$w$ 系数阵：$A_{11}-G_1 A_{21} = \begin{pmatrix}0 &amp; -16\\ 1 &amp; -8\end{pmatrix}$；</li>
+                    <li>$y$ 系数阵：$(A_{11}-G_1 A_{21})G_1 + A_{12} - G_1 A_{22} = \begin{pmatrix}0&amp;-16\\1&amp;-8\end{pmatrix}\begin{pmatrix}16\\8\end{pmatrix} + \begin{pmatrix}4\\-8\end{pmatrix} - \begin{pmatrix}16\\8\end{pmatrix}\cdot 5 = \begin{pmatrix}-128+4-80\\ -48-8-40\end{pmatrix} = \begin{pmatrix}-204\\-96\end{pmatrix}$；</li>
+                    <li>$u$ 系数阵：$B_1 - G_1 B_2 = \begin{pmatrix}1\\0\end{pmatrix}$。</li>
+                  </ul>
+                  于是得到 2 维观测器动态方程：
+                  $$\dot{w} = \begin{pmatrix}0 &amp; -16\\ 1 &amp; -8\end{pmatrix}w + \begin{pmatrix}1\\0\end{pmatrix}u + \begin{pmatrix}-204\\-96\end{pmatrix}y$$</li>
+                <li><strong>反变换重构原状态 $\hat{x}$</strong>：先写 $\hat{\bar{x}} = \begin{pmatrix}w_1+16y\\ w_2+8y\\ y\end{pmatrix}$，再左乘 $T^{-1}$ 得原状态估值：
+                  $$\hat{x} = T^{-1}\hat{\bar{x}} = \begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\-1&amp;0&amp;1\end{pmatrix}\begin{pmatrix}w_1+16y\\ w_2+8y\\ y\end{pmatrix} = \begin{pmatrix}w_1 + 16y\\ w_2 + 8y\\ -w_1 - 15y\end{pmatrix}$$
+                  <em>（秒验：$\hat{x}_1 + \hat{x}_3 = (w_1+16y) + (-w_1-15y) = y$，严丝合缝！）</em></li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch05/p129.png" alt="课件例5.9降维观测器状态方程与模拟结构图" loading="lazy">
+              <figcaption><strong>图 5-21：手把手学会画降维观测器模拟结构图——虚线框内只有 2 个积分器（$w_1, w_2$），右侧把 $w$ 与 $y$ 线性组合输出 $\hat{x}_1,\hat{x}_2,\hat{x}_3$！</strong> <span class="src">PPT P129</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>🎨 零基础画降维观测器模拟结构图“四步照抄法”（考场画图绝不丢分！）：</strong>
+              <ol>
+                <li><strong>最上方画被控对象黑盒</strong>：左边输入 $u(t)$，右边输出 $y(t)$，各向下引出一条公共总线；</li>
+                <li><strong>中间画 $(n-m)$ 个积分器</strong>：每个积分器输出标 $w_1, w_2, \dots$，输入端各放一个加法器代表 $\dot{w}_1, \dot{w}_2, \dots$；</li>
+                <li><strong>按 $\dot{w}$ 方程连反馈与输入线</strong>：看着 $\dot{w}_1 = -16w_2 + u - 204y$，就把 $w_2$ 经 $-16$、$u$ 经 $1$、$y$ 经 $-204$ 连进第一个加法器；看着 $\dot{w}_2 = w_1 - 8w_2 - 96y$，就把 $w_1$ 经 $1$、$w_2$ 经 $-8$、$y$ 经 $-96$ 连进第二个加法器；</li>
+                <li><strong>最右侧画输出重构加法器</strong>：看着 $\hat{x}_1=w_1+16y,\;\hat{x}_2=w_2+8y,\;\hat{x}_3=-w_1-15y$，在右边画 3 个加法器，把对应的 $w_i$ 支路和 $y$ 支路加在一起，标出 $\hat{x}_1,\hat{x}_2,\hat{x}_3$，完工！</li>
+              </ol>
+            </div>
+
+            <!-- Interactive Lab 5 -->
+            <div class="widget demo">
+              <div class="widget-h demo-h">🎛 交互实验 5：状态反馈极点配置 &amp; 全维观测器闭环分离特性实时仿真器</div>
+              <div class="widget-b">
+                <div id="mct-pole-lab"></div>
+              </div>
+            </div>
+
+            <!-- ==================== PART 7: SUPP BLOCK (SEPARATION PRINCIPLE) ==================== -->
+            <div class="part-label">PART 7 · 了解内容：带观测器的状态反馈闭环系统与分离特性</div>
+            <div class="supp-block" data-title="基于状态观测器的闭环状态反馈系统与分离特性（Separation Principle）" data-src="PPT P131–P143">
+              <h2>七、基于状态观测器的状态反馈系统与分离特性 <span class="supp-badge">大纲要求：了解</span> <span class="src">PPT P131–P143</span></h2>
+              <div class="supp-note">
+                <strong>💡 备考定位：</strong>本节在大纲 P08 中标为<strong>“6、了解基于状态观测器的闭环系统综合方法”</strong>。你无需死背复杂的 $2n$ 维大矩阵，但务必理解现代控制里最优雅的定理——<strong>分离特性（Separation Principle）</strong>：把观测器算出的 $\hat{x}$ 接进状态反馈 $u = K\hat{x} + v$ 后，<strong>控制器极点和观测器极点互不干扰</strong>！
+              </div>
+
+              <figure class="fig">
+                <img src="../assets/figs/ch05/p132.png" alt="带有全维状态观测器的状态反馈闭环系统结构图" loading="lazy">
+                <figcaption><strong>图 5-22：现代控制标准闭环架构——上半部是被控对象，下半部灰色框是观测器，底部 $K$ 用估值 $\hat{x}$ 形成状态反馈！</strong> <span class="src">PPT P132</span></figcaption>
+              </figure>
+              <div class="fig-explain">
+                <strong>分离特性 3 行神级证明（PPT P135–P138）：</strong>
+                将 $u = K\hat{x} + v$ 代入原系统与观测器，取状态变量为真实状态 $x$ 和估计误差 $e = x - \hat{x}$（等价于非奇异变换 $\begin{pmatrix}x\\ e\end{pmatrix} = \begin{pmatrix}I &amp; 0\\ I &amp; -I\end{pmatrix}\begin{pmatrix}x\\ \hat{x}\end{pmatrix}$），因为 $K\hat{x} = K(x - e) = Kx - Ke$，复合 $2n$ 维系统瞬间化为<strong>分块上三角阵</strong>：
+                $$\begin{pmatrix}\dot{x}\\ \dot{e}\end{pmatrix} = \begin{pmatrix}A + BK &amp; -BK\\ 0 &amp; A - GC\end{pmatrix}\begin{pmatrix}x\\ e\end{pmatrix} + \begin{pmatrix}B\\ 0\end{pmatrix}v,\qquad y = \begin{pmatrix}C &amp; 0\end{pmatrix}\begin{pmatrix}x\\ e\end{pmatrix}$$
+                因此 $2n$ 维复合闭环系统的特征多项式严格等于两者乘积：
+                $$\hlgreen{\det\begin{pmatrix}sI-(A+BK) &amp; BK\\ 0 &amp; sI-(A-GC)\end{pmatrix} = \det\bigl(sI - (A + BK)\bigr)\cdot\det\bigl(sI - (A - GC)\bigr)}$$
+                <strong>两大工程结论：</strong>
+                <ol>
+                  <li><strong>独立设计（分离原理）</strong>：只要系统能控能观，先假装所有状态全可测，按动态性能独立算出状态反馈阵 $K$；再独立按收敛速度算出观测器增益阵 $G$（观测器极点一般比控制器极点左移 2–5 倍）；最后直接把 $\hat{x}$ 接进 $K$，双方极点一个都不会跑偏！</li>
+                  <li><strong>输入输出传函不变</strong>：从参考输入 $v$ 到输出 $y$ 的传递函数阵中，观测器误差子系统 $e$ 是<strong>不能控</strong>的（对应 $B$ 下半块为 $0$），所以零初始误差下，带观测器的闭环传函与理想直接状态反馈完全相同：$W(s)=C(sI-A-BK)^{-1}B$！（带降维观测器的闭环系统同样具有完全相同的分离特性，详见 PPT 例 5.10！）</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- ==================== PART 8: WORKED PROBLEMS (5 QA CARDS) ==================== -->
+            <div class="part-label">PART 8 · 本章 5 道必刷精解习题（覆盖全部 5 项“掌握”大题！）</div>
+            <h2>八、高频考题与作业精解（主动回忆自测） <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <!-- QA 1: HW 5-1 Pole Placement -->
+            <div class="qa hidden">
+              <div class="q">【习题 5-1 · 作业 5-1 同款】已知三阶线性定常系统：
+                $$\dot{x} = \begin{pmatrix}1 &amp; -1 &amp; 1\\ 0 &amp; 1 &amp; 1\\ 1 &amp; 0 &amp; 1\end{pmatrix}x + \begin{pmatrix}0\\ 0\\ 1\end{pmatrix}u$$
+                试检验系统的能控性，并设计状态反馈控制律 $u = Kx + v$，使闭环系统的期望极点配置为 $\lambda_1^* = -1,\; \lambda_2^* = -2,\; \lambda_3^* = -3$。
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>第一步：检验状态完全能控性。</strong></p>
+                <p>计算 $b=\begin{pmatrix}0\\0\\1\end{pmatrix}$，$Ab=\begin{pmatrix}1\\1\\1\end{pmatrix}$，$A^2 b=\begin{pmatrix}1-1+1\\0+1+1\\1+0+1\end{pmatrix}=\begin{pmatrix}1\\2\\2\end{pmatrix}$，得能控性矩阵：</p>
+                $$Q_c = \begin{bmatrix}b &amp; Ab &amp; A^2 b\end{bmatrix} = \begin{pmatrix}0 &amp; 1 &amp; 1\\ 0 &amp; 1 &amp; 2\\ 1 &amp; 1 &amp; 2\end{pmatrix}$$
+                <p>按第一列展开：$\det(Q_c) = 1\cdot(2 - 1) = 1 \ne 0 \implies \rank(Q_c) = 3 = n$，系统<strong>状态完全能控</strong>，可任意配置闭环极点！</p>
+                <p><strong>第二步：写出期望闭环特征多项式。</strong></p>
+                $$f^*(s) = (s+1)(s+2)(s+3) = s^3 + 6s^2 + 11s + 6$$
+                <p><strong>第三步：直接待定系数法求 $K = [k_1, k_2, k_3]$（考场最稳！）。</strong></p>
+                <p>闭环矩阵 $A + bK = \begin{pmatrix}1 &amp; -1 &amp; 1\\ 0 &amp; 1 &amp; 1\\ 1+k_1 &amp; k_2 &amp; 1+k_3\end{pmatrix}$，展开其特征多项式：</p>
+                $$\begin{aligned}
+                \det(sI - A - bK) &= \begin{vmatrix}s-1 &amp; 1 &amp; -1\\ 0 &amp; s-1 &amp; -1\\ -(1+k_1) &amp; -k_2 &amp; s-1-k_3\end{vmatrix} \\
+                &= (s-1)\bigl[(s-1)(s-1-k_3) - k_2\bigr] - 1\cdot\bigl[-(1+k_1)\bigr] + (-1)\cdot\bigl[(s-1)(1+k_1)\bigr] \\
+                &= (s^2-2s+1)(s-1-k_3) - k_2(s-1) + (1+k_1)(2-s) \\
+                &= s^3 - (3+k_3)s^2 + (2 + 2k_3 - k_1 - k_2)s + (1 - k_3 + 2k_1 + k_2)
+                \end{aligned}$$
+                <p>与 $f^*(s) = s^3 + 6s^2 + 11s + 6$ 逐项对照系数：</p>
+                $$\begin{cases} -(3 + k_3) = 6 &amp;\implies k_3 = -9 \\[4pt] 2 + 2(-9) - k_1 - k_2 = 11 &amp;\implies k_1 + k_2 = -27 \\[4pt] 1 - (-9) + 2k_1 + k_2 = 6 &amp;\implies 2k_1 + k_2 = -4 \end{cases}$$
+                <p>下式减上式得 $k_1 = 23$，回代得 $k_2 = -50$！故所求状态反馈增益阵为：</p>
+                $$\hlgreen{K = \begin{bmatrix}23 &amp; -50 &amp; -9\end{bmatrix}},\qquad u = 23x_1 - 50x_2 - 9x_3 + v$$
+                <p><strong>第四步（防粗心快速验算）：</strong>检查闭环矩阵 $A+bK=\begin{pmatrix}1&amp;-1&amp;1\\0&amp;1&amp;1\\24&amp;-50&amp;-8\end{pmatrix}$ 的迹：$\tr(A+bK) = 1 + 1 - 8 = -6 = (-1)+(-2)+(-3)$ ✅；检查行列式：$\det(A+bK) = 1(-8+50) - (-1)(0-24) + 1(0-24) = 42 - 24 - 24 = -6 = (-1)(-2)(-3)$ ✅！100% 准确无误！</p>
+              </div></div>
+            </div>
+
+            <!-- QA 2: HW 5-5(1)(2) Stabilization -->
+            <div class="qa hidden">
+              <div class="q">【习题 5-2 · 对标作业 5-5(1)(2)】判断下列两个三阶线性定常系统是否可通过状态反馈实现<strong>镇定</strong>；若可镇定，求出一个使闭环极点均位于左半平面的状态反馈阵 $K$：<br>
+                (1) $\dot{x} = \begin{pmatrix}0 &amp; 1 &amp; -1\\ 2 &amp; 1 &amp; -2\\ 0 &amp; 0 &amp; -2\end{pmatrix}x + \begin{pmatrix}0\\ 1\\ 0\end{pmatrix}u$<br>
+                (2) $\dot{x} = \begin{pmatrix}0 &amp; 1 &amp; -1\\ -2 &amp; -3 &amp; 6\\ 0 &amp; 0 &amp; 2\end{pmatrix}x + \begin{pmatrix}0\\ 1\\ 0\end{pmatrix}u$
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>(1) 系统一的分析与镇定设计：</strong></p>
+                <ol>
+                  <li><strong>判能控性</strong>：$b=\begin{pmatrix}0\\1\\0\end{pmatrix},\; Ab=\begin{pmatrix}1\\1\\0\end{pmatrix},\; A^2 b=\begin{pmatrix}1\\3\\0\end{pmatrix}$，得 $Q_c = \begin{pmatrix}0&amp;1&amp;1\\1&amp;1&amp;3\\0&amp;0&amp;0\end{pmatrix}$，显然 $\rank(Q_c) = 2 &lt; 3$，系统<strong>不完全能控</strong>！</li>
+                  <li><strong>能控性分解</strong>：取 $Q_c$ 前两列线性无关向量，补上 $e_3=[0,0,1]^\top$ 构造非奇异阵 $T_c = \begin{pmatrix}0&amp;1&amp;0\\1&amp;1&amp;0\\0&amp;0&amp;1\end{pmatrix}$，求逆得 $T_c^{-1} = \begin{pmatrix}-1&amp;1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;1\end{pmatrix}$。计算分解矩阵：
+                    $$\bar{A} = T_c^{-1}AT_c = \begin{pmatrix}\begin{array}{cc|c}0 &amp; 2 &amp; -1\\ 1 &amp; 1 &amp; -1\\ \hline 0 &amp; 0 &amp; -2\end{array}\end{pmatrix},\qquad \bar{B} = T_c^{-1}b = \begin{pmatrix}1\\0\\ \hline 0\end{pmatrix}$$
+                    <em>（注：实际上原方程第 3 行本身就是 $\dot{x}_3 = -2x_3$ 与 $u$ 彻底无关，一眼就能看出不能控模态 $\lambda_{\bar{c}}=-2$！写成标准能控分解更规范。）</em></li>
+                  <li><strong>判定可镇定性</strong>：不能控子系统为 $A_{\bar{c}} = [-2]$，其特征值 $\lambda_{\bar{c}} = -2 &lt; 0$ <strong>具有严格负实部（渐近稳定）</strong>！由定理 5.3.1，系统 (1) <strong>可以通过状态反馈镇定</strong>！</li>
+                  <li><strong>求镇定反馈阵 $K$</strong>：对能控子系统 $A_c = \begin{pmatrix}0&amp;2\\1&amp;1\end{pmatrix},\; B_c = \begin{pmatrix}1\\0\end{pmatrix}$ 任意指定左半平面期望极点，如 $\lambda_1^*=-1,\;\lambda_2^*=-3 \implies f_c^*(s)=s^2+4s+3$。设 $\bar{K}_c = [\bar{k}_1, \bar{k}_2]$：
+                    $$A_c + B_c \bar{K}_c = \begin{pmatrix}\bar{k}_1 &amp; 2+\bar{k}_2\\ 1 &amp; 1\end{pmatrix} \implies \det(sI - A_c - B_c\bar{K}_c) = s^2 - (1+\bar{k}_1)s + (\bar{k}_1 - 2 - \bar{k}_2)$$
+                    对照 $s^2+4s+3$ 得 $\bar{k}_1 = -5,\; \bar{k}_2 = -10$。令 $\bar{K} = [-5, -10, 0]$，变换回原坐标：
+                    $$\hlgreen{K = \bar{K} T_c^{-1} = \begin{bmatrix}-5 &amp; -10 &amp; 0\end{bmatrix}\begin{pmatrix}-1&amp;1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;1\end{pmatrix} = \begin{bmatrix}-5 &amp; -5 &amp; 0\end{bmatrix}}$$
+                    <strong>验算：</strong>$A+bK = \begin{pmatrix}0&amp;1&amp;-1\\-3&amp;-4&amp;-2\\0&amp;0&amp;-2\end{pmatrix}$，特征多项式 $(s+2)(s^2+4s+3)=(s+2)(s+1)(s+3)$，全部极点 $\{-1, -2, -3\}$ 均在左半平面，镇定成功！</li>
+                </ol>
+                <p><strong>(2) 系统二的分析：</strong></p>
+                <p>算 $Q_c = \begin{pmatrix}0 &amp; 1 &amp; -3\\ 1 &amp; -3 &amp; 7\\ 0 &amp; 0 &amp; 0\end{pmatrix}$，$\rank(Q_c) = 2 &lt; 3$，系统不完全能控。直接看原矩阵分块上三角结构（前两维能控，第 3 维 $\dot{x}_3 = +2x_3$ 不能控），其<strong>不能控子系统特征值为 $\lambda_{\bar{c}} = +2 &gt; 0$（位于右半平面，不稳定！）</strong>。无论如何设计状态反馈阵 $K$，都无法移动这个 $+2$ 极点！由定理 5.3.1，系统 (2) $\hlpink{\text{不可通过状态反馈镇定}}$！</p>
+              </div></div>
+            </div>
+
+            <!-- QA 3: HW 5-7 Feedforward Decoupling -->
+            <div class="qa hidden">
+              <div class="q">【习题 5-3 · 对标作业 5-7】设双输入双输出被控对象的传递函数矩阵为：
+                $$W(s) = \begin{pmatrix} \dfrac{1}{s+1} &amp; \dfrac{1}{s+2} \\[10pt] \dfrac{2}{s+1} &amp; \dfrac{1}{s+2} \end{pmatrix}$$
+                试设计一个<strong>串联前馈解耦补偿器 $G_c(s)$</strong>，使补偿后系统的传递函数矩阵成为对角阵 $W^*(s) = \diag\!\left(\dfrac{1}{(s+1)^2},\; \dfrac{1}{(s+2)^2}\right)$，并检验该补偿器的物理可实现性与稳定性。
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>第一步：检验 $W(s)$ 满秩并求其逆矩阵 $W^{-1}(s)$。</strong></p>
+                <p>计算 $2\times 2$ 传递函数阵的行列式：</p>
+                $$\det W(s) = \frac{1}{s+1}\cdot\frac{1}{s+2} - \frac{1}{s+2}\cdot\frac{2}{s+1} = -\frac{1}{(s+1)(s+2)} \not\equiv 0$$
+                <p>故 $W(s)$ 满秩可逆！利用二阶矩阵求逆公式 $\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}$：</p>
+                $$W^{-1}(s) = -(s+1)(s+2)\begin{pmatrix} \dfrac{1}{s+2} &amp; -\dfrac{1}{s+2} \\[10pt] -\dfrac{2}{s+1} &amp; \dfrac{1}{s+1} \end{pmatrix} = \begin{pmatrix} -(s+1) &amp; s+1 \\[4pt] 2(s+2) &amp; -(s+2) \end{pmatrix}$$
+                <p><strong>第二步：按公式 $G_c(s) = W^{-1}(s)W^*(s)$ 算前馈补偿器。</strong></p>
+                $$G_c(s) = \begin{pmatrix} -(s+1) &amp; s+1 \\[4pt] 2(s+2) &amp; -(s+2) \end{pmatrix} \begin{pmatrix} \dfrac{1}{(s+1)^2} &amp; 0 \\[10pt] 0 &amp; \dfrac{1}{(s+2)^2} \end{pmatrix} = \hlgreen{\begin{pmatrix} -\dfrac{1}{s+1} &amp; \dfrac{s+1}{(s+2)^2} \\[10pt] \dfrac{2(s+2)}{(s+1)^2} &amp; -\dfrac{1}{s+2} \end{pmatrix}}$$
+                <p><strong>第三步：验算解耦结果 + 物理可实现性与稳定性检查。</strong></p>
+                <ul>
+                  <li><strong>解耦验算</strong>：$W(s)G_c(s)$ 的 $(1,2)$ 元为 $\frac{1}{s+1}\cdot\frac{s+1}{(s+2)^2} + \frac{1}{s+2}\left(-\frac{1}{s+2}\right)=0$，$(1,1)$ 元为 $-\frac{1}{(s+1)^2}+\frac{2}{(s+1)^2}=\frac{1}{(s+1)^2}$，其余同理，严格等于 $W^*(s)$ ✅！</li>
+                  <li><strong>物理可实现性</strong>：$G_c(s)$ 四个元素分子次数均<strong>严格小于</strong>分母次数（全为严格真有理分式，不含纯微分环节），完全<strong>物理可实现</strong>！</li>
+                  <li><strong>稳定性</strong>：$G_c(s)$ 全部极点为 $-1, -2$（均在开左半平面），无右半平面零极点对消，补偿器本身<strong>渐近稳定</strong>！</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <!-- QA 4: HW 5-11 Full + Reduced Order Observer -->
+            <div class="qa hidden">
+              <div class="q">【习题 5-4 · 对标作业 5-11】已知三阶线性定常系统：
+                $$\dot{x} = \begin{pmatrix}0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\\ -6 &amp; -11 &amp; -6\end{pmatrix}x + \begin{pmatrix}0\\ 0\\ 1\end{pmatrix}u,\qquad y = \begin{pmatrix}1 &amp; 0 &amp; 0\end{pmatrix}x$$
+                (1) 设计极点全部配置在 $-4, -4, -4$ 处的<strong>全维状态观测器</strong>；<br>
+                (2) 设计极点配置在 $-4, -4$ 处的<strong>2 维降维状态观测器</strong>，写出降维观测器状态方程与输出重构表达式，并说明模拟结构图画法。
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>前置检查：能观性。</strong>$Q_o = \begin{pmatrix}c\\ cA\\ cA^2\end{pmatrix} = \begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;1\end{pmatrix} = I_3$，$\rank(Q_o)=3$，系统状态完全能观，全维和降维观测器极点均可任意配置！</p>
+                <p><strong>(1) 全维状态观测器（3 维，期望极点 $-4,-4,-4$）：</strong></p>
+                <p>期望特征多项式：$f_o^*(s) = (s+4)^3 = s^3 + 12s^2 + 48s + 64$。设 $G = [g_1, g_2, g_3]^\top$，则：</p>
+                $$A - Gc = \begin{pmatrix}-g_1 &amp; 1 &amp; 0\\ -g_2 &amp; 0 &amp; 1\\ -6-g_3 &amp; -11 &amp; -6\end{pmatrix}$$
+                <p>直接展开 $\det(sI - A + Gc)$：</p>
+                $$\begin{aligned}
+                \det\begin{pmatrix}s+g_1 &amp; -1 &amp; 0\\ g_2 &amp; s &amp; -1\\ 6+g_3 &amp; 11 &amp; s+6\end{pmatrix}
+                &= (s+g_1)\bigl(s(s+6)+11\bigr) + 1\cdot\bigl(g_2(s+6) + (6+g_3)\bigr) \\
+                &= s^3 + (6+g_1)s^2 + (11+6g_1+g_2)s + (11g_1+6g_2+g_3+6)
+                \end{aligned}$$
+                <p>对照 $s^3 + 12s^2 + 48s + 64$ 逐项解出：$g_1 = 6$，$g_2 = 48 - 11 - 36 = 1$，$g_3 = 64 - 66 - 6 - 6 = -14$！即 $G = \begin{pmatrix}6\\ 1\\ -14\end{pmatrix}$。全维观测器方程为：</p>
+                $$\hlblue{\dot{\hat{x}} = \begin{pmatrix}-6 &amp; 1 &amp; 0\\ -1 &amp; 0 &amp; 1\\ 8 &amp; -11 &amp; -6\end{pmatrix}\hat{x} + \begin{pmatrix}0\\ 0\\ 1\end{pmatrix}u + \begin{pmatrix}6\\ 1\\ -14\end{pmatrix}y}$$
+                <p><strong>(2) 降维状态观测器（$3-1=2$ 维，期望极点 $-4,-4$）：</strong></p>
+                <p>因为 $y = x_1$ 已经直接测出第 1 个状态，<strong>无需坐标变换</strong>，直接采用<strong>情形 A（$y=x_1$ 在上方，待估 $\bar{x}_2 = [x_2, x_3]^\top$ 在下方）</strong>分块：</p>
+                $$A_{11} = 0,\quad A_{12} = \begin{pmatrix}1 &amp; 0\end{pmatrix},\quad A_{21} = \begin{pmatrix}0\\ -6\end{pmatrix},\quad A_{22} = \begin{pmatrix}0 &amp; 1\\ -11 &amp; -6\end{pmatrix},\quad B_1 = 0,\quad B_2 = \begin{pmatrix}0\\ 1\end{pmatrix}$$
+                <p>设 2 维观测器增益阵 $G = \binom{g_1}{g_2}$，则：</p>
+                $$A_{22} - G A_{12} = \begin{pmatrix}0 &amp; 1\\ -11 &amp; -6\end{pmatrix} - \begin{pmatrix}g_1\\ g_2\end{pmatrix}\begin{pmatrix}1 &amp; 0\end{pmatrix} = \begin{pmatrix}-g_1 &amp; 1\\ -11-g_2 &amp; -6\end{pmatrix}$$
+                <p>计算特征多项式并与期望 $(s+4)^2 = s^2+8s+16$ 对照：</p>
+                $$\det\bigl(sI - (A_{22}-GA_{12})\bigr) = (s+g_1)(s+6) + (11+g_2) = s^2 + (6+g_1)s + (6g_1 + 11 + g_2) \overset{!}{=} s^2 + 8s + 16$$
+                <p>解得：$g_1 = 2$，$g_2 = 16 - 12 - 11 = -7 \implies G = \begin{pmatrix}2\\ -7\end{pmatrix}$！</p>
+                <p>套入降维观测器黄金公式（引入 $w = \hat{\bar{x}}_2 - Gy$）：</p>
+                <ul>
+                  <li>$A_{22} - GA_{12} = \begin{pmatrix}-2 &amp; 1\\ -4 &amp; -6\end{pmatrix}$（验算：迹 $-8$，行列式 $12+4=16 \Rightarrow (s+4)^2$ ✅！）；</li>
+                  <li>$y$ 系数阵：$(A_{22}-GA_{12})G + A_{21} - GA_{11} = \begin{pmatrix}-2&amp;1\\-4&amp;-6\end{pmatrix}\begin{pmatrix}2\\-7\end{pmatrix} + \begin{pmatrix}0\\-6\end{pmatrix} - 0 = \begin{pmatrix}-11\\ 34\end{pmatrix} + \begin{pmatrix}0\\ -6\end{pmatrix} = \begin{pmatrix}-11\\ 28\end{pmatrix}$；</li>
+                  <li>$u$ 系数阵：$B_2 - GB_1 = \begin{pmatrix}0\\ 1\end{pmatrix}$。</li>
+                </ul>
+                <p>最终 2 维降维观测器方程与全部状态重构式为：</p>
+                $$\hlgreen{\begin{cases} \dot{w} = \begin{pmatrix}-2 &amp; 1\\ -4 &amp; -6\end{pmatrix}w + \begin{pmatrix}-11\\ 28\end{pmatrix}y + \begin{pmatrix}0\\ 1\end{pmatrix}u \\[10pt] \hat{x}_1 = y,\qquad \hat{x}_2 = w_1 + 2y,\qquad \hat{x}_3 = w_2 - 7y \end{cases}}$$
+                <p><strong>结构图画法提示：</strong>只需画 <strong>2 个积分器</strong>（输出 $w_1, w_2$）：$\dot{w}_1 = -2w_1 + w_2 - 11y$；$\dot{w}_2 = -4w_1 - 6w_2 + 28y + u$；最后在输出端用两个加法器算出 $\hat{x}_2 = w_1 + 2y$ 与 $\hat{x}_3 = w_2 - 7y$，而 $\hat{x}_1$ 直接由 $y$ 引出即可！</p>
+              </div></div>
+            </div>
+
+            <!-- QA 5: Textbook 5-8 MIMO State Feedback Decoupling -->
+            <div class="qa hidden">
+              <div class="q">【习题 5-5 · 教材 5-8 风格 · 大纲必考】已知双输入双输出三阶线性定常系统：
+                $$\dot{x} = \begin{pmatrix}0 &amp; 1 &amp; 0\\ -2 &amp; -3 &amp; 1\\ 1 &amp; 0 &amp; -1\end{pmatrix}x + \begin{pmatrix}0 &amp; 0\\ 1 &amp; 1\\ 1 &amp; -1\end{pmatrix}u,\qquad y = \begin{pmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1\end{pmatrix}x$$
+                (1) 判断能否采用状态反馈 $u = Fv + Kx$ 实现输入输出解耦？<br>
+                (2) 若能解耦，求出实现<strong>积分型解耦</strong>的输入变换阵 $F$ 与状态反馈阵 $K$，写出解耦后的闭环状态方程和传递函数矩阵 $W_{FK}(s)$；<br>
+                (3) 若希望进一步将解耦后系统的全部 3 个闭环极点配置到 $-1, -2, -3$，写出附加状态反馈控制律。
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>第一步：逐行求结构特性指数 $d_1, d_2$。</strong></p>
+                <p>记 $c_1 = [1, 0, 0]$，$c_2 = [0, 0, 1]$：</p>
+                <ul>
+                  <li><strong>对第 1 个输出 $c_1$</strong>：
+                    $$c_1 B = \begin{bmatrix}1 &amp; 0 &amp; 0\end{bmatrix}\begin{pmatrix}0 &amp; 0\\ 1 &amp; 1\\ 1 &amp; -1\end{pmatrix} = \begin{bmatrix}0 &amp; 0\end{bmatrix} \quad \text{（为零，继续！）}$$
+                    $$c_1 A = \begin{bmatrix}0 &amp; 1 &amp; 0\end{bmatrix} \implies c_1 A B = \begin{bmatrix}0 &amp; 1 &amp; 0\end{bmatrix}\begin{pmatrix}0 &amp; 0\\ 1 &amp; 1\\ 1 &amp; -1\end{pmatrix} = \begin{bmatrix}1 &amp; 1\end{bmatrix} \ne 0 \implies \hlblue{d_1 = 1}$$</li>
+                  <li><strong>对第 2 个输出 $c_2$</strong>：
+                    $$c_2 B = \begin{bmatrix}0 &amp; 0 &amp; 1\end{bmatrix}\begin{pmatrix}0 &amp; 0\\ 1 &amp; 1\\ 1 &amp; -1\end{pmatrix} = \begin{bmatrix}1 &amp; -1\end{bmatrix} \ne 0 \implies \hlblue{d_2 = 0}$$</li>
+                </ul>
+                <p><strong>第二步：构造结构特性矩阵 $E$ 并判别可解耦性。</strong></p>
+                $$E = \begin{pmatrix}c_1 A^{d_1} B\\ c_2 A^{d_2} B\end{pmatrix} = \begin{pmatrix}c_1 A B\\ c_2 B\end{pmatrix} = \begin{pmatrix}1 &amp; 1\\ 1 &amp; -1\end{pmatrix}$$
+                <p>因为 $\det(E) = -1 - 1 = -2 \ne 0$，$E$ 非奇异，由定理 5.4.1，系统<strong>可以通过状态反馈实现解耦</strong>！</p>
+                <p><strong>第三步：计算 $A^*$（即 $L$）、$F = E^{-1}$ 与 $K = -E^{-1}A^*$。</strong></p>
+                <ul>
+                  <li>$c_1 A^{d_1+1} = c_1 A^2 = (c_1 A)A = [0, 1, 0]A = [-2, -3, 1]$；</li>
+                  <li>$c_2 A^{d_2+1} = c_2 A = [0, 0, 1]A = [1, 0, -1]$；</li>
+                </ul>
+                <p>故 $A^* = \begin{pmatrix}-2 &amp; -3 &amp; 1\\ 1 &amp; 0 &amp; -1\end{pmatrix}$，且 $E^{-1} = -\frac{1}{2}\begin{pmatrix}-1 &amp; -1\\ -1 &amp; 1\end{pmatrix} = \begin{pmatrix}0.5 &amp; 0.5\\ 0.5 &amp; -0.5\end{pmatrix}$。因此：</p>
+                $$\hlgreen{F = E^{-1} = \begin{pmatrix}0.5 &amp; 0.5\\ 0.5 &amp; -0.5\end{pmatrix}}$$
+                $$\hlgreen{K = -E^{-1}A^* = -\begin{pmatrix}0.5 &amp; 0.5\\ 0.5 &amp; -0.5\end{pmatrix}\begin{pmatrix}-2 &amp; -3 &amp; 1\\ 1 &amp; 0 &amp; -1\end{pmatrix} = -\begin{pmatrix}-0.5 &amp; -1.5 &amp; 0\\ -1.5 &amp; -1.5 &amp; 1\end{pmatrix} = \begin{pmatrix}0.5 &amp; 1.5 &amp; 0\\ 1.5 &amp; 1.5 &amp; -1\end{pmatrix}}$$
+                <p><strong>第四步：写出积分型解耦闭环方程与传函阵（交叉验算！）。</strong></p>
+                $$A + BK = \begin{pmatrix}0&amp;1&amp;0\\-2&amp;-3&amp;1\\1&amp;0&amp;-1\end{pmatrix} + \begin{pmatrix}0&amp;0&amp;0\\2&amp;3&amp;-1\\-1&amp;0&amp;1\end{pmatrix} = \begin{pmatrix}0&amp;1&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;0\end{pmatrix},\qquad BF = \begin{pmatrix}0&amp;0\\1&amp;0\\0&amp;1\end{pmatrix}$$
+                <p>解耦后的状态方程为 $\dot{x}_1 = x_2,\;\dot{x}_2 = v_1,\;\dot{x}_3 = v_2$，$y_1=x_1,\;y_2=x_3$！一眼看出闭环传递函数阵为完美的积分型对角阵：</p>
+                $$W_{FK}(s) = \begin{pmatrix}\dfrac{1}{s^{d_1+1}} &amp; 0\\[8pt] 0 &amp; \dfrac{1}{s^{d_2+1}}\end{pmatrix} = \begin{pmatrix}\dfrac{1}{s^2} &amp; 0\\[8pt] 0 &amp; \dfrac{1}{s}\end{pmatrix}$$
+                <p><strong>第五步（第 (3) 问：解耦后进一步极点配置）：</strong></p>
+                <p>因为 $(d_1+1)+(d_2+1) = 2 + 1 = 3 = n$，可将极点 $-1, -2$ 配给第 1 路（2 阶：$(s+1)(s+2)=s^2+3s+2$），将极点 $-3$ 配给第 2 路（1 阶：$s+3$）！只需令附加反馈：</p>
+                $$v_1 = w_1 - 2x_1 - 3x_2,\qquad v_2 = w_2 - 3x_3$$
+                <p>代入原控制律 $u = Fv + Kx$ 即可使最终闭环传函阵变为 $\diag\!\left(\dfrac{1}{(s+1)(s+2)},\; \dfrac{1}{s+3}\right)$，同时实现完全解耦与任意极点配置！</p>
+              </div></div>
+            </div>
+
+            <!-- ==================== RECAP ==================== -->
+            <div class="part-label">RECAP · 本章考前速查卡片</div>
+            <h2>九、第 5 章核心公式与考场总表</h2>
+            <div class="recap">
+              <div class="card">
+                <h4>① 极点配置 &amp; 镇定</h4>
+                <p>任意配极点 $\iff$ 完全能控；可镇定 $\iff$ 不能控块 $A_{\bar{c}}$ 特征值全具负实部。</p>
+                <p>2–3 阶首选直接展开 $\det(sI-A-bK)=f^*(s)$；Ackermann 验算 $K=-e_n^\top Q_c^{-1}f^*(A)$。</p>
+              </div>
+              <div class="card">
+                <h4>② MIMO 积分型 &amp; 前馈解耦</h4>
+                <p>找 $d_i=\min\{l:c_iA^lB\ne 0\}$，拼 $E=[c_iA^{d_i}B]$，可解耦 $\iff \det E\ne 0$。</p>
+                <p>$F=E^{-1},\; K=-E^{-1}A^* \Rightarrow \diag(s^{-(d_i+1)})$；前馈解耦 $G_c=W^{-1}W^*$。</p>
+              </div>
+              <div class="card">
+                <h4>③ 全维观测器（$n$ 维）</h4>
+                <p>$\dot{\hat{x}}=(A-GC)\hat{x}+Bu+Gy$，误差 $\dot{e}=(A-GC)e$。</p>
+                <p>直接展开 $\det(sI-A+GC)=f_o^*(s)$ 或对偶 $(A^\top, C^\top)$ 配极点！</p>
+              </div>
+              <div class="card">
+                <h4>④ 降维观测器（$n-m$ 维）</h4>
+                <p>$y=\bar{x}_1$ 在顶时：$\dot{w}=(A_{22}-GA_{12})w + [(A_{22}-GA_{12})G+A_{21}-GA_{11}]y+(B_2-GB_1)u$，$\hat{\bar{x}}_2=w+Gy$。</p>
+                <p>画图只画 $n-m$ 个 $w$ 积分器，右侧把 $w$ 与 $y$ 叠加输出 $\hat{x}$！</p>
+              </div>
+            </div>
+
+            <div class="tldr">
+              <strong>第 5 章一句话总结：</strong>能控管极点（直接法算 $K$、能控分解判镇定）、$\det E\ne 0$ 管解耦（$F=E^{-1},K=-E^{-1}L$）、能观管观测（全维 $A-GC$、降维 $w$ 消 $\dot{y}$ 再画 $n-m$ 积分器框图），加上分离特性把控制器和观测器无缝拼在一起，第 5 章全部必考点尽在掌握！
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

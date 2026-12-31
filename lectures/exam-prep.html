@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期末大纲 80 页全景与 7 大题冲刺 · 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">MODERN CONTROL THEORY · FINAL EXAM SPRINT</div>
+            <h1>期末考试大纲 80 页全景与 7 大题万能冲刺模板</h1>
+            <p class="lead">
+              本页严格对照南京大学工程管理学院<strong>李华雄老师《自动控制原理 II 期末考试大纲及复习（261222）》全部 80 页原课件</strong>编写。考试时间为 <strong>1 月 4 日 14:00–16:00（仙 II - 304）</strong>，官方明确告知：<strong>“题型同平时作业，共七道题，内容覆盖 1–6 章主要知识点，重点考查对基本知识点和基本方法的掌握。”</strong>下面直接按官方原页呈现全部 <strong>23 项“掌握”必考清单</strong>，并给出 <strong>7 道大题的考场零基础照抄模板与高频避坑指南</strong>！
+            </p>
+            <div class="chips">
+              <span class="chip">考试时间：1月4日 14:00–16:00 · 仙II-304</span>
+              <span class="chip">题型：同平时作业，共 7 道大题</span>
+              <span class="chip">23 项掌握（红标必会）· 8 项了解（可折叠）</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">点击任意大纲原图可全屏放大 · 考前 30 分钟按本页 7 大模板逐一默写即可稳拿高分</span>
+            </div>
+
+            <!-- ==================== PART 1 ==================== -->
+            <div class="part-label">PART 1 · 官方期末考试大纲原页全景（1–6 章“掌握”红线）</div>
+            <h2>一、考试安排与 1–6 章官方考核大纲原图 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">大纲 P03–P09</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/syllabus/p003.png" alt="期末考试时间地点与七道题说明" loading="lazy">
+              <figcaption><strong>图 1：官方考试安排——1 月 4 日 14:00–16:00（仙 II-304），题型同平时作业，共 7 道大题！</strong> <span class="src">大纲 P03</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>考情解码（极其重要！）：</strong>只有 <strong>7 道计算/证明大题</strong>，没有冷门偏题，且<strong>题型严格对齐平时作业</strong>！因为一共 6 章、共 7 题，最典型的命题分布几乎必然是：<strong>第 1 章 1 题 + 第 2 章 1 题 + 第 3 章 1–2 题 + 第 4 章 1 题 + 第 5 章 1–2 题 + 第 6 章（连续变分法）1 题</strong>！把下面 7 套万能解题模板练到条件反射，考场就能直接按步骤稳稳得分！
+            </div>
+
+            <div class="box exam">
+              <div class="box-h"><span class="tag">大纲核心统计</span><span>全学期 23 项“掌握” vs 8 项“了解”逐条对照</span><span class="src">大纲 P04–P09</span></div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:12%;">章节</th>
+                    <th style="width:60%;">★ 必考 · 掌握（23 项，100% 要会手算！）</th>
+                    <th style="width:28%;">📌 了解（非核心，省时可先略看）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>第 1 章</strong><br><a href="01.html">去精讲 →</a></td>
+                    <td>① 物理系统（电路/机械/结构图）建状态空间；② 传函/微分方程实现（无零点、有零点、分离/待定系数法）；③ 非奇异线性变换（化对角/约当标准形）；④ 由状态空间求传递函数阵 $W(s)=C(sI-A)^{-1}B+D$</td>
+                    <td>⑤ 离散时间、时变、非线性系统状态空间表达式</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第 2 章</strong><br><a href="02.html">去精讲 →</a></td>
+                    <td>① 线性定常齐次与非齐次状态方程求解；② 状态转移矩阵 $\ee^{At}$ 计算（级数/拉氏/约当/凯莱-哈密顿）及反求 $A$；③ 状态响应（零输入+零状态）与输出响应</td>
+                    <td>④ 线性时变系统求解；⑤ 连续系统离散化</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第 3 章</strong><br><a href="03.html">去精讲 →</a></td>
+                    <td>① 能控/能观定义；② 连续秩判据与约当判据；③ 离散定常能控/能观判据；④ 对偶关系；⑤ 四种能控/能观标准形；⑥ 能控性分解、能观性分解与系统结构分解</td>
+                    <td>格拉姆（Gramian）判据；时变连续能控/能观判据</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第 4 章</strong><br><a href="04.html">去精讲 →</a></td>
+                    <td>① 李雅普诺夫第一法（平衡点线性化）；② 李氏第二法（定号性、Sylvester 判据与稳定定理）；③ 克拉索夫斯基（Krasovskii）方法；④ 变量梯度法（旋度条件+线积分）</td>
+                    <td>⑤ 李氏方法在线性系统稳定性中的应用（连续/离散李氏方程）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第 5 章</strong><br><a href="05.html">去精讲 →</a></td>
+                    <td>① 状态反馈极点配置；② 状态反馈镇定条件与方法；③ MIMO 状态反馈积分型解耦条件与方法；④ 全维观测器构造条件与设计；⑤ 降维观测器设计方法（含模拟结构图）</td>
+                    <td>⑥ 基于状态观测器的闭环系统综合（分离特性）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第 6 章</strong><br><a href="06.html">去精讲 →</a></td>
+                    <td>① <strong>连续系统最优控制中的变分法</strong>（泛函变分、欧拉方程、哈密顿函数 $H$、正则方程、控制方程、三类终端横截条件）</td>
+                    <td>② 动态规划方法（极小值原理/Bang-Bang/LQR 未列掌握）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- ==================== PART 2 ==================== -->
+            <div class="part-label">PART 2 · 期末 7 大题零基础万能考场解题模板</div>
+            <h2>二、7 类高危必考大题：考场直接照抄的步骤卡 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">大题模板 1</span><span>第 1 章：电路/结构图建模、微分方程实现与化约当标准形</span><span class="src">对应作业 1-2, 1-4, 1-5, 1-9</span></div>
+              <ol>
+                <li><strong>电路机理建模（如 1-2）</strong>：找全部独立储能元件——<strong>电感电流 $i_L$、电容电压 $u_C$</strong> 设作状态变量；利用 KCL/KVL 消去所有非状态变量，整理成每行左边只有 1 个一阶导数 $\dot{x}_i$ 的形式，再写输出 $y=Cx+Du$。</li>
+                <li><strong>模拟结构图建模（如 1-4）</strong>：把每个积分器 $\frac{1}{s}$ 的<strong>输出</strong>标为 $x_1, x_2, \dots, x_n$，则其<strong>输入</strong>就是 $\dot{x}_1, \dot{x}_2, \dots, \dot{x}_n$！逐个写出加法器等式即可秒出 $(A,B,C,D)$，再套 $W(s)=C(sI-A)^{-1}B+D$ 求传递函数阵。</li>
+                <li><strong>含零点微分方程 / 传函实现（如 1-5）</strong>：
+                  <ul>
+                    <li>若分子阶次 $m &lt; n$：直接写<strong>第一能控标准形</strong>（$A$ 上次对角全 $1$，底行 $[-a_0,-a_1,\dots,-a_{n-1}]$，$b=[0,\dots,0,1]^\top$，$c=[b_0,b_1,\dots,b_m,0,\dots,0]$，$d=0$）！</li>
+                    <li>若 $m = n$：先多项式长除分离常数项 $b_n$（得 $d=b_n$），余式化为 $m&lt;n$ 情形！</li>
+                  </ul>
+                </li>
+                <li><strong>化对角 / 约当标准形（如 1-9）</strong>：解 $\det(\lambda I-A)=0$ 得特征值 $\to$ 对单根解 $(\lambda_i I-A)p_i=0$；若重根几何重数不足，解广义链 $(A-\lambda I)p_2=p_1$ $\to$ 拼 $P=[p_1,\dots,p_n]$ 验证 $\det P\ne 0$ $\to$ 算 $\bar{A}=P^{-1}AP=J,\;\bar{B}=P^{-1}B,\;\bar{C}=CP$！</li>
+              </ol>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">大题模板 2</span><span>第 2 章：求状态转移矩阵 $\ee^{At}$、反求 $A$ 与非齐次状态响应</span><span class="src">对应作业 2-3, 2-4, 2-5 + 教材 2-6</span></div>
+              <ol>
+                <li><strong>求 $\ee^{At}$ 首选两大法（最稳不易错）</strong>：
+                  <ul>
+                    <li><strong>拉氏反变换法（2–3 阶通杀）</strong>：写 $sI-A \to$ 求逆 $(sI-A)^{-1}=\frac{\adj(sI-A)}{\det(sI-A)} \to$ 逐元素部分分式展开 $\to$ 查表 $\iLap[\frac{1}{s-\lambda}]=\ee^{\lambda t},\;\iLap[\frac{1}{(s-\lambda)^2}]=t\ee^{\lambda t},\;\iLap[\frac{s}{s^2+\omega^2}]=\cos\omega t,\;\iLap[\frac{\omega}{s^2+\omega^2}]=\sin\omega t$！</li>
+                    <li><strong>凯莱-哈密顿有限项法（求高次/2 阶极快）</strong>：设 $\ee^{At}=\alpha_0(t)I+\alpha_1(t)A+\dots+\alpha_{n-1}(t)A^{n-1}$，代入特征根 $\ee^{\lambda_i t}=\sum \alpha_k \lambda_i^k$（若 $\lambda_i$ 为二重根，对 $\lambda$ 求导一次补方程 $t\ee^{\lambda_i t}=\alpha_1+2\alpha_2\lambda_i+\dots$），解出 $\alpha_k(t)$ 回代！</li>
+                    <li><strong>约当相似变换法</strong>：$\ee^{At}=P\ee^{Jt}P^{-1}$，其中 $2\times 2$ 约当块 $\exp\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}t=\ee^{\lambda t}\begin{pmatrix}1&t\\0&1\end{pmatrix}$。</li>
+                  </ul>
+                </li>
+                <li><strong>检验合法状态转移矩阵并反求 $A$（如 2-5）</strong>：必须同时验证两条缺一不可：① $\Phi(0)=I$；② $\Phi(t_1+t_2)=\Phi(t_1)\Phi(t_2)$（或直接算 $A=\dot\Phi(0)$ 后检验是否满足 $\dot\Phi(t)\equiv A\Phi(t)$ 对一切 $t$ 成立！）。</li>
+                <li><strong>非齐次解（如教材 2-6）</strong>：$x(t)=\underbrace{\ee^{At}x(0)}_{\text{零输入}}+\underbrace{\int_0^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau}_{\text{零状态}}$，或直接用拉氏变换 $X(s)=(sI-A)^{-1}[x(0)+BU(s)]$ 再反变换（常比手算卷积快得多！）。</li>
+              </ol>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">大题模板 3</span><span>第 3 章：能控/能观判别、四种标准形、Kalman 结构分解与最小实现</span><span class="src">对应作业 3-7, 3-8, 3-9, 3-13, 3-14</span></div>
+              <ol>
+                <li><strong>判能控 / 能观</strong>：常规矩阵算秩 $\rank[B,AB,\dots,A^{n-1}B]=n$ 与 $\rank[C;CA;\dots;CA^{n-1}]=n$；已是对角/约当阵直接用<strong>约当判据</strong>（单根看行/列非零；重根多约当块看各块末行线性无关/首列线性无关！）；含参数题用 <strong>PBH 判据</strong> $\rank[\lambda I-A,\;B]=n$ 最快！</li>
+                <li><strong>化第一能控标准形（如 3-7，必考！）</strong>：
+                  <ul>
+                    <li>算 $Q_c=[b,Ab,\dots,A^{n-1}b]$ 确满秩 $\to$ 求 $Q_c^{-1}$ 的<strong>最后一行</strong> $q^\top$；</li>
+                    <li>构造变换阵 $T^{-1}=\begin{pmatrix}q^\top\\q^\top A\\\vdots\\q^\top A^{n-1}\end{pmatrix}$（注意若按教材 $x=P\bar{x}$，则 $P=T$，且 $\bar{A}=P^{-1}AP$ 底行恰好为 $[-a_0,\dots,-a_{n-1}]$，$\bar{b}=[0,\dots,0,1]^\top$！）。</li>
+                  </ul>
+                </li>
+                <li><strong>化能观标准形（如 3-8）</strong>：算 $Q_o=[c;cA;\dots;cA^{n-1}]$ $\to$ 取 $Q_o^{-1}$ 的<strong>最后一列</strong> $q$ $\to$ 构造 $P=[q,Aq,\dots,A^{n-1}q]$（或直接用对偶阵 $(A^\top,c^\top)$ 套能控法再转置！）。</li>
+                <li><strong>能控/能观结构分解（如 3-13）</strong>：
+                  <ul>
+                    <li><strong>能控分解</strong>：从 $Q_c$ 选 $n_1=\rank(Q_c)$ 个线性无关列作 $T_c$ 前 $n_1$ 列，任意补 $n-n_1$ 个线性无关列使 $\det T_c\ne 0$，则 $\bar{A}=T_c^{-1}AT_c=\begin{pmatrix}A_c&A_{12}\\0&A_{\bar{c}}\end{pmatrix},\;\bar{B}=T_c^{-1}B=\begin{pmatrix}B_c\\0\end{pmatrix}$！</li>
+                    <li><strong>能观分解</strong>：从 $Q_o$ 选 $n_2=\rank(Q_o)$ 个线性无关行作 $T_o^{-1}$ 前 $n_2$ 行，补 $n-n_2$ 行使 $\det T_o^{-1}\ne 0$，求逆得 $T_o$，则 $\bar{A}=T_o^{-1}AT_o=\begin{pmatrix}A_o&0\\A_{21}&A_{\bar{o}}\end{pmatrix},\;\bar{C}=CT_o=\begin{pmatrix}C_o&0\end{pmatrix}$！</li>
+                    <li><strong>四部分解简便大招（大纲推荐！）</strong>：若 $A$ 可化对角/约当阵，先相似变换成约当阵，直接按约当判据一眼把每个模态归类到 $\{co, c\bar{o}, \bar{c}o, \bar{c}\bar{o}\}$ 四个子块！</li>
+                  </ul>
+                </li>
+                <li><strong>传递函数阵最小实现（如 3-14）</strong>：把 $W(s)$ 按极点做部分分式展开 $W(s)=\sum \frac{R_i}{s-p_i}$，每个留数阵 $R_i$ 按秩分解 $R_i=C_i B_i$（$\rank(R_i)$ 即该极点最小阶次），最小实现的维数 $n_{\min}=\sum \rank(R_i)$，或对高阶重极点写成约当块并检验能控能观！</li>
+              </ol>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">大题模板 4</span><span>第 4 章：李氏第一法、Sylvester 正定性、克拉索夫斯基法与变量梯度法</span><span class="src">对应作业 4-1, 4-3, 4-4, 4-12 + 教材 4-10</span></div>
+              <ol>
+                <li><strong>二次型定号性（如 4-1）</strong>：先写出<strong>实对称阵 $P$</strong>（交叉项 $c x_i x_j$ 务必除以 2 填在 $p_{ij}=p_{ji}=c/2$！）$\to$ 算顺序主子式 $\Delta_1,\Delta_2,\dots,\Delta_n$：全 $&gt;0\Rightarrow$ 正定；$(-1)^k\Delta_k&gt;0$（负正负交替）$\Rightarrow$ 负定；否则算全部特征值判半正/半负/不定！</li>
+                <li><strong>李氏第一法（如 4-4 Volterra / 教材 4-5 单摆）</strong>：令 $f(x)=0$ 求出<strong>全部平衡点 $x_e$</strong> $\to$ 在每个 $x_e$ 算 Jacobian 阵 $A=\left.\frac{\partial f}{\partial x}\right|_{x_e}$ $\to$ 解特征值 $\lambda_i$：全 $\text{Re}(\lambda_i)&lt;0\Rightarrow$ 渐近稳定；有 $\text{Re}(\lambda_i)&gt;0\Rightarrow$ 不稳定；纯虚根/零实部 $\Rightarrow$ 临界情形，第一法无法判定！</li>
+                <li><strong>克拉索夫斯基（Krasovskii）法（大纲掌握！如教材 4-10）</strong>：算 Jacobian $J(x)=\frac{\partial f}{\partial x} \to$ 构造对称阵 $\hat{J}(x)=J^\top(x)+J(x)$（或带正定常阵 $P$ 的 $J^\top P+PJ$）$\to$ 用 Sylvester 判据证明 $\hat{J}(x)$ 负定（$\Delta_1&lt;0,\;\Delta_2&gt;0,\dots$）$\to$ 即得 $V(x)=f^\top(x)f(x)$ 为合法李氏函数，原点渐近稳定（若 $\|x\|\to\infty$ 时 $V\to\infty$ 则大范围渐近稳定）！</li>
+                <li><strong>变量梯度法（如 4-12，必考高分题！）</strong>：
+                  <br>① 设 $\nabla V(x)=[g_1(x), g_2(x)]^\top = [a_{11}x_1+a_{12}x_2,\; a_{21}x_1+a_{22}x_2]^\top$（常令 $a_{22}=2$）；
+                  <br>② 代入 $\dot{V}=g_1\dot{x}_1+g_2\dot{x}_2$，令交叉项抵消、尽量使 $\dot{V}$ 负定/半负定，定出未知系数（若含非线性项可允许 $a_{ij}$ 是 $x$ 的函数）；
+                  <br>③ 必验<strong>旋度对称条件</strong> $\frac{\partial g_1}{\partial x_2}=\frac{\partial g_2}{\partial x_1}$；
+                  <br>④ 沿坐标轴分段积分：$V(x)=\int_0^{x_1}g_1(s,0)\dd s + \int_0^{x_2}g_2(x_1,s)\dd s$；
+                  <br>⑤ 验证 $V(x)&gt;0$ 并写出使 $\dot{V}\le 0$ 的渐近稳定区域！</li>
+              </ol>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">大题模板 5</span><span>第 5 章（上）：状态反馈极点配置、镇定与 MIMO 解耦</span><span class="src">对应作业 5-1, 5-5, 5-7 + 教材 5-8</span></div>
+              <ol>
+                <li><strong>极点配置（如 5-1）</strong>：① 验 $\rank(Q_c)=n$（完全能控）；② 写出期望特征多项式 $f^*(s)=\prod(s-\lambda_i^*)$；③ <strong>2–3 阶首选直接法</strong>：设 $K=[k_1,k_2,k_3]$（按教材 $u=Kx+v$），直接展开 $\det(sI-(A+bK))$，与 $f^*(s)$ 同幂次系数一一对照解线性方程组！（也可用能控标准形规范法 $K=\bar{K}P^{-1}$ 交叉验算！）</li>
+                <li><strong>状态反馈镇定（如 5-5）</strong>：① 若完全能控，必可镇定；② 若不能控，先做能控性分解（或若已是约当块，直接用约当判据挑出不能控的特征值！），<strong>当且仅当所有不能控特征值均具有负实部</strong>时，系统才可状态反馈镇定！</li>
+                <li><strong>MIMO 状态反馈积分型解耦（教材 5-8，大纲掌握！）</strong>：① 对每个输出 $y_i=c_i x$，依次算 $c_i B, c_i AB, \dots$，找到首个非零行向量对应的最小非负整数 $d_i$（相对阶）；② 把 $c_i A^{d_i} B$ 叠成 $m\times m$ 矩阵 $E$，若 $\det(E)\ne 0$ 则可解耦；③ 令 $A^*=\begin{pmatrix}c_1 A^{d_1+1}\\\vdots\\c_m A^{d_m+1}\end{pmatrix}$，取 $F=E^{-1},\;K=-E^{-1}A^*$ 即实现积分型解耦 $W_{FK}(s)=\diag(s^{-(d_i+1)})$！</li>
+                <li><strong>前馈补偿器解耦（如 5-7）</strong>：写出目标对角传函阵 $W^*(s)=\diag(\frac{1}{(s+1)^2},\frac{1}{(s+2)^2})$，直接套公式 $G_c(s)=W^{-1}(s)W^*(s)$ 化简并校验物理可实现性（真分式）！</li>
+              </ol>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">大题模板 6</span><span>第 5 章（下）：全维观测器与降维观测器设计（含模拟结构图）</span><span class="src">对应作业 5-11, 5-12</span></div>
+              <ol>
+                <li><strong>全维观测器（如 5-11）</strong>：① 验 $\rank(Q_o)=n$（完全能观）；② 设增益列向量 $G=[g_1,\dots,g_n]^\top$，写观测器方程 $\dot{\hat{x}}=(A-GC)\hat{x}+Bu+Gy$；③ 令 $\det(sI-(A-GC))=\prod(s-\mu_i^*)$ 对照系数解出 $G$！</li>
+                <li><strong>降维观测器（如 5-11, 5-12，超级高频压轴！）</strong>：
+                  <ul>
+                    <li>若 $y=x_1$（$C=[1,0,\dots,0]$），直接把状态方程按 $x_1$（可测 $m$ 维）和 $x_2$（不可测 $n-m$ 维）分块：
+                      $$\begin{pmatrix}\dot{x}_1\\\dot{x}_2\end{pmatrix}=\begin{pmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}+\begin{pmatrix}B_1\\B_2\end{pmatrix}u,\quad y=x_1$$
+                      （若 $C$ 不是 $[I_m,0]$，先构造非奇异阵 $T^{-1}=\begin{pmatrix}C\\Q\end{pmatrix}$ 变换即可！）；</li>
+                    <li>对 $(n-m)$ 维子系统 $(A_{22}, A_{12})$ 设计 $(n-m)\times m$ 增益阵 $G$，使 $\det(sI-(A_{22}-GA_{12}))=\prod_{i=1}^{n-m}(s-\mu_i^*)$；</li>
+                    <li>为消去 $\dot{y}$，定义中间变量 $w=\hat{x}_2 - Gy$，套入降维观测器最终标准公式：
+                      $$\dot{w} = (A_{22}-GA_{12})w + \bigl[(A_{22}-GA_{12})G + A_{21}-GA_{11}\bigr]y + (B_2-GB_1)u,\qquad \hat{x}_2 = w + Gy$$</li>
+                    <li>画模拟结构图时，只画 $(n-m)$ 个积分器对应 $w_i$，输入是 $u$ 和 $y$，最后再把 $Gy$ 加到 $w$ 上输出 $\hat{x}_2$！</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">大题模板 7</span><span>第 6 章：连续系统最优控制变分法五步必杀技</span><span class="src">对应作业 6-4, 6-5, 6-8, 6-9, 6-10, 6-11</span></div>
+              <ol>
+                <li><strong>无状态方程约束（直接泛函极值，如 6-5, 6-6）</strong>：直接套<strong>欧拉方程</strong> $\frac{\partial L}{\partial x}-\frac{\dd}{\dd t}\left(\frac{\partial L}{\partial \dot{x}}\right)=0$；若终端 $x(t_f)$ 自由，补横截条件 $\left.\frac{\partial L}{\partial \dot{x}}\right|_{t_f}=0$；若有等周积分约束 $\int g\dd t=C$，构造增广被积函数 $L_a=L+\mu g$（$\mu$ 为待定常数）再套欧拉方程！</li>
+                <li><strong>有状态方程约束 $\dot{x}=f(x,u,t)$（如 6-4, 6-8, 6-9, 6-10, 6-11，必考核心！）</strong>：
+                  <br>① 写<strong>哈密顿函数</strong>：$H = L(x,u,t) + \lambda^\top(t) f(x,u,t)$；
+                  <br>② 写<strong>控制方程</strong>：$\frac{\partial H}{\partial u}=0 \Rightarrow$ 解出 $u^*$ 用 $\lambda$ 表示；
+                  <br>③ 写<strong>协态方程</strong>：$\dot{\lambda}=-\frac{\partial H}{\partial x}$，解出 $\lambda(t)$（含待定常数）；
+                  <br>④ 把 $u^*(\lambda)$ 回代<strong>状态方程</strong> $\dot{x}=f(x,u^*,t)$，积分求出 $x(t)$（含另一组待定常数）；
+                  <br>⑤ 代入<strong>初值 + 终端边界/横截条件</strong>定全部常数：
+                  <ul>
+                    <li>$t_f$ 固定、$x(t_f)=x_f$ 固定 $\Rightarrow$ 直接用 $x(0)=x_0,\;x(t_f)=x_f$ 定常数（如 6-8, 6-9）；</li>
+                    <li>$t_f$ 固定、$x(t_f)$ 自由、终端指标 $\Phi[x(t_f)]$ $\Rightarrow \lambda(t_f)=\left.\frac{\partial \Phi}{\partial x}\right|_{t_f}$（如 6-11 得 $\lambda(t_f)=Cx(t_f)$！）；</li>
+                    <li>$t_f$ 自由、$x(t_f)=0$ 固定 $\Rightarrow$ 多列一条<strong>时间横截条件</strong> $\left[H+\frac{\partial \Phi}{\partial t}\right]_{t_f}=0$ 定 $t_f^*$（如 6-10 中 $\Phi=t_f \Rightarrow H(t_f)+1=0$！）。</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+            <!-- ==================== PART 3 ==================== -->
+            <div class="part-label">PART 3 · 考前 10 大高频易错避坑清单</div>
+            <h2>三、考场最容易丢分的 10 个细节陷阱 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+            <div class="box warn">
+              <div class="box-h"><span class="tag">零基础救命防坑</span><span>每多记住 1 条，考场少丢 5 分！</span></div>
+              <ol>
+                <li><strong>状态反馈符号惯例</strong>：本课程（李华雄 PPT 与刘豹第 3 版）一律采用 $u = Kx + v \Rightarrow \dot{x}=(A+BK)x+Bv$；若自己写成 $u=-Kx+v$，必须在答卷上写明控制律定义，否则 $K$ 差一个负号！</li>
+                <li><strong>观测器符号别写反</strong>：全维观测器是 $\dot{\hat{x}}=(A\mathbf{-}GC)\hat{x}+Bu+Gy$（减号！），极点配置对应 $\det(sI-A+GC)=0$；降维观测器是 $\det(sI-A_{22}+GA_{12})=0$。</li>
+                <li><strong>二次型矩阵 $P$ 交叉项除以 2</strong>：$2x_1x_2 \to p_{12}=p_{21}=1$，$-x_2x_3 \to p_{23}=p_{32}=-\frac{1}{2}$！不除以 2 整题 Sylvester 主子式全错！</li>
+                <li><strong>Sylvester 负定判据</strong>：正定是 $\Delta_1&gt;0,\Delta_2&gt;0,\Delta_3&gt;0$；<strong>负定是奇负偶正</strong> $\Delta_1&lt;0,\Delta_2&gt;0,\Delta_3&lt;0$！</li>
+                <li><strong>状态转移矩阵检验不能只看 $\Phi(0)=I$</strong>：比如作业 2-5(1) 和 2-5(4) 有的在 $t=0$ 根本不是单位阵，有的满足 $\Phi(0)=I$ 却不满足 $\dot\Phi(t)=A\Phi(t)$！必须两条都验！</li>
+                <li><strong>约当判据遇到重特征值且有多个约当块</strong>：不是看“行非零”，而是看同特征值所有约当块对应的<strong>末行（能控）/ 首列（能观）是否线性无关</strong>！单输入系统只要同一个特征值有 $\ge 2$ 个约当块，必然<strong>不能控</strong>！</li>
+                <li><strong>状态反馈能改极点，但绝不能移动“不能控极点”</strong>；且状态反馈不改变能控性，但可能破坏能观性（造成零极点对消）。</li>
+                <li><strong>变量梯度法千万别漏验旋度条件</strong> $\frac{\partial g_i}{\partial x_j}=\frac{\partial g_j}{\partial x_i}$：不满足对称条件，线积分与路径有关，算出来的 $V(x)$ 根本不是原函数！</li>
+                <li><strong>作业 6-10 自由终端时间横截条件</strong>：$J=t_f+\frac{1}{2}\int_0^{t_f} u^2\dd t$ 可以写成 $\Phi=t_f,\;L=\frac{1}{2}u^2$（此时 $H(t_f)+\frac{\partial\Phi}{\partial t_f}=H(t_f)+1=0$），也可以把 $t_f$ 写进积分号 $J=\int_0^{t_f}(1+\frac{1}{2}u^2)\dd t$（此时 $\Phi=0,\;L=1+\frac{1}{2}u^2 \Rightarrow H(t_f)=0$），两种写法结果完全等价，<strong>千万别两边同时加 1</strong>！</li>
+                <li><strong>第 1 章与第 3 章四种标准形别混</strong>：考前再点开看一眼 <a href="03.html">第 3 章四种规范形对比表</a>（大纲 P42 原图）！</li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/syllabus/p042.png" alt="大纲 P42：四种能控能观标准形对比速查表" loading="lazy">
+              <figcaption><strong>图 2：官方复习 PPT P42 原图——SISO 四种能控/能观规范形终极速查表（考前必看！）</strong> <span class="src">大纲 P42</span></figcaption>
+            </figure>
+
+            <div class="tldr">
+              <strong>考前 2 小时冲刺路线：</strong>先按本页 7 大模板把 <a href="homework.html">作业全解 + 10 道教材好题</a> 过一遍，遇到卡壳的步骤点左侧对应章节看图解与交互演示，把 23 项红标「掌握」全部吃透，1 月 4 日 7 道大题稳稳拿下！
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

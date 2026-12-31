@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>现代控制理论讲义 · 自动控制原理 II（南京大学）</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="assets/nav-data.js"></script>
+  <script src="assets/search-index.js"></script>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <main class="VPHome">
+    <section class="VPHero">
+      <div class="VPHero-main">
+        <div class="VPHero-kicker">NJU SME · 自动控制原理 II · 现代控制理论</div>
+        <h1 class="VPHero-name">现代控制理论</h1>
+        <p class="VPHero-text">零基础高清图解互动讲义与期末冲刺站</p>
+        <p class="VPHero-tagline">
+          严格依据南京大学工程管理学院<strong>李华雄老师</strong>全套 1–6 章课件、<strong>80 页期末考试大纲及复习 PPT</strong>、全套作业习题册，并融合<strong>刘豹、唐万生《现代控制理论（第 3 版）》</strong>精选好题。每一项大纲要求<strong>「掌握」</strong>的必考知识点均标红加粗精讲，每一项<strong>「了解」</strong>内容均支持一键折叠进入考前冲刺模式！
+        </p>
+        <div class="VPHero-actions">
+          <a class="VPButton brand" href="lectures/exam-prep.html">🎯 期末大纲与 7 大题冲刺</a>
+          <a class="VPButton alt" href="lectures/01.html">📘 从第 1 章状态空间学起</a>
+          <a class="VPButton alt" href="lectures/homework.html">✍️ 作业全解 + 教材好题</a>
+          <a class="VPButton alt" href="lectures/00.html">📐 00 线代速成工具箱</a>
+        </div>
+      </div>
+      <div class="VPHero-card">
+        <div class="VPHero-card-title">📌 期末考试安排与全站资源</div>
+        <ul class="VPHero-meta-list">
+          <li><strong>考试时间：</strong>1 月 4 日 14:00 – 16:00（120 分钟）</li>
+          <li><strong>考试地点：</strong>仙林校区 仙 II - 304</li>
+          <li><strong>考试题型：</strong><strong>题型同平时作业，共 7 道大题</strong>（覆盖第 1–6 章核心方法）</li>
+          <li><strong>大纲统计：</strong><span class="syllabus-pill must">23 项 掌握（必考核心）</span> · <span class="syllabus-pill know">8 项 了解（可一键折叠）</span></li>
+          <li><strong>讲义配置：</strong>153 张 180-DPI 高清原课件大图与逐图精讲 · 6 个在线交互控制实验 · 全套作业 + 12 道教材精选好题</li>
+          <li><strong>参考教材：</strong>刘豹、唐万生《现代控制理论（第 3 版）》（机械工业出版社）</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="VPFeatures" style="padding-top: 8px;">
+      <div class="VPFeatures-group-label">🎯 期末考试大纲“掌握” vs “了解”全景速览（点击章节直达精讲）</div>
+      <div class="vp-doc" style="max-width: 100%; padding: 0;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:13%;">章节</th>
+              <th style="width:58%;"><span class="syllabus-pill must">★ 必考 · 掌握（23 项核心，考场 7 大题主战场）</span></th>
+              <th style="width:29%;"><span class="syllabus-pill know">📌 了解 · 非重点（可折叠）</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="lectures/01.html"><strong>第 1 章</strong><br>状态空间表达式</a></td>
+              <td>① 物理系统（电路/机械/倒立摆/结构图）建状态空间；② 传函/微分方程实现（含/无零点、对角/约当）；③ 非奇异线性变换；④ 由状态空间求传递函数阵 $W(s)=C(sI-A)^{-1}B+D$</td>
+              <td>⑤ 离散时间、时变、非线性系统状态空间表达式</td>
+            </tr>
+            <tr>
+              <td><a href="lectures/02.html"><strong>第 2 章</strong><br>状态方程的解</a></td>
+              <td>① 线性定常齐次与非齐次状态方程求解；② 状态转移矩阵 $\ee^{At}$ 四大计算法与反求 $A$；③ 状态响应（零输入+零状态）与输出响应</td>
+              <td>④ 线性时变系统求解；⑤ 连续系统离散化（作业 2-9 有练）</td>
+            </tr>
+            <tr>
+              <td><a href="lectures/03.html"><strong>第 3 章</strong><br>能控性与能观性</a></td>
+              <td>① 能控/能观定义；② 连续秩判据与约当判据；③ 离散定常能控/能观判据；④ 对偶原理；⑤ 四种能控/能观标准形；⑥ 能控/能观/Kalman 结构分解与最小实现</td>
+              <td>格拉姆（Gramian）判据；线性时变能控/能观判据</td>
+            </tr>
+            <tr>
+              <td><a href="lectures/04.html"><strong>第 4 章</strong><br>稳定性与李氏法</a></td>
+              <td>① 李雅普诺夫第一法（平衡点线性化判稳）；② 李氏第二法（正定性、Sylvester 判据与稳定定理）；③ 克拉索夫斯基（Krasovskii）法；④ 变量梯度法（旋度条件+线积分）</td>
+              <td>⑤ 李氏方法在线性连续/离散系统稳定性中的应用（作业 4-3/4-7 有练）</td>
+            </tr>
+            <tr>
+              <td><a href="lectures/05.html"><strong>第 5 章</strong><br>线性系统综合</a></td>
+              <td>① 状态反馈极点配置；② 状态反馈镇定条件与方法；③ MIMO 状态反馈积分型解耦与前馈解耦；④ 全维观测器构造条件与设计；⑤ 降维观测器设计及模拟结构图</td>
+              <td>⑥ 基于观测器的闭环系统综合（分离特性）</td>
+            </tr>
+            <tr>
+              <td><a href="lectures/06.html"><strong>第 6 章</strong><br>最优控制</a></td>
+              <td>① <strong>连续系统最优控制中的变分法</strong>（泛函变分、欧拉方程、哈密顿函数、正则方程、控制方程与三类终端横截条件）</td>
+              <td>② 动态规划法；<em>极小值原理 / Bang-Bang / LQR（大纲未作掌握要求，收于扩展折叠区）</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="VPFeatures" id="homeFeatureGroups"></section>
+  </main>
+</body>
+</html>

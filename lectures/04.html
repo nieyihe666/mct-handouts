@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>04 稳定性与李雅普诺夫方法 · 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/widgets.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">CHAPTER 04 · STABILITY &amp; LYAPUNOV THEORY</div>
+            <h1>第 4 章：稳定性与李雅普诺夫 (Lyapunov) 方法</h1>
+            <p class="lead">
+              前面三章我们学会了“给系统写方程（建模）”“算系统怎么动（求解）”和“看系统能不能管、能不能看（能控能观）”。从本章起，我们回答控制工程里最生死攸关的第一个问题：<strong>系统受到一点点扰动之后，是会自己慢慢恢复平衡、原地打转，还是彻底失控炸飞？</strong>经典控制理论的劳斯判据、奈奎斯特判据只能管线性定常单变量系统；而 1892 年俄国数学家李雅普诺夫（A. M. Lyapunov）建立的稳定性理论，直接从状态空间和<strong>“广义能量衰减”</strong>出发，一套框架通杀<strong>单变量、多变量、线性、非线性、定常与时变系统</strong>！
+            </p>
+            <div class="chips">
+              <span class="chip">第 4 章 · 共 112 页课件 · 20 幅原图全解</span>
+              <span class="chip">大纲 4 项“掌握”必考 · 1 项“了解”（作业有练）</span>
+              <span class="chip">期末 7 大题核心阵地：第一法 / 克拉索夫斯基 / 变量梯度法</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">点击任意课件原图可全屏放大 · 红标「★ 必考 · 掌握」必须会纯手算</span>
+            </div>
+
+            <!-- ==================== PART 0: SYLLABUS ==================== -->
+            <div class="part-label">SYLLABUS · 本章官方考试大纲红线</div>
+            <h2>零、第 4 章考核大纲与复习地图 <span class="src">大纲 P07</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/syllabus/p007.png" alt="第 4 章官方考试大纲原图" loading="lazy">
+              <figcaption><strong>图 4-0：南京大学《自动控制原理 II》第 4 章期末考试大纲原页（4 项掌握 + 1 项了解）</strong> <span class="src">大纲 P07</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>零基础抓重点解读：</strong>本章大纲界限非常清晰——
+              <ul>
+                <li><span class="syllabus-pill must">★ 必考 · 掌握（4 项）</span>：① <strong>李雅普诺夫第一方法</strong>（平衡点求法 + Jacobian 阵线性化判稳 + 临界情形失效）；② <strong>李雅普诺夫第二方法</strong>（标量函数定号性、Sylvester 顺序主子式判据、四大稳定定理）；③ <strong>克拉索夫斯基（Krasovskii）方法</strong>（⚠️ 平时作业未专门布置，但大纲明确写进“掌握”，本章重点补足完整手算例题！）；④ <strong>变量梯度法（Schultz-Gibson）</strong>（设梯度 $\to$ 控 $\dot{V}$ 负定 $\to$ 验旋度 $\to$ 坐标轴线积分 $\to$ 定稳定域，高频大题！）。</li>
+                <li><span class="syllabus-pill know">📌 了解（1 项）</span>：⑤ <strong>李雅普诺夫方法在线性系统稳定性判断中的应用</strong>（连续方程 $A^\top P+PA=-Q$ 与离散方程 $G^\top PG-P=-Q$）。虽然大纲列为“了解”，但平时作业 4-3、4-7 专门练过，下文放进可折叠块并附完整例题，考前花 3 分钟扫一眼就能稳拿兜底分！</li>
+              </ul>
+            </div>
+
+            <!-- ==================== PART 1: DEFINITIONS ==================== -->
+            <div class="part-label">PART 1 · 稳定性的几何直觉与严格定义</div>
+            <h2>一、自治系统、平衡状态与四种稳定性定义 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P06–P24</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p006.png" alt="李雅普诺夫理论的优势与状态空间内部稳定性" loading="lazy">
+              <figcaption><strong>图 4-1：为什么现代控制必须学李雅普诺夫理论？——从外部传函走向内部状态，通杀线性与非线性</strong> <span class="src">PPT P06</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>核心对比：</strong>经典控制理论只看传递函数极点，等价于只看“从输入到输出的外部黑箱”，一旦存在零极点对消，系统内部可能已经发散却从输出端看不出来；而且劳斯/奈奎斯特判据面对含 $x_1 x_2$、$\sin x_1$、$x_2^3$ 的非线性微分方程束手无策。李雅普诺夫直接研究状态向量 $x(t)$ 在平衡点附近的<strong>内部运动轨线</strong>，彻底打破了线性定常的枷锁。
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">定义 4.1–4.3</span><span>自治系统、受扰运动与平衡状态 $x_e$</span><span class="src">PPT P10–P13</span></div>
+              <ul>
+                <li><strong>自治系统（零输入自由系统）</strong>：撤掉一切外部控制输入 $u(t)\equiv 0$ 后的状态方程
+                  $$\dot{x} = f(x, t),\qquad x(t_0) = x_0,\quad t \ge t_0$$
+                  若右端不显含时间 $t$，即 $\dot{x}=f(x)$，称为<strong>定常自治系统</strong>。</li>
+                <li><strong>受扰运动</strong>：系统从非零初始偏离状态 $x(t_0)=x_0$ 出发的零输入自由响应，记作状态轨线 $\Phi(t; x_0, t_0)$。</li>
+                <li><strong>平衡状态（平衡点，Equilibrium State）$x_e$</strong>：一旦系统停在这里，速度永远为零、不再移动的状态，满足代数方程：
+                  $$\hlpink{f(x_e, t) = 0,\quad \forall t \ge t_0}$$</li>
+              </ul>
+              <p><strong>零基础必记两点：</strong></p>
+              <ol>
+                <li><strong>线性系统 $\dot{x}=Ax$</strong>：若 $\det(A)\ne 0$，只有<strong>唯一平衡点 $x_e = 0$</strong>；若 $\det(A)=0$，则有无穷多个平衡点（构成一个子空间）。</li>
+                <li><strong>非线性系统 $\dot{x}=f(x)$</strong>：往往有<strong>多个孤立平衡点</strong>（如单摆有“垂直向下”和“垂直倒立”两类平衡点），稳定性必须<strong>逐个平衡点单独讨论</strong>！此外，任意非零平衡点 $x_e$ 都可通过平移变换 $\tilde{x}=x-x_e$ 移到坐标原点 $\tilde{x}_e=0$，因此很多定理默认讨论 $x_e=0$。</li>
+              </ol>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">课件例 4.1</span><span>求非线性系统的全部平衡状态</span><span class="src">PPT P13</span></div>
+              <p>设系统状态方程为 $\dot{x}_1 = -x_1$，$\dot{x}_2 = x_1 + x_2 - x_2^3$，求全部平衡状态。</p>
+              <p><strong>解：</strong>令 $\dot{x}_1 = 0,\;\dot{x}_2 = 0$，由第一式得 $x_1 = 0$；代入第二式得 $x_2 - x_2^3 = x_2(1 - x_2^2) = 0 \Rightarrow x_2 = 0, 1, -1$。因此该非线性系统共有 <strong>3 个平衡点</strong>：</p>
+              $$x_{e1} = \begin{pmatrix}0\\0\end{pmatrix},\qquad x_{e2} = \begin{pmatrix}0\\1\end{pmatrix},\qquad x_{e3} = \begin{pmatrix}0\\-1\end{pmatrix}$$
+            </div>
+
+            <div class="intuition">
+              <div class="intuition-h">🎯 零基础几何直觉：用“双层同心圆（超球域 $S(\delta)$ 与 $S(\varepsilon)$）”秒懂四种稳定性！</div>
+              <p>为了衡量“偏离平衡点有多远”，我们用欧氏 2-范数 $\|x - x_e\| = \sqrt{\sum_{i=1}^n (x_i - x_{ei})^2}$ 表示距离，并以 $S(\varepsilon) = \{x : \|x - x_e\| \le \varepsilon\}$ 表示以 $x_e$ 为圆心、$\varepsilon$ 为半径的“安全警戒圈”（外圆），$S(\delta)$ 表示“初始扰动限制圈”（内圆）。</p>
+              <ul>
+                <li><strong>李雅普诺夫意义下稳定（Lyapunov Stable）</strong>：“你随便划一个多小的安全圈 $S(\varepsilon)$，我总能找到一个对应的起跑圈 $S(\delta)$，只要一开始的扰动不出内圈，轨线就<strong>永远不越出外圈 $S(\varepsilon)$</strong>！”（允许在圈内绕圈振荡，不一定回到圆心。）</li>
+                <li><strong>渐近稳定（Asymptotically Stable）</strong>：<strong>李氏稳定 + 最终收敛到圆心</strong>（$\lim_{t\to\infty}\|\Phi(t;x_0,t_0)-x_e\|=0$）。这就是经典控制理论里的“稳定”！</li>
+                <li><strong>大范围渐近稳定（Globally Asymptotically Stable）</strong>：把起跑圈半径放大到无穷大（$\delta\to\infty$），无论从全空间哪一点出发，轨线最终全都回到 $x_e$！注意：<strong>线性系统只要渐近稳定，必是大范围渐近稳定</strong>；但非线性系统往往只有局部吸引域！</li>
+                <li><strong>不稳定（Unstable）</strong>：存在某个外圈 $S(\varepsilon)$，哪怕把起跑圈 $S(\delta)$ 缩得像针尖一样小，里头总有“叛徒点”出发后会<strong>冲破外圈 $S(\varepsilon)$</strong>！</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p017.png" alt="定义4.5 李雅普诺夫意义下稳定与一致稳定" loading="lazy">
+              <figcaption><strong>图 4-2：定义 4.5——李雅普诺夫意义下稳定与一致稳定（定常系统只要稳定必是一致稳定）</strong> <span class="src">PPT P17</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>公式逐符号翻译：</strong>$\forall \varepsilon &gt; 0$（对任意给定的外圈半径），$\exists \delta(\varepsilon, t_0) &gt; 0$（存在对应的内圈半径），只要初态 $\|x_0 - x_e\| \le \delta$，则在未来所有时刻 $t \ge t_0$ 都有 $\|\Phi(t;x_0,t_0) - x_e\| \le \varepsilon$。如果内圈半径 $\delta$ 只取决于 $\varepsilon$ 而与起始时刻 $t_0$ 无关，就称为<strong>一致稳定</strong>（定常系统因为规律不随时间变，稳定即自动一致稳定）。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p019.png" alt="渐近稳定的几何意义" loading="lazy">
+              <figcaption><strong>图 4-3：渐近稳定的几何图像——轨线既不越出 $S(\varepsilon)$，又在 $t\to\infty$ 时螺旋/单调收敛回 $x_e$</strong> <span class="src">PPT P19</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>易错点提醒：</strong>“渐近稳定”必须同时具备两条——<strong>① 李氏稳定 + ② 吸引性（收敛到 $x_e$）</strong>。考研和竞赛中存在“所有轨线最终都回到原点，但中途会甩出很大一圈（不满足李氏稳定）”的病态非线性系统，所以定义里两条缺一不可！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p022.png" alt="不稳定的几何意义" loading="lazy">
+              <figcaption><strong>图 4-4：不稳定的几何图像——无论初始球域 $S(\delta)$ 多小，总有轨线逃逸出警戒球域 $S(\varepsilon)$</strong> <span class="src">PPT P22</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>读图要点：</strong>“不稳定”并不要求<em>所有</em>方向都发散！比如鞍点（$\dot{x}_1=x_1,\;\dot{x}_2=-x_2$），沿着 $x_2$ 轴明明是收敛到原点的，但只要初始点有哪怕 $10^{-9}$ 的 $x_1$ 分量就会指数爆炸逃出 $S(\varepsilon)$——按照定义 4.8，“只要存在一个初始点逃出”，该平衡点就判定为<strong>不稳定</strong>！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p023.png" alt="三种稳定性定义的几何直观对比" loading="lazy">
+              <figcaption><strong>图 4-5：一图看懂三者区别——(a) 李氏稳定（圈内打转） vs (b) 渐近稳定（缩回中心） vs (c) 不稳定（冲破外圈）</strong> <span class="src">PPT P23</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>经典小例（PPT P24 无阻尼谐振子）：</strong>系统 $\dot{x}_1 = x_2,\;\dot{x}_2 = -x_1$（弹簧无摩擦来回振动），其解满足 $x_1^2(t)+x_2^2(t) = x_1^2(0)+x_2^2(0) = r_0^2$，轨线是一个个同心圆：既不会跑飞（取 $\delta=\varepsilon$ 即可保证永远不出 $S(\varepsilon)$），也不会停回原点。因此原点是<strong>李雅普诺夫意义下稳定</strong>（临界稳定），但<strong>不是渐近稳定</strong>！
+            </div>
+
+            <!-- ==================== PART 2: FIRST METHOD ==================== -->
+            <div class="part-label">PART 2 · 李雅普诺夫第一方法（间接法 / 特征值与线性化）</div>
+            <h2>二、李雅普诺夫第一方法（间接法） <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P26–P34</span></h2>
+
+            <p>
+              <strong>李氏第一方法（间接法）</strong>的思路最贴近我们在经典控制理论中学过的“求特征根判稳”：直接通过微分方程解的性质（特征值分布）来判定稳定性。它分为<strong>线性定常系统</strong>和<strong>非线性系统一次线性化</strong>两大块。
+            </p>
+
+            <h3>2.1 线性定常系统：内部稳定性 vs 外部 BIBO 稳定性</h3>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p027.png" alt="线性系统的状态稳定性（内部稳定性）" loading="lazy">
+              <figcaption><strong>图 4-6：线性定常系统的状态稳定性（内部稳定性）等价于零输入平衡状态渐近稳定</strong> <span class="src">PPT P27</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>线性系统 $\dot{x}=Ax$ 特征根判稳总表（根据第 2 章 $\ee^{At}$ 的模态 $\ee^{\lambda_i t}$ 与 $t^k \ee^{\lambda_i t}$ 秒推！）：</strong>
+              <ul>
+                <li><strong>大范围渐近稳定（内部稳定）</strong> $\iff$ $A$ 的<strong>全部特征值均具有严格负实部</strong>（$\text{Re}(\lambda_i) &lt; 0,\;\forall i$）。</li>
+                <li><strong>李氏意义下稳定（临界稳定，不渐近）</strong> $\iff$ 所有特征值实部 $\le 0$，存在实部为 $0$ 的特征值（零根或纯虚根），且<strong>所有零实部特征值对应的约当块都是一阶的</strong>（即代数重数 = 几何重数，或简言之：零实部根为单根、不含 $t\ee^{j\omega t}$ 增长项！）。</li>
+                <li><strong>不稳定</strong> $\iff$ 只要有至少一个特征值实部 $&gt; 0$，<strong>或者</strong>存在实部为 $0$ 的特征值但其最小多项式重数 $\ge 2$（即约当块阶数 $\ge 2$，出现 $t$ 或 $t\cos\omega t$ 线性发散项！例如双积分器 $A=\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix}$，$\lambda_{1,2}=0$ 是 2 阶约当块，解含 $x_1(t)=x_1(0)+t x_2(0)\to\infty$，因此<strong>不稳定</strong>！）。</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p030.png" alt="内部稳定与外部BIBO稳定等价的条件是系统能控能观" loading="lazy">
+              <figcaption><strong>图 4-7：高频概念题必考——内部稳定（状态稳定）与外部稳定（BIBO 稳定）等价的充要条件是系统能控且能观！</strong> <span class="src">PPT P30</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>为什么外部稳定推不出内部稳定？（结合课件例 4.2 彻底懂！）</strong>
+              <ul>
+                <li><strong>内部稳定 $\implies$ 外部 BIBO 稳定（永远成立！）</strong>：因为传递函数阵 $W(s)=C(sI-A)^{-1}B$ 的极点一定是 $A$ 的特征值的子集；所有特征值都在左半平面，传函极点自然也在左半平面！</li>
+                <li><strong>外部 BIBO 稳定 $\nRightarrow$ 内部稳定（可能出现不稳定隐藏模态！）</strong>：如果系统不完全能控或不完全能观，就会发生<strong>零极点对消</strong>，把某个右半平面的不稳定特征值（如 $\lambda = +1$）从传递函数分母里消掉！此时你从外面看输出有界（BIBO 稳定），但内部某个状态变量正以 $\ee^{+t}$ 爆炸！</li>
+                <li><strong>两者完全等价的条件</strong>：当且仅当系统<strong>完全能控且完全能观</strong>（无零极点对消）时，系统矩阵 $A$ 的特征值与传递函数阵 $W(s)$ 的极点完全重合，内部稳定 $\iff$ 外部 BIBO 稳定！</li>
+              </ul>
+            </div>
+
+            <h3>2.2 非线性系统的李氏第一方法：平衡点 Jacobian 阵一次线性化</h3>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p032.png" alt="非线性系统在平衡点处泰勒展开与Jacobian线性化" loading="lazy">
+              <figcaption><strong>图 4-8：李氏第一法核心公式——在平衡点 $x_e$ 处作一阶泰勒展开，求 Jacobian 矩阵 $A = \left.\frac{\partial f}{\partial x}\right|_{x_e}$</strong> <span class="src">PPT P32</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>手算 Jacobian 阵绝不写错的口诀：“行对函数，列对变量！”</strong>
+              $$A = \left.\frac{\partial f}{\partial x}\right|_{x=x_e} = \left.\begin{pmatrix} \dfrac{\partial f_1}{\partial x_1} &amp; \dfrac{\partial f_1}{\partial x_2} &amp; \cdots &amp; \dfrac{\partial f_1}{\partial x_n} \\[8pt] \dfrac{\partial f_2}{\partial x_1} &amp; \dfrac{\partial f_2}{\partial x_2} &amp; \cdots &amp; \dfrac{\partial f_2}{\partial x_n} \\[4pt] \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\[4pt] \dfrac{\partial f_n}{\partial x_1} &amp; \dfrac{\partial f_n}{\partial x_2} &amp; \cdots &amp; \dfrac{\partial f_n}{\partial x_n} \end{pmatrix}\right|_{x=x_e}$$
+              第 $i$ 行全部是对第 $i$ 个方程 $f_i(x)$ 依次求关于 $x_1, x_2, \dots, x_n$ 的偏导，最后把具体平衡点坐标 $x = x_e$ 代进去变成常数矩阵 $A$！
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">必考判据</span><span>非线性系统李氏第一方法（间接法）三大结论</span><span class="src">PPT P33</span></div>
+              <p>求出线性化矩阵 $A = \left.\frac{\partial f}{\partial x}\right|_{x_e}$ 的全部特征值 $\lambda_1, \dots, \lambda_n$ 后，判断原非线性系统在 $x_e$ <strong>附近小范围（局部）</strong>的稳定性：</p>
+              <ol>
+                <li><strong>全负实部（$\forall i,\;\text{Re}(\lambda_i) &lt; 0$）</strong> $\implies$ 原非线性系统在 $x_e$ 处<strong>（局部）渐近稳定</strong>！（高阶小项 $R(\Delta x)$ 拗不过一次项的强衰减。）</li>
+                <li><strong>至少有一个正实部（$\exists i,\;\text{Re}(\lambda_i) &gt; 0$）</strong> $\implies$ 原非线性系统在 $x_e$ 处<strong>不稳定</strong>！（高阶小项压不住一次项的指数发散。）</li>
+                <li><strong>临界情形（没有正实部根，但至少有一个实部为 $0$ 的根，如零根或纯虚根 $\pm j\omega$）</strong> $\implies$ $\hlpink{\text{第一方法失效，无法判定！}}$ 因为一次项既不强拉回也不强推走，生死完全由被丢掉的高阶非线性项 $R(\Delta x)$ 决定！（例如 $\dot{x}=-x^3$ 与 $\dot{x}=+x^3$ 线性化后都是 $A=0$，但前者渐近稳定、后者不稳定！）此时必须改用<strong>李雅普诺夫第二方法</strong>！</li>
+              </ol>
+            </div>
+
+            <div class="box warn">
+              <div class="box-h"><span class="tag">考场防坑</span><span>用李氏第一法做题最容易丢分的 2 个细节</span></div>
+              <ol>
+                <li><strong>千万不要漏掉任何一个平衡点！</strong>解 $f(x)=0$ 是非线性代数方程组，一定要因式分解把所有实数解都找全（例如作业 4-4 有 $(0,0)$ 和 $(1,1)$ 两个，单摆有偶数 $\pi$ 和奇数 $\pi$ 两族）。</li>
+                <li><strong>第一法只能判“局部”稳定性！</strong>千万不要对非线性系统写“由第一法得大范围渐近稳定”，因为泰勒展开只在 $x_e$ 邻域有效，大范围必须靠第二方法 + 径向无界来证！</li>
+              </ol>
+            </div>
+
+            <!-- ==================== PART 3: SECOND METHOD ==================== -->
+            <div class="part-label">PART 3 · 李雅普诺夫第二方法（直接法 / 广义能量函数）</div>
+            <h2>三、李雅普诺夫第二方法（直接法） <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P36–P68</span></h2>
+
+            <p>
+              既然很多非线性系统解不出微分方程，临界情形第一法又会失效，李雅普诺夫灵光一现：<strong>“不解方程，改看能量！”</strong>只要一个系统的“广义能量” $V(x)$ 在平衡点为 0、偏离平衡点严格为正，并且顺着系统运动方向能量一直在往下掉（$\dot{V}(x) &lt; 0$），那么不用解方程我也敢打包票：系统一定会掉回最低点（平衡状态）！
+            </p>
+
+            <h3>3.1 物理直觉：单摆与 RLC 耗能电路</h3>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p037.png" alt="李氏第二法直观思想：能量越小，系统越稳定" loading="lazy">
+              <figcaption><strong>图 4-9：物理直觉——有阻尼单摆不断耗散机械能，最终必停在势能最低点</strong> <span class="src">PPT P37</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>一句话看懂：</strong>把一根摆锤举高放手，有空气阻力时它的总机械能 $E = \text{动能} + \text{势能} &gt; 0$ 每一秒都在减少（$\frac{\dd E}{\dd t} \le 0$），能量越减越小，最终只能归零——而总能量等于零的唯一状态，就是“静静垂在最低点”！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p040.png" alt="RLC串联电路的零输入状态方程与能量函数" loading="lazy">
+              <figcaption><strong>图 4-10：RLC 电路实例——取储能总和 $W(x)=\frac{1}{2}Lx_1^2+\frac{1}{2}Cx_2^2$，其导数 $\dot{W}=-Rx_1^2$ 恰好是电阻发热功率！</strong> <span class="src">PPT P40</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>数学验证（PPT P40–P42）：</strong>取 $x_1 = i(t),\; x_2 = u_C(t)$，无源 RLC 电路方程为 $\dot{x}_1 = -\frac{R}{L}x_1 - \frac{1}{L}x_2$，$\dot{x}_2 = \frac{1}{C}x_1$。取电路总电磁储能作为标量函数：
+              $$V(x) = \frac{1}{2}Lx_1^2 + \frac{1}{2}Cx_2^2 &gt; 0 \quad (x \ne 0)$$
+              沿状态轨线求时间导数（链式法则！）：
+              $$\dot{V}(x) = Lx_1\dot{x}_1 + Cx_2\dot{x}_2 = Lx_1\left(-\frac{R}{L}x_1 - \frac{1}{L}x_2\right) + Cx_2\left(\frac{1}{C}x_1\right) = -R x_1^2 \le 0$$
+              看！交叉项 $-x_1x_2 + x_1x_2$ 完美抵消，剩下纯粹的电阻耗热功率 $-Rx_1^2$！而且虽然 $\dot{V}=-Rx_1^2$ 只是<strong>半负定</strong>（当 $x_1=0, x_2\ne 0$ 时它也等于 0），但顺着方程看：如果 $x_1(t)\equiv 0$，则 $\dot{x}_1 = -\frac{1}{L}x_2 \equiv 0 \implies x_2\equiv 0$！也就是说，除了原点外，$\dot{V}$ 绝不可能沿着非零轨线一直卡在 0！这正是下面<strong>定理 4.2</strong> 的灵魂！
+            </div>
+
+            <h3>3.2 标量函数定号性与 Sylvester 顺序主子式判据</h3>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">定义 4.8–4.9</span><span>标量函数 $V(x)$ 的五种定号性</span><span class="src">PPT P44–P46</span></div>
+              <p>设连续可微标量函数 $V(x)$ 在原点满足 $V(0)=0$，在原点的某邻域内（对所有 $x\ne 0$）：</p>
+              <table>
+                <thead>
+                  <tr><th>定号类型</th><th>数学条件（$x \ne 0$）</th><th>二维典型例子（$x=[x_1, x_2]^\top$）</th><th>几何形状想象</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>正定（PD）</strong></td><td>$V(x) &gt; 0$ 严格成立</td><td>$x_1^2 + x_2^2$，$x_1^4 + 2x_2^2$</td><td>严格开口向上的“碗”，仅碗底原点为 0</td></tr>
+                  <tr><td><strong>半正定（PSD）</strong></td><td>$V(x) \ge 0$，且有非零点使 $V(x)=0$</td><td>$(x_1 + x_2)^2$；三维里的 $x_1^2 + x_2^2$（缺 $x_3$！）</td><td>“水槽/瓦片”，沿着一整条槽线都为 0</td></tr>
+                  <tr><td><strong>负定（ND）</strong></td><td>$V(x) &lt; 0$ 严格成立</td><td>$-x_1^2 - x_2^2$</td><td>严格倒扣的“穹顶”，仅原点最高为 0</td></tr>
+                  <tr><td><strong>半负定（NSD）</strong></td><td>$V(x) \le 0$，且有非零点使 $V(x)=0$</td><td>$-(3x_1+2x_2)^2$，$-x_2^2$</td><td>倒扣的“屋脊”</td></tr>
+                  <tr><td><strong>不定（Indefinite）</strong></td><td>既有正值也有负值</td><td>$x_1 x_2 - x_2^2$，$x_1^2 - x_2^2$</td><td>“马鞍面”，有高有低</td></tr>
+                </tbody>
+              </table>
+              <p><strong>极易漏看的陷阱（PPT P46 例 4.4(7)）：</strong>若状态向量是<strong>三维</strong> $x=[x_1, x_2, x_3]^\top$，则 $V(x) = x_1^2 + x_2^2$ 虽然看着像圆，但取非零点 $x=[0, 0, 5]^\top$ 时 $V(x)=0$，所以它在 $\R^3$ 中是<strong>半正定</strong>而非正定！判别定号性前必须先看清<strong>状态维数 $n$</strong>！</p>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p048.png" alt="二次型标量函数与Sylvester判据" loading="lazy">
+              <figcaption><strong>图 4-11：二次型 $V(x)=x^\top P x$ 与希尔维斯特（Sylvester）顺序主子式判据</strong> <span class="src">PPT P48</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>Sylvester 判据终极速查（必背！）：</strong>把二次型 $V(x)=\sum_{i=1}^n p_{ii}x_i^2 + \sum_{i&lt;j} c_{ij}x_i x_j$ 写成<strong>实对称矩阵</strong> $P$（主对角填平方项系数 $p_{ii}$，非对角填交叉项系数的<strong>一半</strong> $p_{ij}=p_{ji}=\frac{1}{2}c_{ij}$！），依次计算左上角 $1\times 1, 2\times 2, \dots, n\times n$ 顺序主子式 $\Delta_1, \Delta_2, \dots, \Delta_n$：
+              <ul>
+                <li><strong>$P$ 严格正定</strong> $\iff$ 全部顺序主子式严格为正：$\hlgreen{\Delta_1 &gt; 0,\; \Delta_2 &gt; 0,\; \dots,\; \Delta_n &gt; 0}$；</li>
+                <li><strong>$P$ 严格负定</strong> $\iff$ 顺序主子式<strong>奇负偶正交替</strong>：$\hlpink{\Delta_1 &lt; 0,\; \Delta_2 &gt; 0,\; \Delta_3 &lt; 0,\; \dots,\; (-1)^k \Delta_k &gt; 0}$（等价于 $-P$ 正定！）；</li>
+                <li><strong>半正定 / 半负定 / 不定陷阱 ⚠️</strong>：<strong>Sylvester 顺序主子式只对严格正定/严格负定充要！</strong>如果出现某个 $\Delta_k = 0$，千万不能直接断定半正定（反例：$P=\diag(0, -1)$ 的 $\Delta_1=0,\Delta_2=0$，但它是半负定！）；遇到 $\Delta_k = 0$ 时，请改用<strong>“全部主子式 $\ge 0$”</strong>或直接<strong>配方法 / 求全部特征值</strong>（全 $\ge 0 \Rightarrow$ 半正定，全 $\le 0 \Rightarrow$ 半负定，有正有负 $\Rightarrow$ 不定）！</li>
+              </ul>
+            </div>
+
+            <h3>3.3 李雅普诺夫第二方法四大稳定定理</h3>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p051.png" alt="定理4.1 渐近稳定判据1与大范围条件" loading="lazy">
+              <figcaption><strong>图 4-12：定理 4.1（最核心判据）——$V$ 正定 + $\dot{V}$ 负定 $\Rightarrow$ 渐近稳定；再加径向无界 $\Rightarrow$ 大范围渐近稳定！</strong> <span class="src">PPT P51</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>为什么大范围渐近稳定必须补“径向无界” $\lim_{\|x\|\to\infty} V(x) = \infty$？</strong>
+              反例：$V(x) = \frac{x_1^2}{1+x_1^2} + x_2^2$ 虽然严格正定，但沿 $x_1\to\infty$ 时它有上界 $1$，能量等高线 $V(x)=1.5$ 不是封闭圆圈而会向无穷远开口，轨线可能顺着开口逃向无穷远！二次型 $x^\top P x$（$P&gt;0$）天然满足 $\|x\|\to\infty \Rightarrow V\to\infty$，但做题时<strong>一定要显式把“且当 $\|x\|\to\infty$ 时 $V(x)\to\infty$”写到卷面上拿满分</strong>！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p054.png" alt="例4.5 等势线向原点压缩的几何解释" loading="lazy">
+              <figcaption><strong>图 4-13：课件例 4.5 几何解释——同心圆是能量等势线 $V(x)=C$，$\dot{V}&lt;0$ 迫使轨线不断向内穿越更小的圆最终锁死在原点</strong> <span class="src">PPT P54</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>课件例 4.5 速览（PPT P52–P54）：</strong>非线性系统 $\dot{x}_1 = x_2 - x_1(x_1^2+x_2^2)$，$\dot{x}_2 = -x_1 - x_2(x_1^2+x_2^2)$。若用第一法，线性化阵 $A=\begin{pmatrix}0&amp;1\\-1&amp;0\end{pmatrix}$ 特征值为 $\pm j$，第一法直接失效！改用第二法取 $V(x)=x_1^2+x_2^2$（正定且径向无界），求导得：
+              $$\dot{V}(x) = 2x_1\dot{x}_1 + 2x_2\dot{x}_2 = 2x_1x_2 - 2x_1^2(x_1^2+x_2^2) - 2x_1x_2 - 2x_2^2(x_1^2+x_2^2) = -2(x_1^2+x_2^2)^2 &lt; 0$$
+              $\dot{V}(x)$ 严格负定！由定理 4.1 立得：原点是<strong>大范围渐近稳定</strong>的！这就是第二方法秒杀临界非线性系统的威力！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p055.png" alt="定理4.2 渐近稳定判据2（半负定情形）" loading="lazy">
+              <figcaption><strong>图 4-14：定理 4.2（Barbashin-Krasovskii / LaSalle 思想）——$\dot{V}$ 仅半负定，但沿非零轨线不恒为零 $\Rightarrow$ 依然渐近稳定！</strong> <span class="src">PPT P55</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>工程里最常用的“升级版判据”！（对应课件例 4.6、例 4.8）：</strong>物理系统的能量函数（如阻尼弹簧、RLC 电路）求导后几乎总是<strong>半负定</strong>（只含速度平方 $-c\dot{x}^2$ 或电流平方 $-Ri^2$）。此时按三步验证“不恒为零”：
+              <ol>
+                <li>令 $\dot{V}(x) \equiv 0$，解出满足它的状态约束（如课件例 4.6 中 $\dot{x}_1=x_2,\;\dot{x}_2=-x_1-(1+x_2^2)x_2$，取 $V=x_1^2+x_2^2$ 得 $\dot{V}=-2x_2^2(1+x_2^2)\equiv 0 \implies x_2(t)\equiv 0$）；</li>
+                <li>把 $x_2(t)\equiv 0$ 对时间求导得 $\dot{x}_2(t)\equiv 0$，代回原状态方程第二式：$0 = -x_1 - 0 \implies x_1(t)\equiv 0$；</li>
+                <li>既然唯一能让 $\dot{V}$ 恒等于 $0$ 的整条轨线只有原点 $x(t)\equiv 0$，系统就不可能“停在半路不耗能”，由定理 4.2 得<strong>大范围渐近稳定</strong>！</li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p062.png" alt="定理4.4 不稳定判据" loading="lazy">
+              <figcaption><strong>图 4-15：定理 4.4（不稳定判据）——能量 $V(x)$ 正定且 $\dot{V}(x)$ 也正定（能量越滚越大），原点必不稳定！</strong> <span class="src">PPT P62</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>四大定理终极对照表（背下这张表，第二法绝不迷路）：</strong>
+              <table>
+                <thead>
+                  <tr><th>定理编号</th><th>$V(x)$ 条件</th><th>$\dot{V}(x)$ 条件</th><th>附加条件</th><th>稳定性结论</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>定理 4.1</strong></td><td>正定</td><td><strong>负定</strong></td><td>若 $\|x\|\to\infty \Rightarrow V\to\infty$</td><td>（大范围）渐近稳定</td></tr>
+                  <tr><td><strong>定理 4.2</strong></td><td>正定</td><td><strong>半负定</strong></td><td>沿非零轨线 $\dot{V}\not\equiv 0$（+ 径向无界）</td><td>（大范围）渐近稳定</td></tr>
+                  <tr><td><strong>定理 4.3</strong></td><td>正定</td><td><strong>半负定</strong>（如 $\dot{V}\equiv 0$）</td><td>无</td><td>李氏意义下稳定（临界稳定）</td></tr>
+                  <tr><td><strong>定理 4.4</strong></td><td>正定</td><td><strong>正定</strong></td><td>无</td><td><strong>不稳定</strong></td></tr>
+                </tbody>
+              </table>
+              <p><strong>⚠️ 哲理提醒（PPT P68）：</strong>李氏第二方法是<strong>充分条件，而非必要条件</strong>！你随便猜了一个 $V(x)$ 算出来 $\dot{V}$ 是不定的，<strong>绝不能说系统不稳定</strong>，只能说明“你这个 $V(x)$ 没挑好，换一个试试”！</p>
+            </div>
+
+            <!-- Interactive Lab 4 -->
+            <div class="widget demo">
+              <div class="widget-h demo-h">🎛 交互实验 4：二次型 Sylvester 正定判据 &amp; 2D 相平面与李氏能量等高线模拟器</div>
+              <div class="widget-b">
+                <div id="mct-lyap-lab"></div>
+              </div>
+            </div>
+
+            <!-- ==================== PART 4: KRASOVSKII METHOD ==================== -->
+            <div class="part-label">PART 4 · 构造非线性李氏函数（方法一）：克拉索夫斯基方法</div>
+            <h2>四、克拉索夫斯基（Krasovskii）方法 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P94–P99</span></h2>
+
+            <p>
+              既然“瞎猜 $V(x)$”太看运气，前人总结了两套<strong>规范化构造非线性李氏函数</strong>的硬核算法，期末大纲双双列为<strong>“★ 掌握”</strong>：第一套是<strong>克拉索夫斯基（Krasovskii）方法</strong>，第二套是<strong>变量梯度法</strong>。⚠️ <strong>特别提醒：平时作业本里没有专门出克拉索夫斯基题，但期末大纲 P07 第 3 条白纸黑字写着“掌握构造李氏函数的克拉索夫斯基方法”</strong>，务必把下面的推导和两道完整例题彻底吃透！
+            </p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p096.png" alt="定理4.9 克拉索夫斯基定理条件与Jacobian矩阵" loading="lazy">
+              <figcaption><strong>图 4-16：定理 4.9——克拉索夫斯基（Krasovskii）定理：用速度向量平方 $V(x)=f^\top(x)f(x)$ 自动构造李氏函数</strong> <span class="src">PPT P96</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>核心思想（为什么这样选 $V(x)$ 极其聪明？）：</strong>
+              对非线性定常系统 $\dot{x} = f(x)$（原点 $x_e=0$ 是唯一平衡点，即 $f(x)=0 \iff x=0$），直接取“速度向量的模长平方”作为候选李氏函数：
+              $$V(x) = f^\top(x)f(x) = \|\dot{x}\|^2 = f_1^2(x) + f_2^2(x) + \dots + f_n^2(x)$$
+              因为它等于平方和，且只有 $x=0$ 时 $f(x)=0$，所以 $V(x)$ <strong>天然严格正定！</strong>接着对时间求导（链式法则 $\frac{\dd f}{\dd t} = \frac{\partial f}{\partial x}\dot{x} = J(x)f(x)$）：
+              $$\dot{V}(x) = \dot{f}^\top f + f^\top \dot{f} = \bigl(J(x)f(x)\bigr)^\top f(x) + f^\top(x) J(x)f(x) = f^\top(x)\,\hlpink{\bigl[J^\top(x) + J(x)\bigr]}\,f(x)$$
+              妙极了！把 $\dot{V}(x)$ 变成了一个关于 $f(x)$ 的二次型，中间的实对称矩阵就是 $\hat{J}(x) \triangleq J^\top(x) + J(x)$（课件记作 $-Q(x)$）！
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">考场四步必杀</span><span>克拉索夫斯基定理（含广义带权矩阵 $P$ 形式）</span><span class="src">PPT P96–P99</span></div>
+              <p>针对 $\dot{x} = f(x)$（$f(0)=0$ 且原点为唯一平衡点）：</p>
+              <ol>
+                <li><strong>求 Jacobian 矩阵</strong>：$J(x) = \dfrac{\partial f(x)}{\partial x}$（注意这里<strong>不要代入 $x=0$</strong>，保留全部状态变量 $x_1,\dots,x_n$！）；</li>
+                <li><strong>构造对称矩阵</strong>：$\hat{J}(x) = J^\top(x) + J(x)$（若 $J^\top+J$ 差一点点不负定，可推广取常正定对称阵 $P$，令 $V(x)=f^\top P f$，检验 $\hat{J}_P(x)=J^\top(x)P + P J(x)$ 是否负定！）；</li>
+                <li><strong>用 Sylvester 判据验 $\hat{J}(x)$ 负定</strong>：证明对一切 $x$（或原点某邻域内），顺序主子式满足<strong>奇负偶正</strong>：
+                  $$\Delta_1(x) &lt; 0,\qquad \Delta_2(x) &gt; 0,\qquad \Delta_3(x) &lt; 0,\;\dots$$</li>
+                <li><strong>写结论 + 检径向无界</strong>：立即得出 $V(x) = f^\top(x)f(x)$ 是合法李氏函数，原点渐近稳定；若再验证当 $\|x\|\to\infty$ 时 $V(x)=\|f(x)\|^2 \to \infty$，则原点为<strong>大范围渐近稳定</strong>！</li>
+              </ol>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">补充精讲例题</span><span>克拉索夫斯基法（含对角加权阵 $P$ 技巧）</span></div>
+              <p><strong>题目：</strong>已知非线性系统 $\dot{x}_1 = -x_1 + 2x_2$，$\dot{x}_2 = -x_1 - x_2 - x_2^3$，试证明原点是大范围渐近稳定的。</p>
+              <p><strong>分析与解答：</strong></p>
+              <ol>
+                <li><strong>验唯一平衡点</strong>：由 $\dot{x}_1=0 \Rightarrow x_1=2x_2$，代入 $\dot{x}_2=0 \Rightarrow -3x_2 - x_2^3 = -x_2(3+x_2^2)=0 \Rightarrow x_2=0, x_1=0$，原点唯一。</li>
+                <li><strong>求 Jacobian 阵</strong>：$J(x) = \begin{pmatrix}-1 &amp; 2\\ -1 &amp; -1 - 3x_2^2\end{pmatrix}$。</li>
+                <li><strong>先试标准 $P=I$</strong>：$J^\top + J = \begin{pmatrix}-2 &amp; 1\\ 1 &amp; -2-6x_2^2\end{pmatrix}$，$\Delta_1 = -2 &lt; 0$，$\Delta_2 = 4 + 12x_2^2 - 1 = 3 + 12x_2^2 &gt; 0$ 对一切 $x\in\R^2$ 恒成立！甚至直接用 $P=I$ 就已经全局负定！（注：如果把方程里的 $2x_2$ 改成 $4x_2$，则 $J^\top+J$ 中非对角变 $3$，$\Delta_2=4+12x_2^2-9$ 在原点为 $-5&lt;0$ 会失败；此时只需取加权对角正定阵 $P=\diag(1, 4)$，使 $J^\top P + PJ$ 的非对角元 $p_1(4) + p_2(-1) = 4 - 4 = 0$ 直接抵消成对角负定阵 $\diag(-2, -8-24x_2^2)$，轻松破局！）</li>
+                <li><strong>验径向无界</strong>：$V(x) = (-x_1+2x_2)^2 + (-x_1-x_2-x_2^3)^2$。当 $\|x\|\to\infty$ 时，若 $|x_2|\to\infty$，则 $f_1=0$ 需要 $x_1=2x_2$，此时 $f_2=-3x_2-x_2^3\to\infty$；若 $x_2$ 有界而 $|x_1|\to\infty$，则 $f_1=-x_1+2x_2\to\infty$，故总有 $V(x)\to\infty$。综上，原点<strong>大范围渐近稳定</strong>！</li>
+              </ol>
+            </div>
+
+            <!-- ==================== PART 5: VARIABLE GRADIENT METHOD ==================== -->
+            <div class="part-label">PART 5 · 构造非线性李氏函数（方法二）：变量梯度法</div>
+            <h2>五、变量梯度法（Schultz-Gibson 方法） <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">PPT P100–P111</span></h2>
+
+            <p>
+              克拉索夫斯基法虽然直接，但要求 $J^\top+J$ 负定，对很多常见系统（例如二阶机械系统 $\dot{x}_1=x_2,\;\dot{x}_2=-x_2-x_1^3$，其 $J_{11}=0 \implies \Delta_1=0$ 不满足严格负定！）会直接卡壳。1962 年 Schultz 和 Gibson 提出了更灵活、实用性极强的<strong>变量梯度法</strong>——<strong>核心反向思维：先不直接猜 $V(x)$，而是先假设 $V(x)$ 的梯度向量 $\nabla V(x)$，先把 $\dot{V}=(\nabla V)^\top \dot{x}$ 调教成负定/半负定，再通过旋度条件和线积分把 $V(x)$ 积出来！</strong>
+            </p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p102.png" alt="变量梯度法假设梯度向量形式" loading="lazy">
+              <figcaption><strong>图 4-17：变量梯度法第一步——把梯度 $\nabla V(x)$ 设为带待定系数 $a_{ij}$ 的列向量（$a_{ij}$ 可以是常数，也可以是状态函数！）</strong> <span class="src">PPT P102</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>零基础提示：</strong>梯度 $\nabla V(x) = \begin{pmatrix}\frac{\partial V}{\partial x_1}\\ \vdots \\ \frac{\partial V}{\partial x_n}\end{pmatrix} = \begin{pmatrix}g_1(x)\\ \vdots \\ g_n(x)\end{pmatrix}$ 与时间导数的关系极其简单——就是内积：
+              $$\dot{V}(x) = \frac{\partial V}{\partial x_1}\dot{x}_1 + \dots + \frac{\partial V}{\partial x_n}\dot{x}_n = \bigl[\nabla V(x)\bigr]^\top \dot{x}$$
+              一般把第 $i$ 个分量设成 $g_i(x) = a_{i1}x_1 + a_{i2}x_2 + \dots + a_{in}x_n$。为了消除整体缩放自由度，工程习惯常先令最后一个主对角系数 $\hlblue{a_{nn} = 2}$（或 $a_{nn}=1$）！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch04/p106.png" alt="变量梯度法构造步骤" loading="lazy">
+              <figcaption><strong>图 4-18：变量梯度法标准构造步骤（最关键的防丢分关卡：必须验证 $\frac{n(n-1)}{2}$ 个旋度对称方程！）</strong> <span class="src">PPT P106</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>为什么必须验旋度方程 $\frac{\partial g_i}{\partial x_j} = \frac{\partial g_j}{\partial x_i}$？（高等数学全微分回忆）</strong>
+              你随便写一个向量函数 $g(x)=[g_1, g_2]^\top$，它<strong>不一定</strong>真的是某个标量函数 $V(x)$ 的梯度！由高等数学曲线积分与路径无关定理，$g(x)=\nabla V(x)$ 存在唯一原函数 $V(x)$ 的充要条件是 $g(x)$ 的雅可比矩阵对称（即 $n$ 维旋度为零）：
+              $$\hlpink{\frac{\partial g_i}{\partial x_j} = \frac{\partial g_j}{\partial x_i},\qquad 1 \le i &lt; j \le n}$$
+              对于二维系统只需验 <strong>1 个方程</strong> $\frac{\partial g_1}{\partial x_2} = \frac{\partial g_2}{\partial x_1}$；对于三维系统需验 <strong>3 个方程</strong>（$(1,2),(1,3),(2,3)$）。<strong>⚠️ 特别注意：</strong>如果 $a_{ij}$ 本身含有状态变量（如 $a_{11}(x_1)=1+2x_1^2$），求偏导时一定要连同 $a_{ij}(x)$ 一起按乘积法则求导！
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">考场五步模板</span><span>变量梯度法完整手算五步法（背熟直接拿满分）</span><span class="src">PPT P105–P111</span></div>
+              <ol>
+                <li><strong>设梯度向量</strong>：设 $\nabla V(x) = [g_1(x), \dots, g_n(x)]^\top$，其中 $g_i = \sum_{j=1}^n a_{ij}x_j$（二维常直接取 $g_1=a_{11}x_1+a_{12}x_2,\; g_2=a_{21}x_1+2x_2$）。</li>
+                <li><strong>展开 $\dot{V} = (\nabla V)^\top \dot{x}$ 并选系数</strong>：把 $\dot{x}_1,\dots,\dot{x}_n$ 代入并按多项式合并同类项（如 $x_1^2, x_1x_2, x_2^2$ 等），<strong>优先消去符号不定的交叉项（如 $x_1x_2$）</strong>，使 $\dot{V}(x)$ 尽可能成为负定或半负定，定出一部分 $a_{ij}$。</li>
+                <li><strong>列并验证旋度方程</strong>：对所有 $i &lt; j$ 令 $\dfrac{\partial g_i}{\partial x_j} = \dfrac{\partial g_j}{\partial x_i}$，定出剩余系数或核验无矛盾！（若发现矛盾，回头微调第 2 步中的某项系数直到既满足旋度又让 $\dot{V}\le 0$。）</li>
+                <li><strong>沿坐标轴分段线积分求 $V(x)$</strong>：因为旋度为零、积分与路径无关，选最简单的折线路径 $(0,0,\dots,0)\to(x_1,0,\dots,0)\to(x_1,x_2,0,\dots,0)\to\dots\to(x_1,\dots,x_n)$：
+                  $$\hlgreen{V(x) = \int_0^{x_1} g_1(s, 0, \dots, 0)\,\dd s + \int_0^{x_2} g_2(x_1, s, 0, \dots, 0)\,\dd s + \dots + \int_0^{x_n} g_n(x_1, \dots, x_{n-1}, s)\,\dd s}$$</li>
+                <li><strong>验证 $V(x)$ 正定性与渐近稳定域</strong>：检验算出来的 $V(x)$ 是否正定（以及是否径向无界），并写出保证 $\dot{V}(x) &lt; 0$（或半负定且不恒为零）的状态区域，得出局部或大范围渐近稳定结论！</li>
+              </ol>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">课件例 4.11</span><span>变量梯度法求局部渐近稳定区域</span><span class="src">PPT P108–P111</span></div>
+              <p><strong>系统：</strong>$\dot{x}_1 = -x_1 + 2x_1^2 x_2$，$\dot{x}_2 = -x_2$。用变量梯度法分析原点稳定性。</p>
+              <p><strong>解：</strong></p>
+              <ol>
+                <li>设 $\nabla V(x) = \begin{pmatrix}g_1\\g_2\end{pmatrix} = \begin{pmatrix}a_{11}x_1 + a_{12}x_2\\ a_{21}x_1 + a_{22}x_2\end{pmatrix}$。</li>
+                <li>算导数：
+                  $$\dot{V} = (a_{11}x_1 + a_{12}x_2)(-x_1 + 2x_1^2x_2) + (a_{21}x_1 + a_{22}x_2)(-x_2)$$
+                  $$= -a_{11}x_1^2(1 - 2x_1x_2) - (a_{12} + a_{21} - 2a_{12}x_1x_2)x_1x_2 - a_{22}x_2^2$$
+                  为消掉难缠的 $x_1x_2$ 交叉项，最简单直接试取常数 $a_{12} = a_{21} = 0$，$a_{11}=2,\; a_{22}=2$（课件取 $a_{11}=1, a_{22}=2$ 亦可），此时：
+                  $$\dot{V} = -a_{11}x_1^2(1 - 2x_1x_2) - a_{22}x_2^2 \xrightarrow{a_{11}=1,\;a_{22}=2} -x_1^2(1 - 2x_1x_2) - 2x_2^2$$</li>
+                <li><strong>验旋度方程</strong>：$\frac{\partial g_1}{\partial x_2} = a_{12} = 0$，$\frac{\partial g_2}{\partial x_1} = a_{21} = 0$，相等满足！</li>
+                <li><strong>分段线积分</strong>：$g_1=x_1,\;g_2=2x_2$，故
+                  $$V(x) = \int_0^{x_1} s\,\dd s + \int_0^{x_2} 2s\,\dd s = \frac{1}{2}x_1^2 + x_2^2 &gt; 0 \quad (\text{正定！})$$</li>
+                <li><strong>定稳定区域</strong>：要使 $\dot{V} = -x_1^2(1-2x_1x_2) - 2x_2^2 &lt; 0$ 严格负定，只需 $1 - 2x_1x_2 &gt; 0$，即区域 $\hlgreen{x_1 x_2 &lt; \frac{1}{2}}$！故原点在此区域内<strong>局部渐近稳定</strong>！（进一步，最大的完全落在该区域内的闭等势椭圆 $V(x)=\frac{1}{2}x_1^2+x_2^2 &lt; c$ 可给出保守吸引域估计：$x_1x_2 \le \frac{\frac{1}{2}x_1^2+x_2^2}{\sqrt{2}} &lt; \frac{1}{2} \Rightarrow V(x) &lt; \frac{\sqrt{2}}{2}$！）</li>
+              </ol>
+            </div>
+
+            <!-- ==================== PART 6: SUPP BLOCK (LINEAR LYAPUNOV EQUATION) ==================== -->
+            <div class="part-label">PART 6 · 了解内容（但平时作业 4-3、4-7 练过！建议速览）</div>
+            <div class="supp-block" data-title="李雅普诺夫方法在线性系统稳定性判断中的应用（连续/离散李氏方程）" data-src="PPT P70–P91 · 作业 4-3 &amp; 4-7">
+              <h2>六、线性定常连续/离散系统的李雅普诺夫方程 <span class="supp-badge">大纲要求：了解</span> <span class="src">PPT P70–P91</span></h2>
+              <div class="supp-note">
+                <strong>💡 贴心备考提示：</strong>本节在大纲 P07 中标为<strong>“5、了解李雅普诺夫方法在线性系统稳定性判断中的应用”</strong>，不属于核心压轴，但因为<strong>平时作业 4-3（连续）与 4-7（离散）</strong>专门练习过，考前花 3 分钟记住两条矩阵方程和“取 $Q=I$ 解对称阵 $P$ 验正定”的套路，稳赚不亏！
+              </div>
+
+              <figure class="fig">
+                <img src="../assets/figs/ch04/p071.png" alt="定理4.5 线性定常连续系统李雅普诺夫方程" loading="lazy">
+                <figcaption><strong>图 4-19：定理 4.5——线性定常连续系统渐近稳定充要条件：连续李雅普诺夫方程 $A^\top P + PA = -Q$</strong> <span class="src">PPT P71</span></figcaption>
+              </figure>
+              <div class="fig-explain">
+                <strong>推导一眼会：</strong>对 $\dot{x}=Ax$ 设正定二次型 $V(x)=x^\top P x$（$P^\top=P&gt;0$），求导得：
+                $$\dot{V}(x) = \dot{x}^\top P x + x^\top P \dot{x} = x^\top (A^\top P + PA) x = -x^\top Q x$$
+                <strong>做题铁律：</strong>千万不要先选 $P$ 再算 $Q$（那样只是充分条件，选错 $P$ 可能让 $Q$ 不正定却误判）！正确做法是<strong>先任选正定实对称阵 $Q$（最懒最稳直接选单位阵 $Q = I$！）</strong>，把 $P$ 设成对称阵（$p_{ij}=p_{ji}$），解线性方程组 $A^\top P + PA = -I$ 求出唯一对称阵 $P$，再用 Sylvester 判据检验 $P$ 是否正定——<strong>这是一个充要条件</strong>：$P$ 正定 $\iff$ 系统大范围渐近稳定！
+              </div>
+
+              <div class="box ex">
+                <div class="box-h"><span class="tag">作业 4-3 同款示范</span><span>连续系统李雅普诺夫方程求解</span><span class="src">PPT P77–P79</span></div>
+                <p>用李氏第二法判别 $\dot{x} = \begin{pmatrix}0 &amp; 1\\ -2 &amp; -3\end{pmatrix}x$ 的稳定性。</p>
+                <p><strong>解：</strong>取 $Q = I$，设实对称阵 $P = \begin{pmatrix}p_{11} &amp; p_{12}\\ p_{12} &amp; p_{22}\end{pmatrix}$，代入 $A^\top P + PA = -I$：</p>
+                $$\begin{pmatrix}0 &amp; -2\\ 1 &amp; -3\end{pmatrix}\begin{pmatrix}p_{11} &amp; p_{12}\\ p_{12} &amp; p_{22}\end{pmatrix} + \begin{pmatrix}p_{11} &amp; p_{12}\\ p_{12} &amp; p_{22}\end{pmatrix}\begin{pmatrix}0 &amp; 1\\ -2 &amp; -3\end{pmatrix} = \begin{pmatrix}-1 &amp; 0\\ 0 &amp; -1\end{pmatrix}$$
+                <p>展开左上、右上、右下三个独立方程：</p>
+                $$\begin{cases} -4p_{12} = -1 &amp;\implies p_{12} = \dfrac{1}{4} \\[4pt] p_{11} - 3p_{12} - 2p_{22} = 0 \\[4pt] 2p_{12} - 6p_{22} = -1 &amp;\implies 6p_{22} = \dfrac{3}{2} \implies p_{22} = \dfrac{1}{4} \end{cases} \implies p_{11} = \frac{3}{4} + \frac{2}{4} = \frac{5}{4}$$
+                <p>得 $P = \begin{pmatrix}5/4 &amp; 1/4\\ 1/4 &amp; 1/4\end{pmatrix}$。验 Sylvester 顺序主子式：$\Delta_1 = \frac{5}{4} &gt; 0$，$\Delta_2 = \frac{5}{16} - \frac{1}{16} = \frac{1}{4} &gt; 0 \implies P$ 严格正定！故原点<strong>大范围渐近稳定</strong>（李氏函数 $V(x)=\frac{1}{4}(5x_1^2+2x_1x_2+x_2^2)$）。</p>
+              </div>
+
+              <figure class="fig">
+                <img src="../assets/figs/ch04/p086.png" alt="定理4.6 线性定常离散系统李雅普诺夫方程" loading="lazy">
+                <figcaption><strong>图 4-20：定理 4.6——线性定常离散系统渐近稳定充要条件：离散李雅普诺夫方程 $G^\top P G - P = -Q$</strong> <span class="src">PPT P86</span></figcaption>
+              </figure>
+              <div class="fig-explain">
+                <strong>离散系统能量差分直觉：</strong>对离散系统 $x(k+1) = G x(k)$，把导数 $\dot{V}$ 换成一阶前向差分 $\Delta V(k) = V(k+1) - V(k)$：
+                $$\Delta V(k) = x^\top(k+1)Px(k+1) - x^\top(k)Px(k) = x^\top(k)\bigl(G^\top PG - P\bigr)x(k) = -x^\top(k)Qx(k)$$
+                同样任选正定阵 $Q=I$，解矩阵方程 $\hlblue{G^\top P G - P = -I}$，若解出的对称阵 $P$ 正定，则系统大范围渐近稳定（等价于 $G$ 的全部特征值模长 $|\lambda_i| &lt; 1$，全在单位圆内）！
+              </div>
+
+              <div class="box ex">
+                <div class="box-h"><span class="tag">作业 4-7 同款示范</span><span>离散系统李雅普诺夫方程求解</span><span class="src">对标作业 4-7</span></div>
+                <p>设离散系统 $x(k+1) = \begin{pmatrix}0 &amp; 1\\ -\frac{1}{4} &amp; \frac{1}{2}\end{pmatrix}x(k)$，用离散李雅普诺夫方程判稳。</p>
+                <p><strong>解：</strong>取 $Q = I$，设 $P = \begin{pmatrix}p_{11} &amp; p_{12}\\ p_{12} &amp; p_{22}\end{pmatrix}$，计算 $G^\top P G$：</p>
+                $$G^\top P G = \begin{pmatrix}0 &amp; -\frac{1}{4}\\ 1 &amp; \frac{1}{2}\end{pmatrix}\begin{pmatrix}p_{11} &amp; p_{12}\\ p_{12} &amp; p_{22}\end{pmatrix}\begin{pmatrix}0 &amp; 1\\ -\frac{1}{4} &amp; \frac{1}{2}\end{pmatrix} = \begin{pmatrix}\frac{1}{16}p_{22} &amp; -\frac{1}{4}p_{12}-\frac{1}{8}p_{22}\\[4pt] -\frac{1}{4}p_{12}-\frac{1}{8}p_{22} &amp; p_{11}+p_{12}+\frac{1}{4}p_{22}\end{pmatrix}$$
+                <p>由 $G^\top P G - P = -I$ 列出三元线性方程组：</p>
+                $$\begin{cases} \frac{1}{16}p_{22} - p_{11} = -1 &amp;\implies p_{11} = 1 + \frac{1}{16}p_{22} \\[4pt] -\frac{5}{4}p_{12} - \frac{1}{8}p_{22} = 0 &amp;\implies p_{12} = -\frac{1}{10}p_{22} \\[4pt] p_{11} + p_{12} - \frac{3}{4}p_{22} = -1 \end{cases}$$
+                <p>将前两式代入第三式：$1 + \left(\frac{1}{16}-\frac{1}{10}-\frac{3}{4}\right)p_{22} = -1 \implies -\frac{63}{80}p_{22} = -2 \implies p_{22} = \frac{160}{63}$，回代得 $p_{12} = -\frac{16}{63}$，$p_{11} = \frac{73}{63}$。故</p>
+                $$P = \frac{1}{63}\begin{pmatrix}73 &amp; -16\\ -16 &amp; 160\end{pmatrix}$$
+                <p>验 Sylvester 顺序主子式：$\Delta_1 = \frac{73}{63} &gt; 0$，$\Delta_2 = \frac{73\times 160 - 256}{63^2} = \frac{11424}{3969} = \frac{544}{189} &gt; 0$，故 $P$ 严格正定，离散系统原点<strong>大范围渐近稳定</strong>！（验算特征值：$\lambda^2 - \frac{1}{2}\lambda + \frac{1}{4}=0 \Rightarrow |\lambda|=\frac{1}{2}&lt;1$，完全一致！）</p>
+              </div>
+            </div>
+
+            <!-- ==================== PART 7: WORKED PROBLEMS (5 QA CARDS) ==================== -->
+            <div class="part-label">PART 7 · 本章 5 道必刷精解习题（作业 + 教材高危原题）</div>
+            <h2>七、高频考题与作业精解（主动回忆自测） <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <!-- QA 1: HW 4-1 -->
+            <div class="qa hidden">
+              <div class="q">【习题 4-1 · 对标作业 4-1(1)(2)】利用 Sylvester 判据，分别判别下列两个三维二次型标量函数的定号性：<br>
+                (1) $V_1(x) = x_1^2 + 3x_2^2 + 5x_3^2 + 2x_1x_2 + 2x_1x_3 + 2x_2x_3$<br>
+                (2) $V_2(x) = 2x_1^2 + x_2^2 + 3x_3^2 - 4x_1x_2 + 2x_1x_3 - 2x_2x_3$
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>核心口诀：</strong>写实对称阵 $P$ 时，平方项系数直接放主对角线，<strong>所有交叉项系数务必除以 2</strong> 分摊到对称位置 $(i,j)$ 和 $(j,i)$！</p>
+                <p><strong>(1) 判别 $V_1(x)$：</strong></p>
+                <p>写出实对称矩阵 $P_1 = \begin{pmatrix}1 &amp; 1 &amp; 1\\ 1 &amp; 3 &amp; 1\\ 1 &amp; 1 &amp; 5\end{pmatrix}$，依次计算各阶顺序主子式：</p>
+                <ul>
+                  <li>$\Delta_1 = 1 &gt; 0$；</li>
+                  <li>$\Delta_2 = \begin{vmatrix}1 &amp; 1\\ 1 &amp; 3\end{vmatrix} = 3 - 1 = 2 &gt; 0$；</li>
+                  <li>$\Delta_3 = \det(P_1) = 1(15-1) - 1(5-1) + 1(1-3) = 14 - 4 - 2 = 8 &gt; 0$。</li>
+                </ul>
+                <p>由于 $\Delta_1, \Delta_2, \Delta_3$ 全部严格大于 0，由 Sylvester 判据知 $P_1$ 正定，故 $\hlgreen{V_1(x)\text{ 是严格正定函数}}$！（配方法交叉验算：$V_1 = (x_1+x_2+x_3)^2 + 2x_2^2 + 4x_3^2 &gt; 0$，100% 正确！）</p>
+                <p><strong>(2) 判别 $V_2(x)$：</strong></p>
+                <p>写出实对称矩阵 $P_2 = \begin{pmatrix}2 &amp; -2 &amp; 1\\ -2 &amp; 1 &amp; -1\\ 1 &amp; -1 &amp; 3\end{pmatrix}$，计算顺序主子式：</p>
+                <ul>
+                  <li>$\Delta_1 = 2 &gt; 0$；</li>
+                  <li>$\Delta_2 = \begin{vmatrix}2 &amp; -2\\ -2 &amp; 1\end{vmatrix} = 2 - 4 = -2 &lt; 0$；</li>
+                  <li>$\Delta_3 = \det(P_2) = 2(3-1) - (-2)(-6+1) + 1(2-1) = 4 - 10 + 1 = -5 &lt; 0$。</li>
+                </ul>
+                <p>由于 $\Delta_1 &gt; 0$ 而 $\Delta_2 &lt; 0$，既不满足正定（全正）也不满足负定（奇负偶正），取 $x=[1,0,0]^\top \Rightarrow V_2=2&gt;0$，取 $x=[1,2,0]^\top \Rightarrow V_2=2+4-8=-2&lt;0$，故 $\hlpink{V_2(x)\text{ 是不定函数}}$！</p>
+              </div></div>
+            </div>
+
+            <!-- QA 2: HW 4-4 Volterra -->
+            <div class="qa hidden">
+              <div class="q">【习题 4-2 · 作业 4-4 / 课件例 4.3】Volterra 捕食者-猎物生物种群方程为：
+                $$\begin{cases} \dot{x}_1 = x_1 - x_1 x_2 \\ \dot{x}_2 = -x_2 + x_1 x_2 \end{cases}$$
+                试用李雅普诺夫第一方法分析系统在全部平衡状态处的稳定性。
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>第一步：求全部平衡状态 $x_e$。</strong>令 $\dot{x}_1=0,\;\dot{x}_2=0$：</p>
+                $$\begin{cases} x_1(1 - x_2) = 0 \\ x_2(x_1 - 1) = 0 \end{cases}$$
+                <p>若 $x_1=0$，代入第二式得 $x_2=0$；若 $x_1\ne 0$，由第一式得 $x_2=1$，代入第二式得 $x_1=1$。故系统有 <strong>2 个平衡点</strong>：</p>
+                $$x_{e1} = \begin{pmatrix}0\\0\end{pmatrix} \text{（灭绝平衡点）},\qquad x_{e2} = \begin{pmatrix}1\\1\end{pmatrix} \text{（共存平衡点）}$$
+                <p><strong>第二步：求一般形式的 Jacobian 矩阵。</strong></p>
+                $$J(x) = \frac{\partial f}{\partial x} = \begin{pmatrix} \dfrac{\partial(x_1-x_1x_2)}{\partial x_1} &amp; \dfrac{\partial(x_1-x_1x_2)}{\partial x_2} \\[8pt] \dfrac{\partial(-x_2+x_1x_2)}{\partial x_1} &amp; \dfrac{\partial(-x_2+x_1x_2)}{\partial x_2} \end{pmatrix} = \begin{pmatrix} 1 - x_2 &amp; -x_1 \\ x_2 &amp; -1 + x_1 \end{pmatrix}$$
+                <p><strong>第三步：逐点代入判稳。</strong></p>
+                <ol>
+                  <li><strong>在 $x_{e1} = [0, 0]^\top$ 处：</strong>
+                    $$A_1 = J(0,0) = \begin{pmatrix}1 &amp; 0\\ 0 &amp; -1\end{pmatrix} \implies \lambda_1 = +1,\;\lambda_2 = -1$$
+                    因为存在正实部特征值 $\lambda_1 = +1 &gt; 0$，由李氏第一方法可知，$x_{e1}=[0,0]^\top$ 是<strong>不稳定的（鞍点）</strong>！</li>
+                  <li><strong>在 $x_{e2} = [1, 1]^\top$ 处：</strong>
+                    $$A_2 = J(1,1) = \begin{pmatrix}0 &amp; -1\\ 1 &amp; 0\end{pmatrix} \implies \det(\lambda I - A_2) = \lambda^2 + 1 = 0 \implies \lambda_{1,2} = \pm j$$
+                    特征值为<strong>纯虚根（实部为零的临界情形）</strong>！由李氏第一方法可知：<strong>在 $x_{e2}=[1,1]^\top$ 处一次线性化方法失效，无法判断原非线性系统的稳定性！</strong>（拓展说明：用第二方法构造守恒量 $V(x_1,x_2)=(x_1-1-\ln x_1)+(x_2-1-\ln x_2)&gt;0$，可证 $\dot{V}\equiv 0$，实际上共存平衡点 $(1,1)$ 是李氏意义下稳定的中心，种群周期性震荡！）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <!-- QA 3: Textbook 4-5 Damped Pendulum -->
+            <div class="qa hidden">
+              <div class="q">【习题 4-3 · 教材 4-5 经典好题】非线性阻尼单摆的运动方程为 $\ddot{\theta} + c\dot{\theta} + \omega_0^2 \sin\theta = 0$（其中 $\omega_0^2 = g/l &gt; 0$，阻尼系数 $c \ge 0$）。取状态变量 $x_1 = \theta,\; x_2 = \dot{\theta}$，写出状态方程，求出全部平衡点，并讨论 $c &gt; 0$ 与 $c = 0$ 时各平衡点的稳定性。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>第一步：写状态方程并找全部平衡点。</strong></p>
+                $$\begin{cases} \dot{x}_1 = x_2 \\ \dot{x}_2 = -\omega_0^2 \sin x_1 - c x_2 \end{cases}$$
+                <p>令 $\dot{x}_1 = 0, \dot{x}_2 = 0 \implies x_2 = 0,\; \sin x_1 = 0 \implies x_1 = k\pi\;(k \in \mathbb{Z})$。故平衡点有无穷多个，按物理姿态分为两族：</p>
+                <ul>
+                  <li><strong>下垂平衡点（偶数倍 $\pi$）</strong>：$x_{e,\text{偶}} = (2m\pi,\; 0)^\top$（摆锤垂直向下）；</li>
+                  <li><strong>倒立平衡点（奇数倍 $\pi$）</strong>：$x_{e,\text{奇}} = ((2m+1)\pi,\; 0)^\top$（摆锤垂直向上倒立）。</li>
+                </ul>
+                <p><strong>第二步：求 Jacobian 矩阵并在两族平衡点线性化。</strong></p>
+                $$J(x) = \begin{pmatrix} 0 &amp; 1 \\ -\omega_0^2 \cos x_1 &amp; -c \end{pmatrix}$$
+                <ol>
+                  <li><strong>在倒立平衡点 $x_1 = (2m+1)\pi$ 处（$\cos x_1 = -1$）：</strong>
+                    $$A_{\text{奇}} = \begin{pmatrix}0 &amp; 1\\ \omega_0^2 &amp; -c\end{pmatrix} \implies \lambda^2 + c\lambda - \omega_0^2 = 0 \implies \lambda_{1,2} = \frac{-c \pm \sqrt{c^2 + 4\omega_0^2}}{2}$$
+                    因为 $\sqrt{c^2+4\omega_0^2} &gt; c \ge 0$，必有一正实根 $\lambda_1 &gt; 0$！由李氏第一方法可知：<strong>无论有无阻尼（$c\ge 0$），所有倒立平衡点都是不稳定的（鞍点）！</strong></li>
+                  <li><strong>在下垂平衡点 $x_1 = 2m\pi$ 处（$\cos x_1 = +1$）：</strong>
+                    $$A_{\text{偶}} = \begin{pmatrix}0 &amp; 1\\ -\omega_0^2 &amp; -c\end{pmatrix} \implies \lambda^2 + c\lambda + \omega_0^2 = 0$$
+                    <ul>
+                      <li><strong>当有阻尼 $c &gt; 0$ 时</strong>：特征多项式系数全正（二阶 Hurwitz 条件），两特征值均具有严格负实部（$\text{Re}(\lambda_{1,2}) &lt; 0$），由李氏第一方法知：<strong>所有下垂平衡点均局部渐近稳定</strong>！</li>
+                      <li><strong>当无阻尼 $c = 0$ 时</strong>：$\lambda_{1,2} = \pm j\omega_0$ 为纯虚根，<strong>李氏第一方法失效！</strong>此时用<strong>第二方法</strong>，取下垂点 $(0,0)$ 附近的机械能作李氏函数：$V(x) = \frac{1}{2}x_2^2 + \omega_0^2(1 - \cos x_1)$。在 $|x_1|&lt;\pi$ 内 $V(x)$ 严格正定，求导得 $\dot{V} = x_2(-\omega_0^2\sin x_1) + \omega_0^2\sin x_1\cdot x_2 \equiv 0$（半负定）。由定理 4.3 严格证明：无阻尼时下垂平衡点是<strong>李雅普诺夫意义下稳定</strong>的！</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div></div>
+            </div>
+
+            <!-- QA 4: Textbook 4-10 / Slide Ex 4.10 Krasovskii -->
+            <div class="qa hidden">
+              <div class="q">【习题 4-4 · 教材 4-10 / 课件例 4.10 · 大纲必考】用<strong>克拉索夫斯基（Krasovskii）方法</strong>证明以下非线性系统的原点平衡状态是大范围渐近稳定的：
+                $$\begin{cases} \dot{x}_1 = -5x_1 + x_2 \\ \dot{x}_2 = x_1 - x_2 - x_2^3 \end{cases}$$
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>第一步：检验原点为唯一平衡点。</strong></p>
+                <p>令 $f_1(x) = -5x_1 + x_2 = 0 \implies x_2 = 5x_1$；代入 $f_2(x) = x_1 - x_2 - x_2^3 = 0 \implies -4x_1 - 125x_1^3 = -x_1(4 + 125x_1^2) = 0 \implies x_1 = 0,\; x_2 = 0$。故原点 $x_e=0$ 是唯一平衡状态。</p>
+                <p><strong>第二步：求系统的 Jacobian 矩阵 $J(x)$。</strong></p>
+                $$J(x) = \frac{\partial f(x)}{\partial x} = \begin{pmatrix} \dfrac{\partial f_1}{\partial x_1} &amp; \dfrac{\partial f_1}{\partial x_2} \\[6pt] \dfrac{\partial f_2}{\partial x_1} &amp; \dfrac{\partial f_2}{\partial x_2} \end{pmatrix} = \begin{pmatrix} -5 &amp; 1 \\ 1 &amp; -1 - 3x_2^2 \end{pmatrix}$$
+                <p><strong>第三步：构造对称阵 $\hat{J}(x) = J^\top(x) + J(x)$ 并用 Sylvester 判据验负定。</strong></p>
+                $$\hat{J}(x) = J^\top(x) + J(x) = \begin{pmatrix}-5 &amp; 1\\ 1 &amp; -1-3x_2^2\end{pmatrix} + \begin{pmatrix}-5 &amp; 1\\ 1 &amp; -1-3x_2^2\end{pmatrix} = \begin{pmatrix}-10 &amp; 2\\ 2 &amp; -2 - 6x_2^2\end{pmatrix}$$
+                <p>计算 $\hat{J}(x)$ 的各阶顺序主子式：</p>
+                <ul>
+                  <li>$\Delta_1 = -10 &lt; 0$；</li>
+                  <li>$\Delta_2 = \det\hat{J}(x) = (-10)(-2 - 6x_2^2) - 2^2 = 20 + 60x_2^2 - 4 = 16 + 60x_2^2 &gt; 0$（对一切 $x \in \R^2$ 恒成立！）。</li>
+                </ul>
+                <p>顺序主子式满足<strong>一阶负、二阶正</strong>，由 Sylvester 判据知 $\hat{J}(x)$ 在全空间<strong>严格负定</strong>！因此取</p>
+                $$V(x) = f^\top(x)f(x) = (-5x_1 + x_2)^2 + (x_1 - x_2 - x_2^3)^2$$
+                <p>即为系统的一个合法李雅普诺夫函数，且 $\dot{V}(x) = f^\top(x)\hat{J}(x)f(x)$ 严格负定。</p>
+                <p><strong>第四步：验证径向无界（$\|x\|\to\infty \Rightarrow V(x)\to\infty$）。</strong></p>
+                <p>若 $|x_2|\to\infty$，要让第一项 $(-5x_1+x_2)^2$ 有界必须有 $x_1 \approx \frac{1}{5}x_2$，此时第二项中的 $x_1 - x_2 - x_2^3 \approx -\frac{4}{5}x_2 - x_2^3$ 必然趋于无穷；若 $x_2$ 有界而 $|x_1|\to\infty$，则第一项 $(-5x_1+x_2)^2 \to \infty$。因此总有 $\lim_{\|x\|\to\infty} V(x) = \infty$。</p>
+                <p><strong>结论：</strong>由克拉索夫斯基定理，系统的原点平衡状态是$\hlgreen{\text{大范围渐近稳定}}$的！</p>
+              </div></div>
+            </div>
+
+            <!-- QA 5: HW 4-12 Variable Gradient Method -->
+            <div class="qa hidden">
+              <div class="q">【习题 4-5 · 对标作业 4-12 · 高频必考】试用<strong>变量梯度法（Schultz-Gibson）</strong>构造下列非线性系统的李雅普诺夫函数，并判别其原点平衡状态的稳定性：
+                $$\begin{cases} \dot{x}_1 = x_2 \\ \dot{x}_2 = -x_2 - x_1^3 \end{cases}$$
+              </div>
+              <div class="a"><div class="a-body">
+                <p><strong>第一步：假设梯度向量 $\nabla V(x)$。</strong>令 $a_{22} = 2$，设：</p>
+                $$\nabla V(x) = \begin{pmatrix}g_1(x)\\ g_2(x)\end{pmatrix} = \begin{pmatrix}a_{11}x_1 + a_{12}x_2 \\ a_{21}x_1 + 2x_2\end{pmatrix}$$
+                <p>（注：本题可同时展示<strong>“严格负定 $\dot{V}$ 写法”</strong>与<strong>“极简半负定写法”</strong>两种考场满分方案！）</p>
+                <p><strong>第二步：计算 $\dot{V} = (\nabla V)^\top \dot{x}$ 并选择系数使 $\dot{V}$ 负定。</strong></p>
+                $$\begin{aligned}
+                \dot{V}(x) &= (a_{11}x_1 + a_{12}x_2)(x_2) + (a_{21}x_1 + 2x_2)(-x_2 - x_1^3) \\
+                &= -a_{21}x_1^4 + \bigl(a_{11} - a_{21} - 2x_1^2\bigr)x_1 x_2 + (a_{12} - 2)x_2^2
+                \end{aligned}$$
+                <p>为了既让 $x_1^4$ 和 $x_2^2$ 前系数全为负，又把交叉项 $x_1x_2$ 彻底消成零，选取：</p>
+                $$a_{21} = 1,\qquad a_{12} = 1,\qquad a_{11}(x_1) = 1 + 2x_1^2$$
+                <p>代入立即得到<strong>严格负定</strong>的时间导数：</p>
+                $$\dot{V}(x) = -x_1^4 + 0\cdot x_1x_2 + (1-2)x_2^2 = \hlpink{-x_1^4 - x_2^2 &lt; 0}\qquad (\forall x \ne 0)$$
+                <p><strong>第三步：检验旋度对称方程（千万别漏！）。</strong>此时梯度向量为：</p>
+                $$g_1(x) = (1 + 2x_1^2)x_1 + x_2 = x_1 + 2x_1^3 + x_2,\qquad g_2(x) = x_1 + 2x_2$$
+                <p>检查旋度条件：</p>
+                $$\frac{\partial g_1}{\partial x_2} = 1,\qquad \frac{\partial g_2}{\partial x_1} = 1 \implies \frac{\partial g_1}{\partial x_2} \equiv \frac{\partial g_2}{\partial x_1}\quad \text{（满足旋度为零！）}$$
+                <p><strong>第四步：沿坐标轴分段线积分求 $V(x)$。</strong></p>
+                $$\begin{aligned}
+                V(x) &= \int_0^{x_1} g_1(s, 0)\,\dd s + \int_0^{x_2} g_2(x_1, s)\,\dd s \\
+                &= \int_0^{x_1} (s + 2s^3)\,\dd s + \int_0^{x_2} (x_1 + 2s)\,\dd s \\
+                &= \left(\frac{1}{2}x_1^2 + \frac{1}{2}x_1^4\right) + \left(x_1 x_2 + x_2^2\right) \\
+                &= \frac{1}{2}x_1^4 + \frac{1}{2}x_1^2 + x_1 x_2 + x_2^2
+                \end{aligned}$$
+                <p><strong>第五步：验证 $V(x)$ 正定性与径向无界。</strong>把二次项配方：</p>
+                $$V(x) = \frac{1}{2}x_1^4 + \frac{1}{4}x_1^2 + \left(\frac{1}{2}x_1 + x_2\right)^2$$
+                <p>可见对一切 $x \ne 0$ 均有 $V(x) &gt; 0$（严格正定），且当 $\|x\|\to\infty$ 时 $V(x)\to\infty$（径向无界）。又 $\dot{V}(x) = -x_1^4 - x_2^2$ 在全空间严格负定，由定理 4.1 证毕：系统在原点$\hlgreen{\text{大范围渐近稳定}}$！</p>
+                <p><em>（极简备选方案：若第 2 步直接令 $a_{12}=a_{21}=0,\; a_{11}=2x_1^2$，则 $\nabla V = [2x_1^3,\; 2x_2]^\top$，旋度 $0=0$ 满足，积分得 $V(x)=\frac{1}{2}x_1^4 + x_2^2 &gt; 0$，$\dot{V}=-2x_2^2 \le 0$ 半负定，再由 $\dot{V}\equiv 0 \Rightarrow x_2\equiv 0 \Rightarrow \dot{x}_2=-x_1^3\equiv 0 \Rightarrow x_1\equiv 0$ 借助定理 4.2 同样满分证明大范围渐近稳定！）</em></p>
+              </div></div>
+            </div>
+
+            <!-- ==================== RECAP ==================== -->
+            <div class="part-label">RECAP · 本章考前速查卡片</div>
+            <h2>八、第 4 章核心公式与方法速查</h2>
+            <div class="recap">
+              <div class="card">
+                <h4>① 李氏第一方法（间接法）</h4>
+                <p>先解 $f(x_e)=0$ 找全平衡点，再算 $A=\left.\frac{\partial f}{\partial x}\right|_{x_e}$。</p>
+                <p>全 $\text{Re}(\lambda)&lt;0 \Rightarrow$ 局部渐近稳定；有 $\text{Re}(\lambda)&gt;0 \Rightarrow$ 不稳定；零实部/纯虚根 $\Rightarrow$ <strong>失效，转第二法</strong>！</p>
+              </div>
+              <div class="card">
+                <h4>② Sylvester 判据与第二法</h4>
+                <p>交叉项除以 2 写对称阵 $P$：正定全 $\Delta_k&gt;0$；负定奇负偶正 $(-1)^k\Delta_k&gt;0$。</p>
+                <p>$V&gt;0,\;\dot{V}&lt;0$（或 $\dot{V}\le 0$ 且非零轨线不恒为零）+ 径向无界 $\Rightarrow$ 大范围渐近稳定！</p>
+              </div>
+              <div class="card">
+                <h4>③ 克拉索夫斯基（Krasovskii）法</h4>
+                <p>算 $J(x)=\frac{\partial f}{\partial x}$，若 $\hat{J}(x)=J^\top(x)+J(x)$（或 $J^\top P+PJ$）负定，则 $V=f^\top f$（或 $f^\top Pf$）即合法李氏函数！</p>
+              </div>
+              <div class="card">
+                <h4>④ 变量梯度法（5 步闭环）</h4>
+                <p>设 $\nabla V \to$ 控 $\dot{V}=(\nabla V)^\top\dot{x}\le 0 \to$ 必验旋度 $\frac{\partial g_i}{\partial x_j}=\frac{\partial g_j}{\partial x_i} \to$ 沿轴线积分得 $V(x) \to$ 验正定与稳定域！</p>
+              </div>
+            </div>
+
+            <div class="tldr">
+              <strong>第 4 章一句话总结：</strong>会解平衡点 + 线性化（第一法）、会用 Sylvester 判正负定（第二法）、会用 $J^\top+J$ 负定秒证（克拉索夫斯基法）、会用“设梯度-调导数-验旋度-轴积分”（变量梯度法），第 4 章大题稳拿满分！
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

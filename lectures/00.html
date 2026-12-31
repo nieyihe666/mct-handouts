@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>00 现代控制理论绪论与零基础线性代数工具箱 · 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+  <script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">MODERN CONTROL THEORY · CHAPTER 00 · PREREQUISITES</div>
+            <h1>第 0 章：现代控制理论绪论与零基础线性代数速成工具箱</h1>
+            <p class="lead">
+              欢迎进入南京大学工程管理学院<strong>《现代控制理论 / 自动控制原理 II》</strong>（李华雄老师主讲，教材：刘豹、唐万生《现代控制理论》第 3 版）！很多同学一翻开现代控制理论就被满页的矩阵、特征值、约当块、二次型和拉普拉斯变换吓退。本章就是为你量身定制的<strong>“零基础起飞跑道”</strong>：前半部分用生活化比喻讲透<strong>经典控制 vs 现代控制</strong>的本质分野与全学期 6 章学习路线；后半部分把整门课 1–6 章考场真正要手算的全部线性代数与拉氏变换工具压缩成<strong>“7 把瑞士军刀 + 1 张速查表”</strong>——哪怕你大一线性代数全忘光了，通读完本章也能无障碍直冲第 1–6 章！
+            </p>
+            <div class="chips">
+              <span class="chip">来源：00 绪论 (24页) + 00 线性代数复习 (65页)</span>
+              <span class="chip">收录全部 12 张核心原课件高清图</span>
+              <span class="chip">4 道零基础热身自测题</span>
+              <span class="chip">零基础精读约 45 分钟</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">本章不直接单独出期末大题，但第 1–6 章每一道大题都在考本章的矩阵基本功！点击任意大图可全屏放大</span>
+            </div>
+
+            <p><strong>本章结构</strong>：① 控制理论发展史与经典 vs 现代控制（黑箱 vs 白箱）→ ② 课程 0–6 章全景与考核构成 → ③ 零基础线性代数 7 大必杀技（求逆、秩、特征值/特征向量、相似不变性、对角化与约当块、二次型 Sylvester 判据、凯莱-哈密顿定理）→ ④ 拉普拉斯变换必背速查表 → ⑤ 4 道零基础热身自测题。</p>
+
+            <!-- ==================== PART 1 ==================== -->
+            <div class="part-label">PART 1 · 从经典“黑箱”到现代“白箱”：为什么要学现代控制理论？</div>
+            <h2>0.1 控制理论演进史：从瓦特蒸汽机、维纳与钱学森到卡尔曼革命 <span class="src">绪论 P08–P17</span></h2>
+
+            <div class="intuition">
+              <div class="intuition-h">💡 零基础直觉：经典控制像“老中医号脉（看黑箱）”，现代控制像“CT 透视做手术（看白箱）”！</div>
+              <p>想象你在调节一台复杂的航天火箭或者多旋翼无人机：</p>
+              <ul>
+                <li><strong>经典控制理论（18 世纪–1950s）</strong>把系统当成一个不透明的<strong>“黑箱”</strong>：只管左边给一个输入信号 $u(t)$（比如油门大小），右边量一个输出信号 $y(t)$（比如飞行高度），用<strong>传递函数 $G(s) = Y(s)/U(s)$</strong>、伯德图、根轨迹来“试探调参”（PID、超前滞后校正）。只要系统只有一个输入和一个输出（SISO），而且参数不随时间变化（线性定常），经典方法又快又好用。</li>
+                <li><strong>但是黑箱有两个致命盲区</strong>：① 火箭同时有多个推力喷口、多个姿态角（<strong>多输入多输出 MIMO</strong>），传递函数瞬间不够用；② 黑箱根本看不见机器内部零件的状态——哪怕输出表面风平浪静，内部某个电流或角速度可能早就发散烧毁了（这正是第 3 章要讲的<strong>零极点对消导致内部不可控/不可观</strong>）！</li>
+                <li><strong>现代控制理论（1950s 末至今）</strong>直接给系统拍 <strong>X 光片（白箱描述）</strong>：引入一组能完整刻画内部能量的<strong>状态变量 $x(t) = [x_1, x_2, \dots, x_n]^\top$</strong>，把高阶微分方程写成简洁优雅的一阶矩阵方程组 $\dot{x} = Ax + Bu,\; y = Cx + Du$，用计算机和线性代数一次性搞定多变量、非线性、时变甚至<strong>最优控制</strong>（省油最快登月）！</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_intro/p009.png" alt="1948 年美国数学家维纳《控制论》封面与简介" loading="lazy">
+              <figcaption><strong>图 1：1948 年，美国数学家诺伯特·维纳（Norbert Wiener）发表《控制论》，首次把动物与机器中的反馈控制与通讯统一为科学</strong> <span class="src">绪论 P09</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 1）：</strong>控制思想虽然早在 1784 年瓦特发明蒸汽机离心调速器时就已用于工程（通过飞球转速反馈自动调节蒸汽阀门），但直到 1948 年维纳出版《控制论》（<em>Cybernetics</em>），“反馈（Feedback）”才上升为横跨生物、工程与信息的通用科学原理。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_intro/p010.png" alt="1954 年钱学森《工程控制论》" loading="lazy">
+              <figcaption><strong>图 2：1954 年，钱学森在美国出版《工程控制论》（Engineering Cybernetics），把抽象控制论直接落地为系统化工程理论</strong> <span class="src">绪论 P10</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 2）：</strong>维纳的《控制论》偏重哲学与随机信号理论，而钱学森先生的《工程控制论》把控制理论与航空航天、导弹制导、工程设计深度结合，奠定了现代工程控制学科的基石，也深刻影响了此后半个世纪航天与自动化工业的发展。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_intro/p011.png" alt="经典控制理论的三大特点" loading="lazy">
+              <figcaption><strong>图 3：经典控制理论画像——SISO 线性定常系统 + 传递函数/频率法/根轨迹 + 拉氏变换</strong> <span class="src">绪论 P11</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 3）：</strong>回忆一下《自动控制原理 I》（经典控制）学过的工具：劳斯（Routh）判据、奈奎斯特（Nyquist）图、伯德（Bode）图、根轨迹（Evans）。它们全都是把时域的高阶微分方程做<strong>拉普拉斯变换</strong>，转到复频域 $s$ 里画图分析，核心前提是<strong>单输入单输出（SISO）+ 线性定常 + 零初始条件</strong>。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_intro/p013.png" alt="现代控制理论的特点与三大奠基里程碑" loading="lazy">
+              <figcaption><strong>图 4：现代控制理论诞生与三大里程碑——卡尔曼状态空间/滤波（1958）、庞特里亚金极大值原理（1961）、贝尔曼动态规划（1965）</strong> <span class="src">绪论 P13</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 4）：</strong>20 世纪 50–60 年代美苏太空竞赛与数字计算机普及，催生了现代控制理论的三座丰碑：① <strong>卡尔曼（R. E. Kalman）</strong>提出状态空间法、能控性、能观性与卡尔曼滤波（直接用于阿波罗登月导航！），这是本课程<strong>第 1–5 章</strong>的绝对主角；② <strong>庞特里亚金（Pontryagin）</strong>证明极大值原理；③ <strong>贝尔曼（R. Bellman）</strong>提出动态规划——后两者加上经典变分法共同构成了本课程<strong>第 6 章最优控制</strong>的理论支柱。
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_intro/p017.png" alt="现代控制理论的四大主要特点" loading="lazy">
+              <figcaption><strong>图 5：现代控制理论四大特点——多变量/时变/非线性/离散全兼容、状态空间法、兼顾外部与内部性能</strong> <span class="src">绪论 P17</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 5）：</strong>注意第 3 条“<strong>研究系统输入/输出特性和内部性能</strong>”：状态空间法不仅能算出经典控制里的传递函数（外部特性），还能直接看清系统内部的每一个状态是否能被输入推动（能控性）、能否从输出反推出来（能观性），以及初始能量不为零时的内部演化规律（李雅普诺夫稳定性）。
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">全景对比表</span><span>经典控制理论 vs 现代控制理论（一表秒懂核心差异）</span><span class="src">绪论 P11–P17</span></div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:18%;">对比维度</th>
+                    <th style="width:41%;">经典控制理论（自动控制原理 I）</th>
+                    <th style="width:41%;">现代控制理论（自动控制原理 II）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>系统视角</strong></td>
+                    <td><strong>黑箱描述</strong>（只看外部输入 $u \to$ 输出 $y$）</td>
+                    <td><strong>白箱描述</strong>（透视内部状态向量 $x(t)$ 全貌）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>研究对象</strong></td>
+                    <td>线性、定常、<strong>单输入单输出（SISO）</strong></td>
+                    <td>线性/非线性、定常/时变、连续/离散、<strong>多变量（MIMO）</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>数学模型</strong></td>
+                    <td>高阶输入输出微分方程、传递函数 $G(s)$</td>
+                    <td>一阶微分方程组：$\dot{x}=Ax+Bu,\; y=Cx+Du$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>主战场域</strong></td>
+                    <td><strong>复频域 / 频率域</strong>（$s$ 平面、$j\omega$ 轴）</td>
+                    <td><strong>时域（状态空间）</strong>为主，辅以复频域与矩阵论</td>
+                  </tr>
+                  <tr>
+                    <td><strong>核心数学工具</strong></td>
+                    <td>拉普拉斯变换、复变函数、图解法</td>
+                    <td><strong>线性代数 / 矩阵论</strong>、微分方程组、变分法</td>
+                  </tr>
+                  <tr>
+                    <td><strong>设计风格</strong></td>
+                    <td>试探/经验法（PID、超前滞后校正）</td>
+                    <td>解析/最优化设计（极点配置、状态观测器、解耦、最优控制）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>0.2 本课程 0–6 章知识地图与考核说明 <span class="src">绪论 P03–P04, P23–P24</span></h2>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_intro/p023.png" alt="现代控制理论 0 到 6 章课程内容总览" loading="lazy">
+              <figcaption><strong>图 6：本课程 0–6 章逻辑主线——先“建模”，再“求解”，接着“分析（能控/能观/稳定）”，最后“改造（综合/最优）”</strong> <span class="src">绪论 P23</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 6）：</strong>全书 6 个核心章节是一个严丝合缝的“打怪升级链条”：
+              <ul>
+                <li><strong>第 1 章（建模）</strong>：怎么把电路、电机、倒立摆、传递函数写成 $(A,B,C,D)$？怎么通过坐标变换化简成约当标准形？</li>
+                <li><strong>第 2 章（求解）</strong>：方程 $\dot{x}=Ax+Bu$ 写出来后怎么解？核心就是算出“状态转移矩阵” $\ee^{At}$！</li>
+                <li><strong>第 3 章（结构分析）</strong>：系统内部能不能控得住（能控性）、能不能看得见（能观性）？怎么把好坏部分拆开（结构分解）？</li>
+                <li><strong>第 4 章（稳定性分析）</strong>：不用解方程，怎么靠李雅普诺夫“广义能量函数 $V(x)$”直接断定系统稳不稳定？</li>
+                <li><strong>第 5 章（改造系统）</strong>：系统不好用怎么办？装<strong>状态反馈 $u=Kx+v$</strong> 把极点挪到想要的位置、做多变量解耦；状态测不到怎么办？造一个<strong>全维/降维状态观测器</strong>估出来！</li>
+                <li><strong>第 6 章（极致优化）</strong>：不仅要稳，还要花最少燃料或最短时间到达终点——用<strong>变分法 + 哈密顿函数</strong>求最优控制律 $u^*(t)$！</li>
+              </ul>
+            </div>
+
+            <div class="box exam">
+              <div class="box-h"><span class="tag">课程教材与期末考情</span><span>明确抓大放小策略</span><span class="src">绪论 P03–P04 &amp; 大纲 P03</span></div>
+              <ul>
+                <li><strong>主教材</strong>：刘豹、唐万生，《现代控制理论》（第 3 版），机械工业出版社（重要：本课程符号如状态反馈 $u=Kx+v$、观测器 $\dot{\hat{x}}=(A-GC)\hat{x}+Bu+Gy$ 均严格对齐此教材与李华雄老师课件）。</li>
+                <li><strong>总评构成</strong>：自动控制原理（经典控制）平时 10% + 期中 40%；现代控制理论平时 10% + 期末 40%，合计 100%。</li>
+                <li><strong>期末考情（已确认）</strong>：共 <strong>7 道计算/证明大题</strong>，<strong>题型同平时作业</strong>，严格围绕 1–6 章大纲中的 <strong>23 项“掌握”</strong>命制；本网站已把所有“了解”内容包裹在可折叠面板中，方便考前一键聚焦！</li>
+              </ul>
+            </div>
+
+            <div class="supp-block" data-title="扩展背景：控制理论经典国际/国内期刊与智能控制分支" data-src="绪论 P05–P07, P16, P20–P22" data-pill="📌 背景了解（不考）">
+              <p>如果你未来计划从事机器人、自动化、强化学习或控制方向科研，可以顺便记住课件中提到的几本顶级期刊与扩展分支（期末考试不考查）：</p>
+              <ul>
+                <li><strong>控制顶刊</strong>：<em>Automatica</em>（IFAC）、<em>IEEE Transactions on Automatic Control (TAC)</em>（控制界公认双壁）、<em>IEEE Transactions on Control Systems Technology</em>、<em>Systems &amp; Control Letters</em>；中文权威期刊有《自动化学报》《控制理论与应用》《控制与决策》《中国科学：信息科学》。</li>
+                <li><strong>智能控制与现代控制五大分支</strong>：现代控制除了本课程重点学习的<strong>线性系统理论</strong>与<strong>最优控制</strong>外，还包括<strong>自适应控制</strong>（模型参考/自校正）、<strong>系统辨识</strong>（用输入输出数据反推模型）、<strong>最佳滤波理论</strong>（Kalman 滤波处理随机噪声），以及融合机器学习、模糊控制、神经网络的<strong>智能控制</strong>。</li>
+              </ul>
+            </div>
+
+            <!-- ==================== PART 2 ==================== -->
+            <div class="part-label">PART 2 · 零基础线性代数速成工具箱（7 把考场瑞士军刀）</div>
+            <h2>0.3 工具 1–2：矩阵运算、求逆口诀与矩阵秩 <span class="src">线代复习 P15–P31</span></h2>
+
+            <div class="intuition">
+              <div class="intuition-h">💡 零基础直觉：别怕大矩阵！现代控制考场里 95% 的手算只是 $2\times 2$ 和 $3\times 3$！</div>
+              <p>你完全不需要背诵整本厚厚的《线性代数》教材。在现代控制期末考试里，真正反复用到的只有下面 <strong>7 招</strong>，其中最基础的头两招就是<strong>矩阵乘法/求逆</strong>和<strong>求秩</strong>。特别要小心一条反直觉铁律：<strong>矩阵乘法一般不可交换（$AB \ne BA$）</strong>！正因如此，数字里习以为常的 $(a+b)^2=a^2+2ab+b^2$ 和 $\ee^{at}\ee^{bt}=\ee^{(a+b)t}$，搬到矩阵上<strong>统统默认不成立</strong>，只有当 $AB=BA$ 时才成立（例如矩阵 $A$ 和单位阵 $I$、或者约当分解里的 $D$ 和 $N$ 可交换）！</p>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">工具 1</span><span>矩阵乘法、转置“穿脱法则”与 2×2 / 3×3 极速求逆</span><span class="src">线代复习 P16–P26</span></div>
+              <ol>
+                <li><strong>矩阵乘法维度配对</strong>：$A_{m\times s} \cdot B_{s\times n} = C_{m\times n}$（内标 $s$ 必须相同，“前横乘后竖”：$c_{ij}=\sum_{k=1}^s a_{ik}b_{kj}$）。</li>
+                <li><strong>转置与求逆的“穿脱鞋法则”</strong>（顺序一定要倒过来！）：
+                  $$(AB)^\top = B^\top A^\top, \qquad (AB)^{-1} = B^{-1}A^{-1}, \qquad (A^\top)^{-1} = (A^{-1})^\top.$$
+                </li>
+                <li><strong>$2\times 2$ 矩阵秒杀求逆口诀（考场用 100 次！）</strong>：<strong>主对角互换，副对角变号，整体除以行列式！</strong>
+                  $$A = \begin{pmatrix}a & b \\ c & d\end{pmatrix} \;\Longrightarrow\; A^{-1} = \frac{1}{ad-bc}\begin{pmatrix}d & -b \\ -c & a\end{pmatrix}\quad (ad-bc \ne 0).$$
+                  <em>速记例子</em>：求 $(sI-A)^{-1}$ 时，如果 $sI-A = \begin{pmatrix}s+1 & -2 \\ 3 & s+4\end{pmatrix}$，立刻心算行列式 $\Delta=(s+1)(s+4)+6=s^2+5s+10$，逆阵一步写出 $\frac{1}{s^2+5s+10}\begin{pmatrix}s+4 & 2 \\ -3 & s+1\end{pmatrix}$！
+                </li>
+                <li><strong>$3\times 3$ 矩阵求逆两大法</strong>：
+                  <ul>
+                    <li><strong>法 1（伴随阵法，适合含字母 $s$ 的矩阵如 $(sI-A)^{-1}$）</strong>：$A^{-1} = \frac{A^*}{|A|}$，其中伴随阵 $A^* = \adj(A)$ 的第 $(i,j)$ 个元素是<strong>原矩阵第 $(j,i)$ 个元素的代数余子式</strong> $A_{ji}=(-1)^{j+i}M_{ji}$（<strong>千万别忘了转置！</strong>）。</li>
+                    <li><strong>法 2（初等行变换法，适合纯数字矩阵如求 $P^{-1}, Q_c^{-1}$）</strong>：把单位阵 $E$ 拼在右侧成 $(A \mid E)$，只做初等行变换把左边变成 $E$，右边自然变成 $A^{-1}$！</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_linalg/p012.png" alt="常用求逆矩阵的两种方法：伴随阵法与初等变换法" loading="lazy">
+              <figcaption><strong>图 7：求逆矩阵的两种标准方法——含参数 $s$ 用伴随阵 $A^*/|A|$，纯数字矩阵用增广阵初等行变换 $(A,E)\to(E,A^{-1})$</strong> <span class="src">线代复习 P26</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 7）：</strong>在后续章节中，第 1 章求传递函数 $W(s)=C(sI-A)^{-1}B+D$ 和第 2 章拉氏反变换求 $\ee^{At}=\iLap[(sI-A)^{-1}]$ 都含有变量 $s$，用<strong>法 1（伴随阵法）</strong>最不容易算错；而第 1 章化约当标准形求 $P^{-1}$、第 3 章化能控标准形求 $Q_c^{-1}$ 全是纯数字，用<strong>法 2（初等行变换）</strong>又快又准！小窍门：每次算完 $A^{-1}$ 后，顺手心算一两行 $A\cdot A^{-1} \stackrel{?}{=} I$，5 秒即可确保零失误！
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">工具 2</span><span>矩阵的秩（Rank）与线性无关——第 3 章能控能观判据的灵魂</span><span class="src">线代复习 P27, P38–P40</span></div>
+              <p><strong>大白话理解“秩”</strong>：矩阵的秩 $\rank(A)$ 就是矩阵里真正“独立不重复（线性无关）”的行数（也等于独立列数）。如果一行能被其他行加加减减拼出来，它就是“水分”，不算有效信息。</p>
+              <ul>
+                <li><strong>判断方阵满秩（可逆）最快法</strong>：对 $n\times n$ 方阵 $A$，$\rank(A)=n \iff \det(A) \ne 0 \iff A$ 可逆（非奇异）$\iff$ 各列线性无关！</li>
+                <li><strong>判断长方阵的秩（如 MIMO 能控矩阵 $Q_c$ 是 $n\times np$）</strong>：不能算行列式，必须用<strong>初等行变换化成行阶梯形</strong>，数一下<strong>非零行</strong>有几行，秩就是几！（或者直接挑出一个 $n\times n$ 子方阵，只要它的行列式 $\ne 0$，就立刻证明 $\rank=n$！）</li>
+                <li><strong>三条考场神级性质</strong>：
+                  <br>① $\rank(A^\top) = \rank(A)$；
+                  <br>② <strong>左乘或右乘任意可逆阵 $P, Q$，秩绝对不变</strong>：$\rank(PAQ)=\rank(A)$（第 3 章证明坐标变换不改变能控性/能观性的核心依据！）；
+                  <br>③ $\rank(AB) \le \min\{\rank(A),\; \rank(B)\}$。
+                </li>
+              </ul>
+            </div>
+
+            <h2>0.4 工具 3–5：特征值、相似不变性与约当标准形 <span class="src">线代复习 P32–P36, P42–P45</span></h2>
+
+            <div class="intuition">
+              <div class="intuition-h">💡 零基础直觉：特征向量是矩阵变换中的“定海神针”，特征值就是沿这根针的“伸缩倍率”！</div>
+              <p>普通向量 $x$ 乘上矩阵 $A$ 后，一般既旋转又伸缩；但存在几个极其特殊的非零方向 $p \ne 0$，乘上 $A$ 后<strong>方向丝毫不偏，只是长度伸缩了 $\lambda$ 倍</strong>：$$Ap = \lambda p \iff (\lambda I - A)p = 0.$$
+              在现代控制理论里，<strong>系统矩阵 $A$ 的特征值 $\lambda_i$ 就是系统的极点（固有模态）</strong>：实部小于 $0$（$\text{Re}(\lambda_i)&lt;0$）说明自由响应 $\ee^{\lambda_i t}$ 随时间衰减到 $0$（系统稳定）；只要有一个特征值实部大于 $0$，系统就会指数爆炸（不稳定）！</p>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">工具 3</span><span>特征值与特征向量手算三步法 + 两招“一眼验算”</span><span class="src">线代复习 P42–P45</span></div>
+              <ol>
+                <li><strong>列特征方程求特征值</strong>：令 $f(\lambda)=\det(\lambda I - A) = 0$（注意 $I$ 是单位阵，只需把 $A$ 的主对角线元素全用 $\lambda$ 去减、其余元素全变负号！），因式分解求出全部 $n$ 个根 $\lambda_1,\dots,\lambda_n$（含重根）。</li>
+                <li><strong>必做 3 秒验算（防止后续全崩！）</strong>：
+                  $$\hlblue{\sum_{i=1}^n \lambda_i = \tr(A) = a_{11}+a_{22}+\dots+a_{nn}}, \qquad \hlgreen{\prod_{i=1}^n \lambda_i = \det(A)}.$$
+                  <em>每次解完特征值，花 3 秒把所有 $\lambda_i$ 加一遍看等不等于 $A$ 的主对角线之和！不相等说明一定算错了！</em>
+                </li>
+                <li><strong>逐个代入求特征向量</strong>：对每个 $\lambda_i$，解齐次方程组 $(\lambda_i I - A)p = 0$ 的<strong>非零解</strong>（基础解系）。因为 $\det(\lambda_i I-A)=0$，方程组必有自由未知量，令自由未知量取简单的整数（如 $1$ 或 $0$）即可得最简特征向量（特征向量乘以任意非零常数依然合法！）。</li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_linalg/p018.png" alt="相似矩阵的定义与四大不变量" loading="lazy">
+              <figcaption><strong>图 8：相似矩阵 $B = P^{-1}AP$ 与四大不变量——无论怎么换坐标系，系统的行列式、特征多项式/特征值、迹和秩绝不改变！</strong> <span class="src">线代复习 P32</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 8）：</strong>第 1 章的“状态空间非奇异线性变换 $x=P\bar{x}$”本质上就是线性代数里的<strong>相似变换</strong> $\bar{A}=P^{-1}AP$！换一套状态变量好比把同一个物体从直角坐标系换到极坐标系去看：物体的坐标数字变了，但物体本身的质量、体积、固有振动频率（即<strong>特征值、特征多项式、迹、行列式、秩</strong>）纹丝不动！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_linalg/p019.png" alt="矩阵可对角化的充要条件与充分条件" loading="lazy">
+              <figcaption><strong>图 9：矩阵对角化的黄金判据——无重根一定能对角化；有重根时当且仅当每个特征值的代数重数 = 几何重数才可对角化！</strong> <span class="src">线代复习 P33</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 9）：</strong>为什么我们拼命想把 $A$ 变成对角阵 $\Lambda = \diag(\lambda_1,\dots,\lambda_n)$？因为一旦变成对角阵，原来盘根错节的耦合方程组 $\dot{x}=Ax$ 瞬间彻底解耦成 $n$ 个互不相干的一阶标量方程 $\dot{\bar{x}}_i = \lambda_i \bar{x}_i$，连矩阵指数都能一眼写出 $\ee^{\Lambda t} = \diag(\ee^{\lambda_1 t},\dots,\ee^{\lambda_n t})$！
+              <ul>
+                <li><strong>情况 A（无重根，最幸福）</strong>：$n$ 个特征值互不相同 $\implies$ 必有 $n$ 个线性无关的特征向量 $p_1,\dots,p_n$，直接拼成 $P=[p_1,\dots,p_n]$，立刻得到 $P^{-1}AP = \diag(\lambda_1,\dots,\lambda_n)$！</li>
+                <li><strong>情况 B（有重根，必查两重数！）</strong>：设 $\lambda_i$ 是特征方程的 $\sigma_i$ 重根（称为<strong>代数重数 $\sigma_i$</strong>），再算方程 $(\lambda_i I-A)p=0$ 有多少个线性无关的特征向量，即<strong>几何重数 $\alpha_i = n - \rank(\lambda_i I - A)$</strong>。如果 $\alpha_i = \sigma_i$，照样能对角化；如果 $\alpha_i &lt; \sigma_i$，普通特征向量不够用了，就只能化成<strong>约当（Jordan）标准形</strong>！</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_linalg/p021.png" alt="系统矩阵特征值有重根时的约当标准形结构" loading="lazy">
+              <figcaption><strong>图 10：约当（Jordan）标准形全景结构——主对角线放特征值 $\lambda_i$，超对角线（紧挨主对角线上方一格）放“1”表示块内耦合</strong> <span class="src">线代复习 P35</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 10）：</strong>这张图是第 1、2、3 章的超级高频考图！用最朴素的口诀读懂图 10 里的三个符号：
+              <ul>
+                <li>特征值 $\lambda_i$ 的<strong>代数重数 $\sigma_i$</strong> $=$ 它在主对角线上总共出现多少次（子块 $J_i$ 的总阶数）；</li>
+                <li>特征值 $\lambda_i$ 的<strong>几何重数 $\alpha_i = n - \rank(\lambda_i I - A)$</strong> $=$ 属于 $\lambda_i$ 的<strong>约当小块 $J_{ik}$ 的个数</strong>！（比如 $\sigma=2, \alpha=1 \implies$ 只能合体成一个 $2\times 2$ 约当块 $\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}$；若 $\sigma=3, \alpha=2 \implies$ 分成 2 个小块，尺寸只能是 $2\times 2$ 加 $1\times 1$！）</li>
+                <li><strong>广义特征向量链怎么求？</strong>对于 $2\times 2$ 约当块 $\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}$，展开 $AP = PJ$ 的前两列就是：
+                  $$Ap_1 = \lambda p_1 \;\Longrightarrow\; (A-\lambda I)p_1 = 0 \quad (\text{普通特征向量}),$$
+                  $$Ap_2 = p_1 + \lambda p_2 \;\Longrightarrow\; \hlpink{(A-\lambda I)p_2 = p_1} \quad (\text{广义特征向量！}).$$
+                  记住这个“上楼公式”：先求出 $p_1$，再把它放到右边解 $(A-\lambda I)p_2 = p_1$ 就得到 $p_2$！如果碰到 $3\times 3$ 约当块，再往上爬一层解 $(A-\lambda I)p_3 = p_2$ 即可！
+                </li>
+              </ul>
+            </div>
+
+            <h2>0.5 工具 6–7：二次型 Sylvester 判据与凯莱-哈密顿定理 <span class="src">线代复习 P46–P50</span></h2>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">工具 6</span><span>二次型实对称阵写法与 Sylvester 顺序主子式判据（第 4 章必考！）</span><span class="src">线代复习 P46–P47</span></div>
+              <p>任意二次齐次多项式 $V(x) = \sum_{i,j=1}^n p_{ij}x_i x_j$ 都可以唯一写成<strong>实对称阵二次型</strong> $V(x) = x^\top P x$（其中 $P^\top = P$）：</p>
+              <ul>
+                <li><strong>防坑铁律（交叉项除以 2！）</strong>：平方项 $c x_i^2$ 直接放主对角线 $p_{ii}=c$；<strong>交叉项 $d x_i x_j\;(i\ne j)$ 必须平分成两半，对称填入 $p_{ij}=p_{ji}=d/2$！</strong>
+                  <br><em>例</em>：$V(x)=2x_1^2 + 3x_2^2 - 4x_1 x_2 = \begin{pmatrix}x_1 & x_2\end{pmatrix}\begin{pmatrix}2 & -2 \\ -2 & 3\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix}$。
+                </li>
+                <li><strong>Sylvester（西尔维斯特）顺序主子式判据</strong>：记 $P$ 从左上角依次截取的 $1\times 1, 2\times 2, \dots, n\times n$ 子行列式为 $\Delta_1, \Delta_2, \dots, \Delta_n$：
+                  <ul>
+                    <li><strong>正定（$V(x)&gt;0,\;\forall x\ne 0$）</strong> $\iff$ 全部顺序主子式严格大于 $0$：$\hlgreen{\Delta_1&gt;0,\; \Delta_2&gt;0,\; \dots,\; \Delta_n&gt;0}$；</li>
+                    <li><strong>负定（$V(x)&lt;0,\;\forall x\ne 0$）</strong> $\iff$ <strong>奇负偶正交替</strong>：$\hlpink{\Delta_1&lt;0,\; \Delta_2&gt;0,\; \Delta_3&lt;0,\; \dots,\; (-1)^k\Delta_k&gt;0}$；</li>
+                    <li><strong>半正定 / 半负定 / 不定</strong>：注意！顺序主子式 $\ge 0$ <strong>不能</strong>保证半正定（必须检查<strong>所有主子式</strong> $\ge 0$ 或直接算全部特征值 $\lambda_i \ge 0$！）。</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_linalg/p033.png" alt="二次型正定性与顺序主子式判据" loading="lazy">
+              <figcaption><strong>图 11：二次型正定性的充要条件——对称阵 $A$（在控制理论中常记为 $P$）的所有顺序主子式均严格大于 0</strong> <span class="src">线代复习 P47</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 11）：</strong>在第 4 章李雅普诺夫第二法中，判断一个能量函数 $V(x)=x^\top P x$ 是不是像“开口朝上的碗（正定）”，以及它的导数 $\dot{V}(x)=x^\top Q x$ 是不是“永远往下漏能（负定）”，全靠这张图里的 Sylvester 判据！另外在克拉索夫斯基（Krasovskii）方法里，还要用“奇负偶正”来验证 $\hat{J}(x)=J^\top(x)+J(x)$ 负定！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch00_linalg/p035.png" alt="凯莱-哈密顿定理推论与求矩阵 100 次幂例题" loading="lazy">
+              <figcaption><strong>图 12：凯莱-哈密顿（Cayley-Hamilton）定理神力——任何 $n$ 阶矩阵的高次幂 $A^k$（乃至 $\ee^{At}$！）都能降维压成不超过 $n-1$ 次的矩阵多项式！</strong> <span class="src">线代复习 P49</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 12）：</strong>凯莱-哈密顿定理说了一件极神奇的事：把矩阵 $A$ 自己代进它自己的特征多项式 $f(\lambda)=\det(\lambda I-A)=\lambda^n+a_{n-1}\lambda^{n-1}+\dots+a_0$ 里，结果严格等于零矩阵：
+              $$\hlblue{f(A) = A^n + a_{n-1}A^{n-1} + \dots + a_1 A + a_0 I = 0!}$$
+              这意味着 $A^n$ 可以被 $I, A, \dots, A^{n-1}$ 线性表示！看图 12 的例题：$A=\begin{pmatrix}1&2\\0&1\end{pmatrix}$，特征多项式 $f(\lambda)=(\lambda-1)^2=\lambda^2-2\lambda+1 \implies A^2=2A-I$。一路递推可得 $A^3=3A-2I,\;\dots,\;A^k=kA-(k-1)I$，所以 $A^{100}=100A-99I=\begin{pmatrix}1&200\\0&1\end{pmatrix}$！在第 2 章里，我们将用同一原理把无穷级数 $\ee^{At}=\sum_{k=0}^\infty \frac{A^k t^k}{k!}$ 一刀斩成有限项 $\alpha_0(t)I+\alpha_1(t)A+\dots+\alpha_{n-1}(t)A^{n-1}$！
+            </div>
+
+            <!-- ==================== PART 3 ==================== -->
+            <div class="part-label">PART 3 · 现代控制必背拉普拉斯变换速查表</div>
+            <h2>0.6 拉普拉斯变换 8 条黄金公式（第 1、2 章高频必备）</h2>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">考场速查表</span><span>背熟这 8 行，搞定全学期全部拉氏正反变换！</span></div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:28%;">时域函数 $f(t)\;(t\ge 0)$</th>
+                    <th style="width:32%;">拉氏变换 $F(s)=\Lap[f(t)]$</th>
+                    <th style="width:40%;">现代控制中的典型出现场景</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>单位脉冲 $\delta(t)$</td>
+                    <td>$1$</td>
+                    <td>脉冲响应与传递函数 $W(s)$ 的关系</td>
+                  </tr>
+                  <tr>
+                    <td>单位阶跃 $1(t)$</td>
+                    <td>$\dfrac{1}{s}$</td>
+                    <td>阶跃输入 $U(s)=\frac{1}{s}$ 求零状态响应</td>
+                  </tr>
+                  <tr>
+                    <td>幂函数 $t^k\;(k=1,2,\dots)$</td>
+                    <td>$\dfrac{k!}{s^{k+1}}$</td>
+                    <td>零重根约当块（如 $\iLap[\frac{1}{s^2}]=t$）</td>
+                  </tr>
+                  <tr>
+                    <td>指数函数 $\ee^{at}$</td>
+                    <td>$\dfrac{1}{s-a}$</td>
+                    <td>单实根模态（第 2 章求 $\ee^{At}$ 最高频！）</td>
+                  </tr>
+                  <tr>
+                    <td>幂乘指数 $t^k\ee^{at}$</td>
+                    <td>$\dfrac{k!}{(s-a)^{k+1}}$</td>
+                    <td>重实根约当块（$\iLap[\frac{1}{(s-a)^2}]=t\ee^{at}$）</td>
+                  </tr>
+                  <tr>
+                    <td>余弦 / 正弦 $\cos\omega t,\;\sin\omega t$</td>
+                    <td>$\dfrac{s}{s^2+\omega^2},\;\dfrac{\omega}{s^2+\omega^2}$</td>
+                    <td>纯虚根振荡（如作业 2-4(1) $\lambda=\pm 2j$）</td>
+                  </tr>
+                  <tr>
+                    <td>衰减余弦 / 正弦 $\ee^{\sigma t}\cos\omega t,\;\ee^{\sigma t}\sin\omega t$</td>
+                    <td>$\dfrac{s-\sigma}{(s-\sigma)^2+\omega^2},\;\dfrac{\omega}{(s-\sigma)^2+\omega^2}$</td>
+                    <td>共轭复根欠阻尼系统（配方后直接反变换！）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>一阶微分性质</strong> $\dot{x}(t)$</td>
+                    <td>$sX(s) - x(0^-)$</td>
+                    <td>$\dot{x}=Ax+Bu \xrightarrow{\Lap} X(s)=(sI-A)^{-1}[x(0)+BU(s)]$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="box warn">
+              <div class="box-h"><span class="tag">零基础救命技巧</span><span>留数法（手遮法）秒做部分分式展开</span></div>
+              <p>算 $\iLap[(sI-A)^{-1}]$ 时最耗时的步骤就是拆真分式。记住<strong>单极点“手遮法”</strong>：
+              $$\frac{N(s)}{(s-p_1)(s-p_2)} = \frac{K_1}{s-p_1} + \frac{K_2}{s-p_2}, \qquad K_1 = \left.\frac{N(s)}{s-p_2}\right|_{s=p_1},\quad K_2 = \left.\frac{N(s)}{s-p_1}\right|_{s=p_2}.$$
+              遇到<strong>二重极点</strong> $\frac{N(s)}{(s-p)^2(s-q)} = \frac{c_2}{(s-p)^2} + \frac{c_1}{s-p} + \frac{c_3}{s-q}$：先用手遮法秒算最高次 $c_2 = \left.\frac{N(s)}{s-q}\right|_{s=p}$ 和单极点 $c_3 = \left.\frac{N(s)}{(s-p)^2}\right|_{s=q}$，最后随便代一个好算的数（如 $s=0$ 或比较最高次系数）一秒解出 $c_1$，比求导快 3 倍还不出错！</p>
+            </div>
+
+            <!-- ==================== PART 4 ==================== -->
+            <div class="part-label">PART 4 · 零基础热身自测（4 道必刷基本功检验）</div>
+            <h2>0.7 动手练 4 题：确认你的线性代数武器库已满血就绪</h2>
+
+            <div class="qa hidden">
+              <div class="q"><strong>热身题 1（求逆 + 特征值 + 对角化全流程）：</strong>已知矩阵 $A = \begin{pmatrix}0 & 1 \\ -2 & -3\end{pmatrix}$，请依次求出：① $A^{-1}$；② $A$ 的特征值 $\lambda_1,\lambda_2$ 并用迹和行列式验算；③ 可逆变换阵 $P$ 使得 $P^{-1}AP$ 为对角阵。</div>
+              <div class="a">
+                <div>
+                  <p><strong>① 秒杀求逆（主换副变除以行列式）：</strong></p>
+                  $$\det(A) = 0\cdot(-3) - 1\cdot(-2) = 2 \ne 0 \;\Longrightarrow\; A^{-1} = \frac{1}{2}\begin{pmatrix}-3 & -1 \\ 2 & 0\end{pmatrix} = \begin{pmatrix}-\frac{3}{2} & -\frac{1}{2} \\ 1 & 0\end{pmatrix}.$$
+                  <p>验算：$A A^{-1} = \begin{pmatrix}0&1\\-2&-3\end{pmatrix}\begin{pmatrix}-3/2&-1/2\\1&0\end{pmatrix} = \begin{pmatrix}1&0\\0&1\end{pmatrix}$ ✓。</p>
+                  <p><strong>② 求特征值并 3 秒验算：</strong></p>
+                  $$\det(\lambda I - A) = \begin{vmatrix}\lambda & -1 \\ 2 & \lambda+3\end{vmatrix} = \lambda(\lambda+3) + 2 = \lambda^2 + 3\lambda + 2 = (\lambda+1)(\lambda+2) = 0 \;\Longrightarrow\; \lambda_1 = -1,\; \lambda_2 = -2.$$
+                  <p>验算：$\lambda_1+\lambda_2 = -3 = \tr(A)$ ✓；$\lambda_1\lambda_2 = 2 = \det(A)$ ✓。</p>
+                  <p><strong>③ 求特征向量并拼 $P$：</strong></p>
+                  <ul>
+                    <li>$\lambda_1 = -1$：$(\lambda_1 I - A)p_1 = \begin{pmatrix}-1 & -1 \\ 2 & 2\end{pmatrix}p_1 = 0 \implies p_{11}+p_{12}=0$，取 $p_1 = \begin{pmatrix}1 \\ -1\end{pmatrix}$。</li>
+                    <li>$\lambda_2 = -2$：$(\lambda_2 I - A)p_2 = \begin{pmatrix}-2 & -1 \\ 2 & 1\end{pmatrix}p_2 = 0 \implies 2p_{21}+p_{22}=0$，取 $p_2 = \begin{pmatrix}1 \\ -2\end{pmatrix}$。</li>
+                  </ul>
+                  <p>拼成 $P = [p_1, p_2] = \begin{pmatrix}1 & 1 \\ -1 & -2\end{pmatrix}$（$\det P = -1 \ne 0$），则 $P^{-1} = \begin{pmatrix}2 & 1 \\ -1 & -1\end{pmatrix}$，且 $P^{-1}AP = \begin{pmatrix}-1 & 0 \\ 0 & -2\end{pmatrix}$！（注意这正是第 1 章课件 P102 的原题！）</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><strong>热身题 2（二次型对称阵 + Sylvester 判据）：</strong>判别二次型 $V(x_1, x_2, x_3) = 2x_1^2 + 3x_2^2 + 5x_3^2 - 2x_1 x_2 + 4x_1 x_3 - 2x_2 x_3$ 是否正定？（直接预演第 4 章李雅普诺夫第二法核心计算！）</div>
+              <div class="a">
+                <div>
+                  <p><strong>第一步：写出实对称阵 $P$（千万别忘交叉项除以 2！）：</strong></p>
+                  <ul>
+                    <li>对角元素：$p_{11}=2,\; p_{22}=3,\; p_{33}=5$；</li>
+                    <li>非对角元素：$p_{12}=p_{21}=\frac{-2}{2}=-1$；$p_{13}=p_{31}=\frac{4}{2}=2$；$p_{23}=p_{32}=\frac{-2}{2}=-1$。</li>
+                  </ul>
+                  $$P = \begin{pmatrix}2 & -1 & 2 \\ -1 & 3 & -1 \\ 2 & -1 & 5\end{pmatrix}.$$
+                  <p><strong>第二步：依次算三个顺序主子式：</strong></p>
+                  <ul>
+                    <li>$\Delta_1 = 2 &gt; 0$；</li>
+                    <li>$\Delta_2 = \begin{vmatrix}2 & -1 \\ -1 & 3\end{vmatrix} = 6 - 1 = 5 &gt; 0$；</li>
+                    <li>$\Delta_3 = \det(P) = 2(15-1) - (-1)(-5+2) + 2(1-6) = 28 - 3 - 10 = 15 &gt; 0$（也可以用 $r_3 - r_1$ 得第三行 $[0,0,3]$，瞬间看出 $\Delta_3 = 3\Delta_2 = 15 &gt; 0$！）。</li>
+                  </ul>
+                  <p><strong>结论：</strong>$\Delta_1,\Delta_2,\Delta_3$ 全严格大于 $0$，由 Sylvester 判据知 $P$ 正定，$V(x)$ 为<strong>正定二次型</strong>！</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><strong>热身题 3（凯莱-哈密顿定理降次计算）：</strong>已知 $A = \begin{pmatrix}0 & 1 \\ -2 & -3\end{pmatrix}$，试用凯莱-哈密顿定理快速求 $A^4$，避免做 3 次矩阵乘法！</div>
+              <div class="a">
+                <div>
+                  <p>由热身题 1 已得 $A$ 的特征多项式 $f(\lambda) = \lambda^2 + 3\lambda + 2$。由凯莱-哈密顿定理 $f(A)=0$：</p>
+                  $$A^2 = -3A - 2I.$$
+                  <p><strong>方法一（逐步降次）：</strong></p>
+                  $$A^3 = A(-3A-2I) = -3A^2 - 2A = -3(-3A-2I) - 2A = 7A + 6I,$$
+                  $$A^4 = A(7A+6I) = 7A^2 + 6A = 7(-3A-2I) + 6A = -15A - 14I.$$
+                  <p><strong>方法二（待定系数法，预演第 2 章求 $\ee^{At}$！）：</strong>设 $A^4 = \alpha_0 I + \alpha_1 A$，代入两个特征根 $\lambda_1=-1,\;\lambda_2=-2$：</p>
+                  $$\begin{cases}(-1)^4 = 1 = \alpha_0 - \alpha_1 \\ (-2)^4 = 16 = \alpha_0 - 2\alpha_1\end{cases} \;\Longrightarrow\; \alpha_1 = -15,\;\alpha_0 = -14.$$
+                  <p>回代得：</p>
+                  $$A^4 = -14\begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix} - 15\begin{pmatrix}0 & 1 \\ -2 & -3\end{pmatrix} = \begin{pmatrix}-14 & -15 \\ 30 & 31\end{pmatrix}.$$
+                </div>
+              </div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q"><strong>热身题 4（重根矩阵：判断是否可对角化 + 求广义特征向量）：</strong>已知 $A = \begin{pmatrix}0 & 1 \\ -1 & -2\end{pmatrix}$，请问 $A$ 能否相似对角化？若不能，请写出其约当标准形 $J$ 并求变换阵 $P$ 满足 $P^{-1}AP=J$。</div>
+              <div class="a">
+                <div>
+                  <p><strong>第一步：求特征值：</strong></p>
+                  $$\det(\lambda I - A) = \begin{vmatrix}\lambda & -1 \\ 1 & \lambda+2\end{vmatrix} = \lambda^2 + 2\lambda + 1 = (\lambda+1)^2 = 0 \;\Longrightarrow\; \lambda_1 = \lambda_2 = -1\;(\text{代数重数 }\sigma = 2).$$
+                  <p><strong>第二步：算几何重数 $\alpha$：</strong></p>
+                  $$A - \lambda I = A + I = \begin{pmatrix}1 & 1 \\ -1 & -1\end{pmatrix}, \quad \rank(A+I) = 1 \;\Longrightarrow\; \alpha = n - \rank(A+I) = 2 - 1 = 1 &lt; \sigma = 2.$$
+                  <p><strong>结论：</strong>因为 $\alpha &lt; \sigma$，$A$ <strong>不能对角化</strong>，只能化为 $2\times 2$ 约当块 $J = \begin{pmatrix}-1 & 1 \\ 0 & -1\end{pmatrix}$！</p>
+                  <p><strong>第三步：求特征向量 $p_1$ 与广义特征向量 $p_2$：</strong></p>
+                  <ul>
+                    <li>普通特征向量 $(A+I)p_1=0 \implies p_{11}+p_{12}=0$，取 $p_1 = \begin{pmatrix}1 \\ -1\end{pmatrix}$；</li>
+                    <li>广义特征向量 $(A+I)p_2=p_1 \implies \begin{pmatrix}1 & 1 \\ -1 & -1\end{pmatrix}\begin{pmatrix}p_{21} \\ p_{22}\end{pmatrix} = \begin{pmatrix}1 \\ -1\end{pmatrix} \implies p_{21}+p_{22}=1$，任取最简特解 $p_2 = \begin{pmatrix}0 \\ 1\end{pmatrix}$！</li>
+                  </ul>
+                  <p>拼成 $P = [p_1, p_2] = \begin{pmatrix}1 & 0 \\ -1 & 1\end{pmatrix}$（$\det P = 1 \ne 0$，$P^{-1} = \begin{pmatrix}1 & 0 \\ 1 & 1\end{pmatrix}$）。</p>
+                  <p>验算：$P^{-1}AP = \begin{pmatrix}1&0\\1&1\end{pmatrix}\begin{pmatrix}0&1\\-1&-2\end{pmatrix}\begin{pmatrix}1&0\\-1&1\end{pmatrix} = \begin{pmatrix}1&0\\1&1\end{pmatrix}\begin{pmatrix}-1&1\\1&-1\end{pmatrix} = \begin{pmatrix}-1&1\\0&-1\end{pmatrix} = J$ ✓！</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="tldr">
+              <strong>第 0 章一句话通关：</strong>现代控制理论就是用<strong>状态空间（白箱矩阵方程）</strong>替代经典控制的传递函数（黑箱）；只要把本章的<strong>“2×2/3×3 求逆、秩、特征值/约当链、Sylvester 正定判据、凯莱-哈密顿定理和 8 条拉氏变换”</strong>练顺手，你就可以全速开启 <a href="01.html">第 1 章：控制系统的状态空间表达式 →</a>！
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

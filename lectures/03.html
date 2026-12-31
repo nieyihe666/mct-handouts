@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 线性控制系统的能控性与能观性 · 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+  <script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">MODERN CONTROL THEORY · CHAPTER 03 · CONTROLLABILITY &amp; OBSERVABILITY</div>
+            <h1>第 3 章：线性控制系统的能控性、能观性与结构分解</h1>
+            <p class="lead">
+              1960 年，卡尔曼（R. E. Kalman）提出<strong>能控性（Controllability）</strong>与<strong>能观性（Observability）</strong>两大划时代概念，彻底划清了现代控制理论与经典控制理论的分水岭！一句话说透它们的使命：<strong>能控性问“方向盘能不能扭动系统里的每一个齿轮”，能观性问“仪表盘能不能看清系统里的每一个齿轮”</strong>。本章不仅坐拥全书最密集的 <strong>6 项期末“掌握”必考条目</strong>（秩判据、约当判据、离散判据、对偶原理、四种标准形、Kalman 结构分解与最小实现），更是第 5 章极点配置与状态观测器设计的绝对前提！
+            </p>
+            <div class="chips">
+              <span class="chip">来源：03 课件 (189 页) + 大纲 P06 &amp; P42</span>
+              <span class="chip">大纲要求：6 项掌握（必考核心）· 2 项了解（可折叠）</span>
+              <span class="chip">收录全部 22 张核心原课件高清图 + 1 实时秩/对偶判定器</span>
+              <span class="chip">5 道必考实战：3-7, 3-8, 3-13(1), 3-14(1)(2), 教材 3-4</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">点击任意大图可全屏放大 · 右侧按钮可一键折叠“了解”内容进入考前冲刺模式</span>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/syllabus/p006.png" alt="第 3 章官方期末考试大纲原图" loading="lazy">
+              <figcaption><strong>官方考核大纲（第 3 章）——8 条要求中足足 6 条标“掌握”，仅第 3 条（格拉姆判据）与第 5 条（时变判据）为“了解”！</strong> <span class="src">期末大纲 P06</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>本章战略地图：</strong>
+              <span class="syllabus-pill must">★ 必考 · 掌握（1, 2, 4, 6, 7, 8）</span> 定义、连续秩判据与约当判据（加赠 PBH 速算利器）、离散定常判据、对偶原理、四种能控/能观标准形、能控/能观分解与 Kalman 四部分解（及最小实现与零极点对消）；
+              <span class="syllabus-pill know">📌 了解（3, 5）</span> 格拉姆（Gramian）判据、线性时变系统判据（均已收入可折叠紫色板块）。
+            </div>
+
+            <!-- ==================== PART 1 ==================== -->
+            <div class="part-label">PART 1 · 掌握 1：能控性与能观性的物理直觉与严格数学定义</div>
+            <h2>3.1 能控性与能观性到底在问什么？ <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch03 P03–P17</span></h2>
+
+            <div class="intuition">
+              <div class="intuition-h">💡 零基础直觉：开车比喻秒懂“能控”与“能观”</div>
+              <ul>
+                <li><strong>能控性（输入 $u \to$ 状态 $x$ 的支配力）</strong>：如果汽车方向盘和油门连杆松了，导致左前轮彻底不受控制，那么不管你怎么打方向盘、踩油门，都无法把车精准开到目标车位——系统<strong>不能控</strong>！</li>
+                <li><strong>能观性（状态 $x \to$ 输出 $y$ 的反映力）</strong>：假设引擎盖焊死了，你只能看仪表盘上的车速表（输出 $y$），能不能根据一段时间内车速表的变化曲线，反推出发动机的真实转速和温度（内部状态 $x$）？若某个状态对输出丝毫不产生任何涟漪，它就成了盲区——系统<strong>不能观</strong>！</li>
+              </ul>
+            </div>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p005.png" alt="例 3.1 关于能控性的直观示例对比" loading="lazy">
+                <figcaption><strong>图 1：例 3.1 能控性直觉对比——左侧 $u$ 驱动 $x_2$ 再通过耦合项 $+x_2$ 牵动 $x_1$（能控）；右侧 $x_1$ 完全孤立（不能控）！</strong> <span class="src">Ch03 P05</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p007.png" alt="例 3.1 关于能观性的直观示例对比" loading="lazy">
+                <figcaption><strong>图 2：例 3.1 能观性直觉对比——左侧测 $y=x_1$ 可由 $\dot{y}-2y=x_2$ 推出 $x_2$（能观）；右侧只测 $y=x_2$ 完全看不到 $x_1$（不能观）！</strong> <span class="src">Ch03 P07</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 1 &amp; 图 2）：</strong>看图 2 左侧的绝妙推理——虽然传感器只接在 $x_1$ 上（$y=x_1$），但因为 $\dot{x}_1 = 2x_1 + x_2$，我们把测得的 $y(t)$ 求一次导立刻解出 $x_2(t) = \dot{y}(t) - 2y(t)$！所以 $x_2$ 虽然没直接装传感器，却通过状态方程把信息“悄悄送进了 $x_1$”，因此整个系统<strong>完全能观</strong>！（注：原课件图 2 下方框文字有笔误写成“系统输入 $y$ / 控制输入 $y$”，实际应读作“系统输出 $y$”，请留意！）
+            </div>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p009.png" alt="状态能控的严格数学定义与状态转移相图" loading="lazy">
+                <figcaption><strong>图 3：状态能控定义——有限时间内存在无约束容许控制 $u(t)$ 把非零初态 $x(t_0)=x_0$ 拉回原点 $x(t_f)=0$</strong> <span class="src">Ch03 P09</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p016.png" alt="状态能观测的严格数学定义" loading="lazy">
+                <figcaption><strong>图 4：状态能观测定义——有限时间 $[t_0,t_f]$ 内仅靠输出 $y(t)$ 就能唯一反推出非零初态 $x_0$</strong> <span class="src">Ch03 P16</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 3 &amp; 图 4 · 定义必考 4 大细节）：</strong>
+              <ul>
+                <li><strong>状态能控 vs 系统完全能控</strong>：单个非零初态 $x_0$ 能被控制拉回原点叫“状态 $x_0$ 能控”；状态空间 $\R^n$ 中<strong>所有</strong>非零初态都能在有限时间内拉回原点，才叫<strong>系统状态完全能控（简称系统能控）</strong>。</li>
+                <li><strong>能控性 vs 能达性（Reachability）</strong>：能控是“从任意初态 $x_0 \to$ 原点 $0$”，能达是“从原点 $0 \to$ 任意终态 $x_f$”。<strong>对于线性定常连续系统，状态转移矩阵 $\ee^{At}$ 恒可逆，因此能控性与能达性完全等价，且与初始时刻 $t_0$ 的选取无关！</strong>（但对离散系统当 $G$ 奇异时、或对时变系统，两者可能不等价！）</li>
+                <li><strong>为什么定义能观性时只写齐次方程 $\dot{x}=Ax,\; y=Cx$（令 $u=0$）？</strong>因为对于线性系统，输出 $y(t) = C\ee^{At}x_0 + \underbrace{C\int_0^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau + Du(t)}_{\text{已知输入产生的零状态响应}}$，既然输入 $u(t)$ 已知，把已知项从 $y(t)$ 里减去即可，完全不影响能否唯一反推出 $x_0$！</li>
+                <li><strong>坐标变换不变性</strong>：对系统作任意非奇异线性变换 $x=P\bar{x}$ 后，新能控矩阵 $\bar{Q}_c = P^{-1}Q_c$，新能观矩阵 $\bar{Q}_o = Q_o P$，矩阵乘以可逆方阵不改变秩，因此<strong>能控性与能观性是系统的固有结构属性，在非奇异线性变换下严格不变！</strong></li>
+              </ul>
+            </div>
+
+            <!-- ==================== PART 2 ==================== -->
+            <div class="part-label">PART 2 · 掌握 2：线性定常连续系统的能控/能观判据（秩判据 + 约当判据 + PBH）</div>
+            <h2>3.2 三把考场利剑：秩判据、约当标准形判据与 PBH 判据 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch03 P19–P48</span></h2>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">第一利剑 · 秩判据</span><span>Kalman 秩判据（普通矩阵考场最常用！）</span><span class="src">Ch03 P21, P40</span></div>
+              <p>对于 $n$ 维线性定常连续系统 $\dot{x}=Ax+Bu,\; y=Cx$（$A\in\R^{n\times n},\; B\in\R^{n\times r},\; C\in\R^{m\times n}$）：</p>
+              <ul>
+                <li><strong>状态完全能控充要条件</strong>：构造 $n\times nr$ <strong>能控性判别矩阵</strong> $Q_c$（课件亦记作 $U_C$），要求其<strong>行满秩</strong>：
+                  $$\hlpink{\rank(Q_c) = \rank\begin{bmatrix}B & AB & A^2B & \cdots & A^{n-1}B\end{bmatrix} = n.}$$
+                  （若为单输入 SISO 系统，$Q_c$ 是 $n\times n$ 方阵，直接算 $\det(Q_c)\ne 0$ 即可！）</li>
+                <li><strong>状态完全能观充要条件</strong>：构造 $mn\times n$ <strong>能观性判别矩阵</strong> $Q_o$（课件亦记作 $U_O$），要求其<strong>列满秩</strong>：
+                  $$\hlgreen{\rank(Q_o) = \rank\begin{bmatrix}C \\ CA \\ CA^2 \\ \vdots \\ CA^{n-1}\end{bmatrix} = n.}$$
+                  （若为单输出 SISO 系统，$Q_o$ 是 $n\times n$ 方阵，直接算 $\det(Q_o)\ne 0$ 即可！）</li>
+              </ul>
+              <p><em>零基础巧记</em>：为什么只乘到 $A^{n-1}$ 就停了？因为<strong>凯莱-哈密顿定理</strong>保证 $A^n, A^{n+1}, \dots$ 全是 $I, A, \dots, A^{n-1}$ 的线性组合，再往后拼列/拼行绝不会增加矩阵的秩！</p>
+            </div>
+
+            <h3>第二利剑：约当标准形判据（对角阵 / 约当阵一眼秒杀！）</h3>
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p026.png" alt="能控性约当判据定理 3：互异特征值对角阵判据" loading="lazy">
+                <figcaption><strong>图 5：能控性约当判据（情形 1：互异特征值）——化为对角阵后，$\hat{B}$ 不包含元素全为 0 的行！</strong> <span class="src">Ch03 P26</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p030.png" alt="能控性约当判据解释：单约当块只需看最后一行" loading="lazy">
+                <figcaption><strong>图 6：能控性约当判据（情形 2：重根单约当块）——为什么只看每个约当块“最后一行”？因为控制力像多米诺骨牌从底往上推！</strong> <span class="src">Ch03 P30</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p034.png" alt="能控性约当判据定理 5：重根多约当块末行线性无关" loading="lazy">
+                <figcaption><strong>图 7：能控性约当判据（情形 3：重根多约当块 · 高危考点！）——同一特征值 $\lambda_i$ 的各约当块末行必须“行线性无关”！</strong> <span class="src">Ch03 P34</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p042.png" alt="能观性约当判据定理 7：互异特征值对角阵判据" loading="lazy">
+                <figcaption><strong>图 8：能观性约当判据——与能控性完全镜像：看 $\hat{C}$ 对应每个约当块的“第一列”非零且同特征值首列“列线性无关”！</strong> <span class="src">Ch03 P42</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 5–8 · 10 秒看懂为什么是“能控看末行、能观看首列”！）：</strong>
+              看图 6 中一个 4 阶约当块写开的微分方程链：
+              $$\dot{x}_4 = \lambda_1 x_4 + b_4 u \;\longrightarrow\; \dot{x}_3 = \lambda_1 x_3 + \mathbf{x_4} + b_3 u \;\longrightarrow\; \dot{x}_2 = \lambda_1 x_2 + \mathbf{x_3} + b_2 u \;\longrightarrow\; \dot{x}_1 = \lambda_1 x_1 + \mathbf{x_2} + b_1 u.$$
+              <ul>
+                <li><strong>信号流向是 $u \to x_4 \to x_3 \to x_2 \to x_1 \to y$！</strong></li>
+                <li>因此<strong>控制输入 $u$ 必须至少能捅动最底层的 $x_4$</strong>（即约当块<strong>最后一行</strong> $b_4\ne 0$），只要 $x_4$ 动起来，就会像多米诺骨牌一路推动 $x_3,x_2,x_1$；反之如果 $b_4=0$，即使 $b_1,b_2,b_3$ 全非零，$x_4$ 也彻底孤立失控！</li>
+                <li>反过来，<strong>输出 $y$ 必须至少能观测到最顶端的 $x_1$</strong>（即约当块<strong>第一列</strong> $c_1\ne 0$），因为 $x_4 \to x_3 \to x_2 \to x_1$ 的信息全汇流到 $x_1$，只要 $c_1\ne 0$ 就能靠对 $y$ 连续求导反推出整条链；若 $c_1=0$，顶端的 $x_1$ 就永远对输出隐身！</li>
+                <li><strong>重根多约当块铁律（期末最爱考的选择/计算坑！）</strong>：如果同一个特征值 $\lambda_i$ 拆出了 $k$ 个约当块，那么：
+                  <br>• <strong>能控</strong> $\iff$ 这 $k$ 个约当块对应的<strong>末行</strong>组成 $k\times r$ 矩阵，必须<strong>行线性无关（秩 $=k$）</strong>！（推论：单输入系统 $r=1$，若某特征值有 $\ge 2$ 个约当块，因为 2 个 1 维数必然线性相关，系统<strong>绝对不能控</strong>！）
+                  <br>• <strong>能观</strong> $\iff$ 这 $k$ 个约当块对应的<strong>首列</strong>组成 $m\times k$ 矩阵，必须<strong>列线性无关（秩 $=k$）</strong>！（推论：单输出系统 $m=1$，若某特征值有 $\ge 2$ 个约当块，系统<strong>绝对不能观</strong>！）</li>
+              </ul>
+            </div>
+
+            <div class="box exam">
+              <div class="box-h"><span class="tag">第三利剑 · PBH 判据</span><span>Popov-Belevitch-Hautus（PBH）秩判据——含参数题与判断单个模态的超级外挂！</span></div>
+              <p>对于线性定常系统 $(A, B, C)$，设 $\lambda_1, \dots, \lambda_n$ 为 $A$ 的全部特征值：</p>
+              <ul>
+                <li><strong>PBH 能控判据</strong>：系统完全能控 $\iff$ 对<strong>每一个特征值 $\lambda_i$</strong>，都有 $\hlpink{\rank\begin{bmatrix}\lambda_i I - A & B\end{bmatrix} = n}$！（若对某个 $\lambda_0$ 秩 $&lt;n$，则该特征值 $\lambda_0$ 就是<strong>不能控模态/极点</strong>——第 5 章判“能否状态反馈镇定”一秒定位不能控极点！）</li>
+                <li><strong>PBH 能观判据</strong>：系统完全能观 $\iff$ 对<strong>每一个特征值 $\lambda_i$</strong>，都有 $\hlgreen{\rank\begin{bmatrix}\lambda_i I - A \\ C\end{bmatrix} = n}$！（若对某个 $\lambda_0$ 秩 $&lt;n$，则 $\lambda_0$ 就是<strong>不能观模态/极点</strong>——第 5 章判“能否检测”秒杀！）</li>
+              </ul>
+            </div>
+
+            <!-- SUPP BLOCK 1: GRAMIAN -->
+            <div class="supp-block" data-title="了解内容：线性定常系统的格拉姆（Gramian）能控/能观判据" data-src="大纲第 3 条（了解） · Ch03 P20, P39">
+              <h3>格拉姆（Gramian）判据（大纲要求：了解） <span class="src">Ch03 P20, P39</span></h3>
+              <div class="fig-grid">
+                <figure class="fig">
+                  <img src="../assets/figs/ch03/p020.png" alt="能控性格拉姆判据定理 1" loading="lazy">
+                  <figcaption><strong>图 9：能控性格拉姆判据——存在 $t_1&gt;0$ 使 $W_C[0,t_1]=\int_0^{t_1}\ee^{-At}BB^\top\ee^{-A^\top t}\dd t$ 非奇异（正定）</strong> <span class="src">Ch03 P20</span></figcaption>
+                </figure>
+                <figure class="fig">
+                  <img src="../assets/figs/ch03/p039.png" alt="能观性格拉姆判据定理 5 与对比" loading="lazy">
+                  <figcaption><strong>图 10：能观性格拉姆判据——存在 $t_1&gt;0$ 使 $W_O[0,t_1]=\int_0^{t_1}\ee^{A^\top t}C^\top C\ee^{At}\dd t$ 非奇异（正定）</strong> <span class="src">Ch03 P39</span></figcaption>
+                </figure>
+              </div>
+              <div class="fig-explain">
+                <strong>逐图精讲（图 9 &amp; 图 10）：</strong>格拉姆矩阵 $W_C, W_O$ 是理论证明与最优最小能量控制的基础（把 $x_0$ 在 $[0,t_1]$ 内拉回原点的最小能量控制律正是 $u^*(t) = -B^\top\ee^{-A^\top t}W_C^{-1}[0,t_1]x_0$！），但因为要算矩阵指数积分，工程和手算考试几乎不用它判能控能观，而是用它推出上面的<strong>Kalman 秩判据</strong>！只需记住公式形态并知道它与秩判据完全等价即可。
+              </div>
+            </div>
+
+            <!-- ==================== PART 3 ==================== -->
+            <div class="part-label">PART 3 · 掌握 3：线性离散定常系统的能控性与能观性</div>
+            <h2>3.3 离散系统秩判据、$n$ 步归零控制与“病态采样周期”现象 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch03 P50–P60</span></h2>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p051.png" alt="线性定常离散系统能控性秩判据定理 10" loading="lazy">
+                <figcaption><strong>图 11：离散定常系统能控性秩判据——当 $G$ 非奇异时，完全能控 $\iff \rank\begin{bmatrix}H & GH & G^2H & \cdots & G^{n-1}H\end{bmatrix}=n$</strong> <span class="src">Ch03 P51</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p059.png" alt="线性定常离散系统能观测性秩判据定理 11" loading="lazy">
+                <figcaption><strong>图 12：离散定常系统能观性秩判据——对 $x(k+1)=Gx(k),\; y(k)=Cx(k)$，完全能观 $\iff \rank\begin{bmatrix}C;CG;\dots;CG^{n-1}\end{bmatrix}=n$</strong> <span class="src">Ch03 P59</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 11 &amp; 图 12 · 离散系统 3 大高频考点！）：</strong>
+              <ol>
+                <li><strong>离散秩判据（与连续完全对仗）</strong>：对 $x(k+1)=Gx(k)+Hu(k),\; y(k)=Cx(k)$，把 $(A,B,C)$ 换成 $(G,H,C)$：
+                  $$Q_{cd} = \begin{bmatrix}H & GH & \cdots & G^{n-1}H\end{bmatrix},\quad \rank(Q_{cd})=n \;\text{（注：要求 }G\text{ 非奇异时能控与能达等价）};$$
+                  $$Q_{od} = \begin{bmatrix}C \\ CG \\ \vdots \\ CG^{n-1}\end{bmatrix},\quad \rank(Q_{od})=n \iff \text{完全能观}.$$</li>
+                <li><strong>$n$ 步归零控制序列求法（课件例 3.11 必会！）</strong>：将离散方程递推 $n$ 步得 $x(n) = G^n x(0) + Q_{cd}\begin{bmatrix}u(n-1)\\\vdots\\u(1)\\u(0)\end{bmatrix} = 0$。当 SISO 系统完全能控时，只需解线性方程组即可<strong>至多在 $n$ 步内把任意初态精准拍到原点</strong>：
+                  $$\hlblue{\begin{bmatrix}u(n-1)\\\vdots\\u(1)\\u(0)\end{bmatrix} = -Q_{cd}^{-1}G^n x(0)} \qquad \text{（⚠️ 注意向量里是倒序 } u(n-1)\text{ 在上、}u(0)\text{ 在下！）}$$
+                  （一般不能保证在少于 $n$ 步如 $n-1$ 步内归零，须检查增广矩阵秩是否等于系数矩阵秩！）</li>
+                <li><strong>⚠️ 病态采样周期（离散化丢失能控/能观性！）</strong>：一个原本完全能控的连续系统，经过周期 $T$ 离散化得到 $G=\ee^{AT},\; H=\int_0^T\ee^{At}B\,\dd t$ 后，<strong>绝大多数 $T$ 下仍然能控，但存在离散的“病态周期”会使系统突然失控/失观！</strong>
+                  <br><em>物理直觉</em>：想象一个角频率 $\omega$ 的谐振弹簧（特征值 $\lambda_{1,2}=\pm j\omega$），如果采样周期恰好取成 $T = \frac{m\pi}{\omega}\;(m=1,2,\dots)$，那么每过半个周期 $\ee^{j\omega T}=\ee^{-j\omega T}=(-1)^m$，两个原本互异的共轭特征值在离散域<strong>撞车重合</strong>成同一个重特征值！单输入系统出现重特征值多约当块，瞬间丧失能控性与能观性！<strong>充分保持条件</strong>：对 $A$ 的任意两个不同特征值 $\lambda_i\ne\lambda_j$，满足 $\text{Im}(\lambda_i-\lambda_j)\cdot T \ne 2k\pi\;(k=\pm 1,\pm 2,\dots)$！</li>
+              </ol>
+            </div>
+
+            <!-- SUPP BLOCK 2: TIME-VARYING -->
+            <div class="supp-block" data-title="了解内容：线性时变连续系统的能控性与能观性判据" data-src="大纲第 5 条（了解） · Ch03 P62–P67">
+              <h3>线性时变连续系统判据（大纲要求：了解） <span class="src">Ch03 P62–P67</span></h3>
+              <div class="box prin">
+                <div class="box-h"><span class="tag">大纲要求：了解</span><span>时变系统 Gramian 充要判据与微分递归秩充分判据</span><span class="src">Ch03 P62–P66</span></div>
+                <ol>
+                  <li><strong>时变格拉姆充要判据</strong>：$\dot{x}=A(t)x+B(t)u,\; y=C(t)x$ 在 $t_0$ 时刻完全能控（能观）$\iff$ 存在 $t_1&gt;t_0$ 使
+                    $$W_C(t_0,t_1)=\int_{t_0}^{t_1}\Phi(t_0,\tau)B(\tau)B^\top(\tau)\Phi^\top(t_0,\tau)\dd\tau \quad\Big(\text{或 } W_O(t_0,t_1)=\int_{t_0}^{t_1}\Phi^\top(\tau,t_0)C^\top(\tau)C(\tau)\Phi(\tau,t_0)\dd\tau\Big)$$
+                    非奇异。</li>
+                  <li><strong>时变微分递归秩充分判据</strong>（免求 $\Phi(t,t_0)$！假设 $A(t),B(t),C(t)$ 均 $n-1$ 次连续可微）：
+                    <ul>
+                      <li><strong>能控充分条件</strong>：定义 $M_0(t)=B(t),\; M_{k+1}(t) = -A(t)M_k(t) + \dot{M}_k(t)$，若存在 $t_1&gt;t_0$ 使 $\rank[M_0(t_1), M_1(t_1), \dots, M_{n-1}(t_1)]=n$，则在 $t_0$ 时刻完全能控！</li>
+                      <li><strong>能观充分条件</strong>：定义 $N_0(t)=C(t),\; N_{k+1}(t) = N_k(t)A(t) + \dot{N}_k(t)$，若存在 $t_1&gt;t_0$ 使 $\rank[N_0(t_1); N_1(t_1); \dots; N_{n-1}(t_1)]=n$，则在 $t_0$ 时刻完全能观！</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- ==================== PART 4 ==================== -->
+            <div class="part-label">PART 4 · 掌握 4：能控性与能观性的对偶原理（事半功倍的镜像法则）</div>
+            <h2>3.4 对偶系统与对偶原理：学会一半，另一半自动白送！ <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch03 P69–P72</span></h2>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p070.png" alt="互为对偶的两个系统模拟结构图对比" loading="lazy">
+                <figcaption><strong>图 13：对偶系统结构图——把原系统 $\Sigma_1(A,B,C)$ 的所有箭头反向、加法器与引出点互换、每个矩阵取转置，立刻长出对偶系统 $\Sigma_2(A^\top,C^\top,B^\top)$！</strong> <span class="src">Ch03 P70</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p071.png" alt="对偶原理核心结论" loading="lazy">
+                <figcaption><strong>图 14：卡尔曼对偶原理——$\Sigma_1$ 的能控性 $\iff \Sigma_2$ 的能观性；$\Sigma_1$ 的能观性 $\iff \Sigma_2$ 的能控性！</strong> <span class="src">Ch03 P71</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 13 &amp; 图 14 · 对偶原理三行精华）：</strong>
+              给定原系统 $\Sigma_1: \dot{x}=Ax+Bu,\; y=Cx$，定义其<strong>对偶系统</strong> $\Sigma_2: \dot{z}=A^\top z + C^\top v,\; w=B^\top z$（即三元组映射 $\hlpink{(A, B, C) \longleftrightarrow (A^\top, C^\top, B^\top)}$）：
+              <ol>
+                <li><strong>秩矩阵直接互为转置</strong>：
+                  $$Q_{c2} = \begin{bmatrix}C^\top & A^\top C^\top & \dots & (A^\top)^{n-1}C^\top\end{bmatrix} = \begin{bmatrix}C \\ CA \\ \vdots \\ CA^{n-1}\end{bmatrix}^\top = Q_{o1}^\top \implies \rank(Q_{c2}) = \rank(Q_{o1})!$$</li>
+                <li><strong>传递函数阵互为转置</strong>：$W_2(s) = B^\top(sI-A^\top)^{-1}C^\top = \bigl[C(sI-A)^{-1}B\bigr]^\top = W_1^\top(s)$（对 SISO 标量系统，$W_2(s) \equiv W_1(s)$ 完全相等！）。</li>
+                <li><strong>超级妙用</strong>：第 3 章的“能观标准形”就是“能控标准形”的对偶；第 5 章的“全维观测器极点配置 $\det(sI-(A-GC))$”就是对偶系统 $(A^\top, C^\top)$ 的“状态反馈极点配置 $\det(sI-(A^\top+C^\top K))$”（只需取 $G=-K^\top$）！</li>
+              </ol>
+            </div>
+
+            <div class="demo">
+              <div class="demo-h">🎛 交互实验 3：3×3 系统能控性 / 能观性秩判据与对偶系统实时判定器</div>
+              <div id="mct-co-lab"></div>
+            </div>
+
+            <!-- ==================== PART 5 ==================== -->
+            <div class="part-label">PART 5 · 掌握 5：SISO 四种能控/能观标准形及变换阵 $P$ 构造方法</div>
+            <h2>3.5 四种能控/能观标准形终极对照表（严格对齐官方大纲 P42！） <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch03 P74–P95 &amp; 大纲 P42</span></h2>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p075.png" alt="SISO 能控标准形变换矩阵初步构造 P=Uc" loading="lazy">
+                <figcaption><strong>图 15：能控标准形推导起点——利用完全能控矩阵 $U_C=[b,Ab,\dots,A^{n-1}b]$ 非奇异，令 $P=U_C$ 先得第二能控标准形！</strong> <span class="src">Ch03 P75</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p085.png" alt="SISO 能控系统的第一能控标准形" loading="lazy">
+                <figcaption><strong>图 16：SISO 第一能控标准形——上次对角全 1、底行 $[-a_0,\dots,-a_{n-1}]$、$\bar{b}=[0,\dots,0,1]^\top$（极点配置最爱用！）</strong> <span class="src">Ch03 P85</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p093.png" alt="课件 P93：四种能控能观规范形总览" loading="lazy">
+                <figcaption><strong>图 17：课件 P93 四种规范形全景表——注意第一能控 ↔ 第二能观、第二能控 ↔ 第一能观两两互为对偶转置！</strong> <span class="src">Ch03 P93</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/syllabus/p042.png" alt="期末复习大纲 P42：四种规范形官方终极速查表" loading="lazy">
+                <figcaption><strong>图 18：官方期末复习大纲 P42 原图——考场一切命名严格以本页“第一/第二能控、第一/第二能观”编号为准！</strong> <span class="src">期末大纲 P42</span></figcaption>
+              </figure>
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">零基础手算宝典</span><span>四种标准形矩阵长相 + 变换阵 $P$ 构造一步到位（设 $x = P\bar{x}$）</span><span class="src">Ch03 P75–P95 &amp; 大纲 P42</span></div>
+              <p>设特征多项式 $\det(\lambda I-A) = \lambda^n + a_{n-1}\lambda^{n-1} + \dots + a_1\lambda + a_0$，记系数反三角阵 $W = \begin{pmatrix}a_1 & a_2 & \cdots & a_{n-1} & 1 \\ a_2 & \cdots & a_{n-1} & 1 & 0 \\ \vdots & \vdots & \vdots & \vdots & \vdots \\ 1 & 0 & \cdots & 0 & 0\end{pmatrix}$：</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:16%;">标准形名称</th>
+                    <th style="width:28%;">$\bar{A}=P^{-1}AP$ 与 $\bar{b},\bar{c}$ 特征</th>
+                    <th style="width:32%;">变换阵 $P$ 构造法（$x=P\bar{x}$）</th>
+                    <th style="width:24%;">考场速记口诀</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>第一能控标准形</strong><br><em>（最常考！）</em></td>
+                    <td>$\bar{A}$ 上次对角全 $1$，<strong>底行</strong> $[-a_0,\dots,-a_{n-1}]$；<br>$\bar{b}=[0,\dots,0,1]^\top$</td>
+                    <td><strong>法 A（课件公式）</strong>：$P = Q_c W$<br><strong>法 B（考场最快！）</strong>：取 $Q_c^{-1}$ <strong>末行</strong> $q^\top$，拼 $P^{-1}=\begin{pmatrix}q^\top\\q^\top A\\\vdots\\q^\top A^{n-1}\end{pmatrix}$</td>
+                    <td>“能控一型，底行系数，末元为 1，抓 $Q_c^{-1}$ 末行往下乘 $A$！”</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第二能控标准形</strong></td>
+                    <td>$\bar{A}$ 下次对角全 $1$，<strong>末列</strong> $[-a_0,\dots,-a_{n-1}]^\top$；<br>$\bar{b}=[1,0,\dots,0]^\top$</td>
+                    <td>直接取 $\hlblue{P = Q_c = [b,\; Ab,\; \dots,\; A^{n-1}b]}$！<br>（$\bar{c}=cP=[cb, cAb, \dots, cA^{n-1}b]$）</td>
+                    <td>“能控二型最偷懒，变换阵就是 $Q_c$ 自己！”</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第一能观标准形</strong><br><em>（与能控二对偶）</em></td>
+                    <td>$\bar{A}$ 上次对角全 $1$，<strong>底行</strong> $[-a_0,\dots,-a_{n-1}]$；<br>$\bar{c}=[1,0,\dots,0]$</td>
+                    <td>直接取 $\hlblue{P = Q_o^{-1}}$（即 $P^{-1}=Q_o$）！<br>（$\bar{b}=Q_o b=[cb, cAb, \dots, cA^{n-1}b]^\top$）</td>
+                    <td>“能观一型也偷懒，逆变换阵就是 $Q_o$ 自己！”</td>
+                  </tr>
+                  <tr>
+                    <td><strong>第二能观标准形</strong><br><em>（与能控一对偶，作业 3-8！）</em></td>
+                    <td>$\bar{A}$ 下次对角全 $1$，<strong>末列</strong> $[-a_0,\dots,-a_{n-1}]^\top$；<br>$\bar{c}=[0,\dots,0,1]$</td>
+                    <td><strong>法 A（课件公式）</strong>：$P = (WQ_o)^{-1}$<br><strong>法 B（考场最快！）</strong>：取 $Q_o^{-1}$ <strong>末列</strong> $q$，拼 $P=[q,\; Aq,\; \dots,\; A^{n-1}q]$</td>
+                    <td>“能观二型，末列系数，末元为 1，抓 $Q_o^{-1}$ 末列往右乘 $A$！”</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- ==================== PART 6 ==================== -->
+            <div class="part-label">PART 6 · 掌握 6：能控性分解、能观性分解、Kalman 四部分解与最小实现</div>
+            <h2>3.6 结构分解（Kalman 四部分解）、最小实现与零极点对消 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch03 P96–P188</span></h2>
+
+            <h3>① 能控性分解（分离 $n_1$ 维能控子系统与 $n-n_1$ 维不能控子系统）</h3>
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p112.png" alt="系统能控性分解结构图" loading="lazy">
+                <figcaption><strong>图 19：能控性分解结构图——不能控子系统 $\tilde{x}_2$ 完全接收不到输入 $u$，只能通过 $\tilde{A}_{12}$ 单向干扰能控部分 $\tilde{x}_1$！</strong> <span class="src">Ch03 P112</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p114.png" alt="能控性分解变换阵 Tc 构造方法" loading="lazy">
+                <figcaption><strong>图 20：变换阵 $T_c$ 构造铁律——从 $Q_c$ 挑 $n_1$ 个线性无关列作前 $n_1$ 列，其余 $n-n_1$ 列只要凑成非奇异即可（结果不唯一！）</strong> <span class="src">Ch03 P114</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 19 &amp; 图 20）：</strong>当 $\rank(Q_c)=n_1 &lt; n$ 时，构造非奇异阵 $T_c = [q_1,\dots,q_{n_1},\; q_{n_1+1},\dots,q_n]$（前 $n_1$ 列来自 $Q_c$ 的线性无关列，后 $n-n_1$ 列通常挑最简单的自然基 $e_k$ 补齐），作变换 $x=T_c\tilde{x}$ 立得<strong>块上三角</strong>结构：
+              $$\tilde{A} = T_c^{-1}AT_c = \begin{pmatrix}\tilde{A}_{11} & \tilde{A}_{12} \\ \hlpink{0} & \tilde{A}_{22}\end{pmatrix},\qquad \tilde{B} = T_c^{-1}B = \begin{pmatrix}\tilde{B}_1 \\ \hlpink{0}\end{pmatrix},\qquad \tilde{C} = CT_c = \begin{pmatrix}\tilde{C}_1 & \tilde{C}_2\end{pmatrix}.$$
+              其中 $(\tilde{A}_{11},\tilde{B}_1,\tilde{C}_1)$ 是 $n_1$ 维<strong>完全能控子系统</strong>，且原系统的传递函数阵 $W(s) = \tilde{C}_1(sI-\tilde{A}_{11})^{-1}\tilde{B}_1$ <strong>完全等于能控子系统的传递函数阵！</strong>
+            </div>
+
+            <h3>② 能观性分解（分离 $n_2$ 维能观子系统与 $n-n_2$ 维不能观子系统）</h3>
+            <figure class="fig">
+              <img src="../assets/figs/ch03/p127.png" alt="系统能观性分解结构图" loading="lazy">
+              <figcaption><strong>图 21：能观性分解结构图——不能观子系统 $\tilde{x}_2$ 的状态信号完全传不到输出 $y$（输出阵对应块为 0），且不反向影响 $\tilde{x}_1$！</strong> <span class="src">Ch03 P127</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 21 · 注意 $T_o^{-1}$ 与 $T_c$ 的对偶差异！）：</strong>当 $\rank(Q_o)=n_2 &lt; n$ 时，构造的是<strong>逆变换阵 $T_o^{-1}$</strong>：从 $Q_o$ 中挑选 $n_2$ 个线性无关的<strong>行向量</strong>作为 $T_o^{-1}$ 的<strong>前 $n_2$ 行</strong>，任意补 $n-n_2$ 个线性无关行（如自然基行向量）使 $T_o^{-1}$ 非奇异，求逆得 $T_o$！作变换 $x=T_o\tilde{x}$ 立得<strong>块下三角</strong>结构：
+              $$\tilde{A} = T_o^{-1}AT_o = \begin{pmatrix}\tilde{A}_{11} & \hlgreen{0} \\ \tilde{A}_{21} & \tilde{A}_{22}\end{pmatrix},\qquad \tilde{B} = T_o^{-1}B = \begin{pmatrix}\tilde{B}_1 \\ \tilde{B}_2\end{pmatrix},\qquad \tilde{C} = CT_o = \begin{pmatrix}\tilde{C}_1 & \hlgreen{0}\end{pmatrix}.$$
+              其中 $(\tilde{A}_{11},\tilde{B}_1,\tilde{C}_1)$ 是 $n_2$ 维<strong>完全能观子系统</strong>，其传递函数阵同样恒等于原系统 $W(s)$！
+            </div>
+
+            <h3>③ Kalman 四部分标准结构分解与“先化约当再重排”考场神技！</h3>
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p134.png" alt="定理 18：Kalman 四部分标准结构分解" loading="lazy">
+                <figcaption><strong>图 22：定理 18（Kalman 四部分解）——任意线性系统都可分解为 $co$（能控能观）、$c\bar{o}$、$\bar{c}o$、$\bar{c}\bar{o}$ 四个子块！</strong> <span class="src">Ch03 P134</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch03/p155.png" alt="传递函数阵只能反映能控能观子系统" loading="lazy">
+                <figcaption><strong>图 23：现代控制第一铁律——传递函数阵 $W(s)$ 只能反映“能控且能观”子系统 $\tilde{A}_{11}$，其他三块全被黑箱隐藏了！</strong> <span class="src">Ch03 P155</span></figcaption>
+              </figure>
+            </div>
+            <div class="fig-explain">
+              <strong>逐图精讲（图 22 &amp; 图 23 · 两种做结构分解的考场通道）：</strong>
+              <ul>
+                <li><strong>通道 A（两步逐级分解法，课件例 3.19 通用法）</strong>：先用 $T_c$ 做能控分解（拆出能控子系统与不能控子系统），再分别对这两个子系统各自用 $T_o$ 做能观分解，合并两次变换即得标准的 4 块矩阵：
+                  $$\tilde{A}=\begin{pmatrix}\tilde{A}_{11} & 0 & \tilde{A}_{13} & 0 \\ \tilde{A}_{21} & \tilde{A}_{22} & \tilde{A}_{23} & \tilde{A}_{24} \\ 0 & 0 & \tilde{A}_{33} & 0 \\ 0 & 0 & \tilde{A}_{43} & \tilde{A}_{44}\end{pmatrix},\quad \tilde{B}=\begin{pmatrix}\tilde{B}_1\\\tilde{B}_2\\0\\0\end{pmatrix},\quad \tilde{C}=\begin{pmatrix}\tilde{C}_1 & 0 & \tilde{C}_3 & 0\end{pmatrix}.$$
+                  <em>课堂例 3.19 演示</em>：对 $A=\begin{pmatrix}0&0&-1\\1&0&-3\\0&1&-3\end{pmatrix}, b=\begin{pmatrix}1\\1\\0\end{pmatrix}, c=(0,1,-2)$，先算 $Q_c$ 秩为 2，取 $T_c=\begin{pmatrix}1&0&0\\1&1&0\\0&1&1\end{pmatrix}$ 得 $\tilde{A}_c=\begin{pmatrix}0&-1&-1\\1&-2&-2\\0&0&-1\end{pmatrix}, \tilde{b}_c=\begin{pmatrix}1\\0\\0\end{pmatrix}, \tilde{c}_c=(1,-1,-2)$；再对 2 维能控子块 $\begin{pmatrix}0&-1\\1&-2\end{pmatrix}$ 做能观分解（$\tilde{c}_1=(1,-1)$，$\tilde{c}_1\tilde{A}_{11}=(-1,1)$ 秩为 1，取 $T_{o,\text{sub}}^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$），合并总变换 $T=\begin{pmatrix}1&1&0\\1&2&0\\0&1&1\end{pmatrix}$ 得：
+                  $$\bar{A}=\begin{pmatrix}\mathbf{-1} & 0 & 1 \\ 1 & \mathbf{-1} & -2 \\ 0 & 0 & \mathbf{-1}\end{pmatrix},\quad \bar{b}=\begin{pmatrix}1\\0\\0\end{pmatrix},\quad \bar{c}=\begin{pmatrix}1 & 0 & -2\end{pmatrix} \;\Longrightarrow\; W(s)=\frac{1}{s+1}!$$</li>
+                <li><strong>通道 B（先化约当阵再重排顺序的简便大招，课件 P148–P152！）</strong>：如果 $A$ 已经是对角/约当阵（或很容易化对角/约当阵），根本不用算 $T_c, T_o$！直接用<strong>约当判据</strong>给每个状态变量贴上 $\{co, c\bar{o}, \bar{c}o, \bar{c}\bar{o}\}$ 四个标签，然后按 $co \to c\bar{o} \to \bar{c}o \to \bar{c}\bar{o}$ 的顺序<strong>同时对 $A$ 作行/列置换、对 $B$ 作行置换、对 $C$ 作列置换</strong>，10 秒搞定标准四部分解！</li>
+              </ul>
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">最小实现 &amp; 零极点对消</span><span>传递函数阵最小实现的充要条件与三大构造方法</span><span class="src">Ch03 P166–P188</span></div>
+              <ol>
+                <li><strong>最小实现充要定理</strong>：传递函数阵 $W(s)$ 的一个实现 $\Sigma(A,B,C)$ 是<strong>最小实现（维数最低）</strong> $\iff$ $\Sigma(A,B,C)$ <strong>既完全能控又完全能观</strong>！且同一个 $W(s)$ 的所有最小实现维数相同、彼此代数等价（相差一个非奇异相似变换）。</li>
+                <li><strong>SISO 零极点对消定理（定理 20 · 高频必考！）</strong>：SISO 系统 $(A,b,c)$ 完全能控且完全能观 $\iff$ 其传递函数 $W(s)=c(sI-A)^{-1}b$ 中<strong>不存在零极点对消</strong>！一旦有零极点对消，未对消的 $n$ 阶实现必丢失能控性或能观性（能控标准形失能观，能观标准形失能控！）。</li>
+                <li><strong>求 MIMO 传函阵最小实现的两大常用套路</strong>：
+                  <ul>
+                    <li><strong>套路 1（留数阵秩分解 / Gilbert 法，互异极点最快！）</strong>：做部分分式展开 $W(s)=\sum_{i=1}^k \frac{R_i}{s-p_i}$，设每个留数阵的秩为 $r_i=\rank(R_i)$，分解为满秩乘积 $R_i = C_i B_i$（$C_i\in\R^{m\times r_i},\; B_i\in\R^{r_i\times r}$），则最小实现阶数 $n_{\min}=\sum r_i$，$A=\diag(p_1 I_{r_1},\dots,p_k I_{r_k}),\; B=[B_1;\dots;B_k],\; C=[C_1,\dots,C_k]$！</li>
+                    <li><strong>套路 2（先写能控/能观实现再降维，通用法！）</strong>：先写出 $W(s)$ 的一个能观型（或能控型）实现，若已同时能控能观则直接得最小实现；否则按结构分解截出能控且能观子系统！（对高阶重极点如 $\frac{1}{s^3}$，直接用约当积分链拼出并验 $\rank Q_c=\rank Q_o=n$！）</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+            <!-- ==================== PART 7 (WORKED PROBLEMS) ==================== -->
+            <div class="part-label">PART 7 · 本章必刷实战（5 道期末级作业与教材原题精讲）</div>
+            <h2>3.7 5 道必考级实战演练：手算通关第 3 章全部压轴题型！ <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+
+            <!-- QA 1: HW 3-7 -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 1 · 作业 3-7（化第一能控标准形）】</strong>
+                已知能控系统的状态方程矩阵为 $A = \begin{pmatrix}1 & -2 \\ 3 & 4\end{pmatrix},\; b = \begin{pmatrix}1 \\ 1\end{pmatrix}$，试求变换矩阵 $P$（使 $x=P\bar{x}$），将该状态方程变换为第一能控标准形。
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <ol>
+                    <li><strong>检验能控性并求 $Q_c^{-1}$</strong>：
+                      $$Ab = \begin{pmatrix}1 & -2 \\ 3 & 4\end{pmatrix}\begin{pmatrix}1 \\ 1\end{pmatrix} = \begin{pmatrix}-1 \\ 7\end{pmatrix} \implies Q_c = \begin{pmatrix}1 & -1 \\ 1 & 7\end{pmatrix},\quad \det Q_c = 8 \ne 0 \text{（完全能控！）},$$
+                      $$Q_c^{-1} = \frac{1}{8}\begin{pmatrix}7 & 1 \\ -1 & 1\end{pmatrix}.$$</li>
+                    <li><strong>构造变换阵（两种方法交叉印证！）</strong>：
+                      <ul>
+                        <li><strong>末行递推法（最快！）</strong>：取 $Q_c^{-1}$ 的最后一行 $q^\top = \begin{pmatrix}-\frac{1}{8} & \frac{1}{8}\end{pmatrix}$，计算 $q^\top A = \begin{pmatrix}-\frac{1}{8} & \frac{1}{8}\end{pmatrix}\begin{pmatrix}1&-2\\3&4\end{pmatrix} = \begin{pmatrix}\frac{1}{4} & \frac{3}{4}\end{pmatrix}$，得：
+                          $$P^{-1} = \begin{pmatrix}q^\top \\ q^\top A\end{pmatrix} = \begin{pmatrix}-1/8 & 1/8 \\ 1/4 & 3/4\end{pmatrix} \implies P = \begin{pmatrix}-6 & 1 \\ 2 & 1\end{pmatrix}.$$</li>
+                        <li><strong>课件公式法验算</strong>：特征多项式 $\det(\lambda I-A)=\lambda^2-5\lambda+10 \implies a_1=-5,\; a_0=10$，故 $W=\begin{pmatrix}-5&1\\1&0\end{pmatrix}$，$P=Q_c W = \begin{pmatrix}1&-1\\1&7\end{pmatrix}\begin{pmatrix}-5&1\\1&0\end{pmatrix} = \begin{pmatrix}-6&1\\2&1\end{pmatrix}$——100% 一致！</li>
+                      </ul>
+                    </li>
+                    <li><strong>写出第一能控标准形</strong>：
+                      $$\bar{A} = P^{-1}AP = \begin{pmatrix}0 & 1 \\ -10 & 5\end{pmatrix},\qquad \bar{b} = P^{-1}b = \begin{pmatrix}0 \\ 1\end{pmatrix},\qquad \dot{\bar{x}} = \begin{pmatrix}0 & 1 \\ -10 & 5\end{pmatrix}\bar{x} + \begin{pmatrix}0 \\ 1\end{pmatrix}u.$$</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA 2: HW 3-8 -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 2 · 作业 3-8（化能观标准形——第二能观 &amp; 第一能观双版本精讲）】</strong>
+                已知能观系统的矩阵为 $A = \begin{pmatrix}1 & -1 \\ 1 & 1\end{pmatrix},\; b = \begin{pmatrix}2 \\ 1\end{pmatrix},\; c = \begin{pmatrix}-1 & 1\end{pmatrix}$，试将其变换为能观标准形（同时给出第二能观与第一能观标准形，并校验传递函数不变！）。
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <ol>
+                    <li><strong>检验能观性并求 $Q_o^{-1}$ 与特征多项式</strong>：
+                      $$cA = \begin{pmatrix}-1 & 1\end{pmatrix}\begin{pmatrix}1&-1\\1&1\end{pmatrix} = \begin{pmatrix}0 & 2\end{pmatrix} \implies Q_o = \begin{pmatrix}-1 & 1 \\ 0 & 2\end{pmatrix},\quad \det Q_o = -2 \ne 0 \text{（完全能观！）},$$
+                      $$Q_o^{-1} = \begin{pmatrix}-1 & 1/2 \\ 0 & 1/2\end{pmatrix},\qquad \det(\lambda I-A) = (\lambda-1)^2 + 1 = \lambda^2 - 2\lambda + 2 \implies a_1=-2,\; a_0=2.$$</li>
+                    <li><strong>版本一：化为第二能观标准形（末列含 $[-a_0,-a_1]^\top$，$\bar{c}=[0,1]$，作业标准答案！）</strong>：
+                      取 $Q_o^{-1}$ 的最后一列 $q = \begin{pmatrix}1/2 \\ 1/2\end{pmatrix}$，算 $Aq = \begin{pmatrix}0 \\ 1\end{pmatrix}$，构造 $P = [q,\; Aq] = \begin{pmatrix}1/2 & 0 \\ 1/2 & 1\end{pmatrix}$，求逆得 $P^{-1} = \begin{pmatrix}2 & 0 \\ -1 & 1\end{pmatrix}$。作变换 $x=P\bar{x}$：
+                      $$\bar{A} = P^{-1}AP = \begin{pmatrix}0 & -2 \\ 1 & 2\end{pmatrix},\qquad \bar{b} = P^{-1}b = \begin{pmatrix}4 \\ -1\end{pmatrix},\qquad \bar{c} = cP = \begin{pmatrix}0 & 1\end{pmatrix}.$$</li>
+                    <li><strong>版本二：化为第一能观标准形（底行含 $[-a_0,-a_1]$，$\bar{c}=[1,0]$）</strong>：
+                      直接取 $P_1 = Q_o^{-1} = \begin{pmatrix}-1 & 1/2 \\ 0 & 1/2\end{pmatrix}$（即 $P_1^{-1}=Q_o$），立得：
+                      $$\bar{A}_1 = Q_o A Q_o^{-1} = \begin{pmatrix}0 & 1 \\ -2 & 2\end{pmatrix},\qquad \bar{b}_1 = Q_o b = \begin{pmatrix}-1 \\ 2\end{pmatrix},\qquad \bar{c}_1 = c Q_o^{-1} = \begin{pmatrix}1 & 0\end{pmatrix}.$$</li>
+                    <li><strong>传递函数终极验算</strong>：原系统、版本一、版本二的传递函数完全相同，均为 $W(s) = \dfrac{-s+4}{s^2-2s+2}$ ✓！</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA 3: HW 3-13(1) -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 3 · 作业 3-13(1)（结构分解先检秩防坑！附 3-13(2) 完整四部分解对照）】</strong>
+                试将系统 (1) $A = \begin{pmatrix}1 & 0 & 0 \\ 2 & 2 & 3 \\ -2 & 0 & 1\end{pmatrix},\; b = \begin{pmatrix}1 \\ 2 \\ 2\end{pmatrix},\; c = \begin{pmatrix}1 & 1 & 2\end{pmatrix}$ 按能控性和能观性进行结构分解。（并附带体会为什么先算秩能避免白做无用功！）
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <p><strong>第一步：严守铁律——先算 $\rank(Q_c)$ 与 $\rank(Q_o)$！</strong></p>
+                  <ul>
+                    <li><strong>能控性检验</strong>：
+                      $$b = \begin{pmatrix}1\\2\\2\end{pmatrix},\quad Ab = \begin{pmatrix}1\\12\\0\end{pmatrix},\quad A^2b = \begin{pmatrix}1\\26\\-2\end{pmatrix} \implies Q_c = \begin{pmatrix}1 & 1 & 1 \\ 2 & 12 & 26 \\ 2 & 0 & -2\end{pmatrix}.$$
+                      算行列式（$c_2-c_1,\; c_3-c_1$）：
+                      $$\det(Q_c) = \det\begin{pmatrix}1 & 0 & 0 \\ 2 & 10 & 24 \\ 2 & -2 & -4\end{pmatrix} = 10(-4) - 24(-2) = 8 \ne 0 \implies \rank(Q_c) = 3!$$</li>
+                    <li><strong>能观性检验</strong>：
+                      $$c = (1,\;1,\;2),\quad cA = (-1,\;2,\;5),\quad cA^2 = (-7,\;4,\;11) \implies Q_o = \begin{pmatrix}1 & 1 & 2 \\ -1 & 2 & 5 \\ -7 & 4 & 11\end{pmatrix}.$$
+                      算行列式（$r_2+r_1,\; r_3+7r_1$）：
+                      $$\det(Q_o) = \det\begin{pmatrix}1 & 1 & 2 \\ 0 & 3 & 7 \\ 0 & 11 & 25\end{pmatrix} = 75 - 77 = -2 \ne 0 \implies \rank(Q_o) = 3!$$</li>
+                  </ul>
+                  <p><strong>结论</strong>：系统 (1) <strong>本身已经是完全能控且完全能观的系统</strong>！它的 4 个 Kalman 子空间维数为 $n_{co}=3,\; n_{c\bar{o}}=n_{\bar{c}o}=n_{\bar{c}\bar{o}}=0$，无需任何变换分解！（考场遇到“要求做结构分解”的题，绝不能盲目假设一定降秩，先算秩下准确结论照拿满分！）</p>
+                  <p><em>进阶对照（作业 3-13(2) 完整四部分解速览）</em>：对于 $A=\begin{pmatrix}1&0&0&0\\2&-3&0&0\\1&0&-2&0\\4&-1&-2&-4\end{pmatrix}, b=\begin{pmatrix}0\\0\\1\\2\end{pmatrix}, c=(3,0,1,0)$，可算出 $x_3\in co,\; x_4\in c\bar{o},\; x_1\in\bar{c}o,\; x_2\in\bar{c}\bar{o}$，取置换坐标 $\bar{x}=(x_3,x_4,x_1,x_2)^\top$ 即可一次性排出 4 块齐全的标准 Kalman 分解（详见 <a href="homework.html#ch03-hw">作业全解 3-13</a>）！</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA 4: HW 3-14(1)(2) -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 4 · 作业 3-14(1)(2)（传递函数阵最小实现：单极点留数秩分解 vs 高阶重极点约当链）】</strong>
+                求下列两个传递函数阵的最小实现：<br>
+                (1) $W_1(s) = \begin{pmatrix}\dfrac{1}{s+1} & \dfrac{1}{s+1} \\[8pt] \dfrac{1}{s+1} & \dfrac{1}{s+1}\end{pmatrix}$ &emsp;&emsp;
+                (2) $W_2(s) = \begin{pmatrix}\dfrac{1}{s} & \dfrac{1}{s^2} \\[8pt] \dfrac{1}{s^2} & \dfrac{1}{s^3}\end{pmatrix}$
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <ol>
+                    <li><strong>(1) 留数阵秩分解（Gilbert 法秒杀！）</strong>：
+                      提取公因子极点 $p=-1$：
+                      $$W_1(s) = \frac{1}{s+1}\underbrace{\begin{pmatrix}1 & 1 \\ 1 & 1\end{pmatrix}}_{R}.$$
+                      因为留数阵 $R$ 的秩为 $\rank(R)=1$，故最小实现维数 $n_{\min}=1$（绝不是 4 阶也不是 2 阶！）。将其作满秩分解 $R = \begin{pmatrix}1\\1\end{pmatrix}\begin{pmatrix}1 & 1\end{pmatrix}$，直接写出 1 阶最小实现：
+                      $$\dot{x} = -x + \begin{pmatrix}1 & 1\end{pmatrix}u, \qquad y = \begin{pmatrix}1 \\ 1\end{pmatrix}x.$$
+                      验算：$Q_c=[1,1]$（秩 1），$Q_o=\begin{pmatrix}1\\1\end{pmatrix}$（秩 1），$C(sI-A)^{-1}B=\frac{1}{s+1}\begin{pmatrix}1&1\\1&1\end{pmatrix}=W_1(s)$ ✓！</li>
+                    <li><strong>(2) 高阶重极点串联积分器链构造</strong>：
+                      写为 $W_2(s) = \dfrac{1}{s^3}\begin{pmatrix}s^2 & s \\ s & 1\end{pmatrix}$。观察其 $2\times 2$ 行列式 $\det W_2(s) = \frac{1}{s^4}-\frac{1}{s^4}\equiv 0$，所有 $1\times 1$ 子式最高分母为 $s^3$，故最小实现阶数 $n_{\min}=3$（一个 3 阶零极点约当积分链 $\dot{x}_1=x_2,\;\dot{x}_2=x_3,\;\dot{x}_3=0$！）。
+                      <br>设计信号接入点：让 $u_2$ 进第 3 级积分器（$\dot{x}_3=u_2$），$u_1$ 进第 2 级积分器（$\dot{x}_2=x_3+u_1$），输出取 $y_1=x_2,\; y_2=x_1$：
+                      $$\dot{x} = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0\end{pmatrix}x + \begin{pmatrix}0 & 0 \\ 1 & 0 \\ 0 & 1\end{pmatrix}u, \qquad y = \begin{pmatrix}0 & 1 & 0 \\ 1 & 0 & 0\end{pmatrix}x.$$
+                      <strong>逐项验算</strong>：
+                      <br>• $X_3=\frac{1}{s}U_2 \implies Y_1=X_2=\frac{1}{s}U_1+\frac{1}{s^2}U_2$，$Y_2=X_1=\frac{1}{s}X_2=\frac{1}{s^2}U_1+\frac{1}{s^3}U_2$ ✓；
+                      <br>• 由约当判据：3 阶约当块末行 $B_3=(0,1)\ne 0 \implies$ 完全能控；首列 $C_1=\begin{pmatrix}0\\1\end{pmatrix}\ne 0 \implies$ 完全能观！因此必为最小实现！</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- QA 5: Textbook 3-4 -->
+            <div class="qa hidden">
+              <div class="q">
+                <strong>【实战 5 · 刘豹教材好题 3-4（零极点对消确定参数 $\alpha$ 与能控/能观实现对比）】</strong>
+                考虑传递函数 $W(s) = \dfrac{s+\alpha}{(s+1)(s+2)(s+3)}$：<br>
+                (1) 当待定参数 $\alpha$ 取何值时，系统的 3 阶状态空间实现将出现不完全能控或不完全能观？<br>
+                (2) 取 $\alpha = 2$，分别写出不作对消时的 3 阶第一能控标准形与 3 阶第二能观标准形，验证各自的能控性与能观性；<br>
+                (3) 写出 $\alpha = 2$ 时的最小实现。
+              </div>
+              <div class="a">
+                <div class="a-body">
+                  <ol>
+                    <li><strong>确定引发零极点对消的参数 $\alpha$</strong>：
+                      由定理 20（SISO 系统能控且能观 $\iff$ 传递函数无零极点对消），分母的 3 个极点为 $s = -1, -2, -3$，分子的零点为 $s = -\alpha$。因此当且仅当
+                      $$\hlpink{\alpha = 1,\quad \alpha = 2,\quad \text{或}\quad \alpha = 3}$$
+                      时，分子 $(s+\alpha)$ 与分母对应极点发生对消，任何 3 阶实现必然<strong>不完全能控或不完全能观</strong>！</li>
+                    <li><strong>当 $\alpha = 2$ 时，两种 3 阶实现对比</strong>（分母展开为 $s^3+6s^2+11s+6$，分子 $s+2$）：
+                      <ul>
+                        <li><strong>3 阶第一能控标准形</strong>：
+                          $$A_c = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ -6 & -11 & -6\end{pmatrix},\quad b_c = \begin{pmatrix}0 \\ 0 \\ 1\end{pmatrix},\quad c_c = \begin{pmatrix}2 & 1 & 0\end{pmatrix}.$$
+                          • 能控性：第一能控标准形自动满足 $\rank(Q_c)=3$（<strong>完全能控</strong>）；
+                          <br>• 能观性：$Q_o = \begin{pmatrix}2 & 1 & 0 \\ 0 & 2 & 1 \\ -6 & -11 & -4\end{pmatrix}$，注意 $3r_1 + 4r_2 + r_3 = (0,0,0) \implies \rank(Q_o) = 2 &lt; 3$（<strong>不能观！</strong>被零点对消的极点 $s=-2$ 成了不可观模态！用 PBH 一秒验证：$\rank\begin{pmatrix}-2I-A_c\\c_c\end{pmatrix}=2&lt;3$ ✓！）。</li>
+                        <li><strong>3 阶第二能观标准形（对偶转置！）</strong>：
+                          $$A_o = A_c^\top = \begin{pmatrix}0 & 0 & -6 \\ 1 & 0 & -11 \\ 0 & 1 & -6\end{pmatrix},\quad b_o = c_c^\top = \begin{pmatrix}2 \\ 1 \\ 0\end{pmatrix},\quad c_o = b_c^\top = \begin{pmatrix}0 & 0 & 1\end{pmatrix}.$$
+                          由对偶原理立知：$\rank(Q_{oo})=3$（<strong>完全能观</strong>），$\rank(Q_{oc})=2&lt;3$（<strong>不能控！</strong>极点 $s=-2$ 成了不可控模态！）。</li>
+                      </ul>
+                    </li>
+                    <li><strong>$\alpha = 2$ 时的最小实现</strong>：先对消 $(s+2)$ 得 $W(s) = \dfrac{1}{(s+1)(s+3)} = \dfrac{1}{s^2+4s+3}$，其 2 阶实现
+                      $$A_m = \begin{pmatrix}0 & 1 \\ -3 & -4\end{pmatrix},\qquad b_m = \begin{pmatrix}0 \\ 1\end{pmatrix},\qquad c_m = \begin{pmatrix}1 & 0\end{pmatrix}$$
+                      满足 $\rank Q_c = \rank Q_o = 2$，即为最小实现！</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <div class="tldr">
+              <strong>第 3 章一句话通关：</strong>普通阵判能控能观用<strong>秩判据</strong>，对角/约当阵用<strong>“能控看末行无关、能观看首列无关”</strong>，含参数用 <strong>PBH</strong>，离散阵换 $(G,H,C)$ 防病态周期；对偶镜像 $(A,B,C)\leftrightarrow(A^\top,C^\top,B^\top)$ 记牢 <strong>P42 四种标准形</strong>；不完全能控能观就做 <strong>Kalman 结构分解</strong>，传函只看得到<strong>能控且能观（最小实现、无零极点对消）</strong>的核心子系统！掌握了系统结构的“能不能管、能不能看”，下一章我们深入探索系统最关乎生死的特性——稳定性：<a href="04.html">第 4 章：稳定性与李雅普诺夫方法 →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

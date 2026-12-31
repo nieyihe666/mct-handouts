@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 6 章 最优控制（连续系统变分法核心精讲）· 现代控制理论讲义</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="../assets/nav-data.js"></script>
+  <script src="../assets/search-index.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/widgets.js"></script>
+</head>
+<body>
+  <div class="VPDocLayout">
+    <main class="VPDocMain">
+      <div class="VPDocContainer">
+        <div class="content-container">
+          <article class="vp-doc">
+            <div class="lec-kicker">CHAPTER 06 · OPTIMAL CONTROL &amp; CALCULUS OF VARIATIONS</div>
+            <h1>第 6 章 最优控制：连续系统变分法核心精讲</h1>
+            <p class="lead">
+              前面 5 章解决的是“能不能控、稳不稳、能不能把极点放到指定位置”；而第 6 章问的是更进一步的问题：<strong>在所有能完成任务的方案里，哪一条控制曲线最省油、最省电、耗时最短？</strong>对期末考试来说，本章考点极其聚焦——官方考试大纲<strong>唯一要求「掌握」的核心就是：连续系统最优控制中的变分法！</strong>把本页的“哈密顿函数 + 三大方程 + 三类终端横截条件”彻底练熟，期末第 6 章大题就是稳稳的送分题！
+            </p>
+            <div class="chips">
+              <span class="chip">★ 大纲唯一掌握：连续系统变分法</span>
+              <span class="chip">📌 大纲了解：动态规划法</span>
+              <span class="chip">扩展选读：极小值原理 · LQR</span>
+              <span class="chip">含 20 张原课件图 + 实时求解器</span>
+            </div>
+            <div class="ctrl">
+              <button class="btn" id="toggleAllQA" type="button">展开全部答案</button>
+              <span class="ctrl-legend">点击任意课件截图可全屏放大 · 点紫色按钮可一键折叠“了解/扩展”区块专注变分法必考主线</span>
+            </div>
+
+            <!-- ==================== SYLLABUS BANNER ==================== -->
+            <div class="part-label">SYLLABUS · 第六章官方考试大纲红线</div>
+            <h2>零、先看考纲再下手：本章只考这一个核心！ <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">大纲 P09</span></h2>
+
+            <figure class="fig sm">
+              <img src="../assets/figs/syllabus/p009.png" alt="第六章最优控制官方考试大纲" loading="lazy">
+              <figcaption><strong>图 6.0：官方考试大纲第 6 章原页——仅要求「1、掌握连续系统最优控制中的变分法」与「2、了解最优控制中的动态规划方法」！</strong> <span class="src">大纲 P09</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>考纲战略解码（千万别搞错主次！）：</strong>第 6 章课件一共有 113 页，包含“变分法、极小值原理、动态规划、线性二次型 LQR”四大块，但<strong>期末考试大纲只把「连续系统最优控制中的变分法」列为「掌握」</strong>，把「动态规划」列为「了解」，而极小值原理（Bang-Bang）与 LQR 均未列入“掌握”！因此你的 90% 精力都应投入到下面 <strong>PART 1–PART 4 的变分法主线</strong>，其余内容本讲义已贴心地用紫色折叠区完整保留，方便学有余力时拓展查阅。
+            </div>
+
+            <!-- ==================== PART 1 ==================== -->
+            <div class="part-label">PART 1 · 最优控制问题的数学描述（四要素）</div>
+            <h2>一、什么是“最优控制”？拆解四大核心要素 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">课件 P06–P12</span></h2>
+
+            <div class="intuition">
+              <div class="intuition-h">💡 零基础直觉：把登月软着陆变成一道数学题</div>
+              想象你驾驶一艘登月飞船，从高度 $h_0$、速度 $v_0$ 开始降落，要求在时刻 $T$ 稳稳落地（$h(T)=0,\; v(T)=0$），同时<strong>消耗的燃料最少</strong>。你手里只有一个推力油门 $u(t)$。每换一种踩油门的曲线 $u(t)$，飞船就走出一条不同的下落轨线，耗油量也不同。<strong>最优控制</strong>就是要在千万条可能的控制曲线 $u(t)$ 中，挑出让“耗油量（性能指标）”最小的那唯一一条最优控制律 $u^*(t)$！
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch06/p006.png" alt="飞船月球软着陆最优控制实例" loading="lazy">
+              <figcaption><strong>图 6.1：经典引入实例——飞船月球软着陆问题（燃料最少）</strong> <span class="src">课件 P06</span></figcaption>
+            </figure>
+            <div class="fig-explain">
+              <strong>逐项看懂登月模型：</strong>飞船高度 $h$、速度 $v$、总质量 $m$ 构成三维状态向量，满足微分方程 $\dot{h}=v,\;\dot{v}=\frac{u}{m}-g,\;\dot{m}=-Ku$；起点 $(h_0,v_0,M+F)$ 给定，终点要求 $h(T)=0,\;v(T)=0$；推力有上限 $0\le u(t)\le u_{\max}$；目标是让燃料消耗 $J = \int_0^T Ku(t)\dd t$（注意课件中 $\dot{m}=-Ku$，故燃料消耗量 $-\int_0^T \dot{m}\dd t = \int_0^T Ku\dd t$）最小。这就是一个完整的最优控制问题！
+            </div>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">必背四要素</span><span>构成任何最优控制问题的 4 个基本部件</span><span class="src">课件 P07–P11</span></div>
+              <ol>
+                <li><strong>被控系统状态方程（微分约束）</strong>：
+                  $$\dot{x}(t) = f[x(t), u(t), t],\qquad x(t_0) = x_0$$
+                  状态轨线 $x(t)\in\R^n$ 不能天马行空乱走，必须严格服从物理定律（状态方程）。</li>
+                <li><strong>容许控制集（控制约束）</strong>：$u(t) \in U \subset \R^r$。
+                  <br>⚠️ <strong>关键分水岭</strong>：<strong>经典变分法</strong>假设控制量 $u(t)$ <strong>不受不等式限制</strong>（即 $U=\R^r$ 是开集，可以自由取任意实数）；若遇到 $|u(t)|\le 1$ 这种闭集限幅，才需要扩展的极小值原理。</li>
+                <li><strong>边界条件（始态与终态要求）</strong>：初始时刻 $t_0$ 与初态 $x(t_0)=x_0$ 通常给定；终端时刻 $t_f$ 与终态 $x(t_f)$ 可分为“固定 / 自由 / 落在目标曲面 $N[x(t_f),t_f]=0$ 上”三类（这是后面<strong>横截条件</strong>的核心来源！）。</li>
+                <li><strong>性能指标泛函（目标函数）</strong>：用来给每一条控制方案“打分”，标准<strong>综合型（Bolza 型）</strong>性能泛函为：
+                  $$J[u(\cdot)] = \underbrace{\Phi[x(t_f), t_f]}_{\text{终值型（Mayer 型）}} + \underbrace{\int_{t_0}^{t_f} L[x(t), u(t), t]\,\dd t}_{\text{积分型（Lagrange 型）}}$$
+                  <ul>
+                    <li>只有 $\int L\dd t$（$\Phi=0$）：<strong>拉格朗日型</strong>（如总能耗 $\frac{1}{2}\int u^2\dd t$）；</li>
+                    <li>只有 $\Phi[x(t_f), t_f]$（$L=0$）：<strong>梅耶型</strong>（如只关心落地瞬间的终端误差）；</li>
+                    <li>两者都有：<strong>鲍尔扎（Bolza）型</strong>（如作业 6-10、6-11，既要过程省能又要终端精确！）。</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch06/p011.png" alt="最优控制问题数学描述总框" loading="lazy">
+              <figcaption><strong>图 6.2：最优控制问题的标准数学描述——本质就是“带微分约束的泛函极值问题”</strong> <span class="src">课件 P11</span></figcaption>
+            </figure>
+
+            <!-- ==================== PART 2 ==================== -->
+            <div class="part-label">PART 2 · 变分法基石：从“函数求导”升级到“泛函求变分”</div>
+            <h2>二、泛函、泛函变分 $\delta J$ 与无约束欧拉方程 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">课件 P15–P39</span></h2>
+
+            <h3>2.1 零基础秒懂：泛函与变分到底是什么？</h3>
+            <div class="intuition">
+              <div class="intuition-h">💡 一句话类比：把高数里的“自变量 $x$”换成“整条曲线 $x(t)$”</div>
+              <ul>
+                <li><strong>普通函数 $y = f(x)$</strong>：吃进一个<strong>实数 $x$</strong>，吐出一个<strong>实数 $y$</strong>。自变量微小挪动 $\dd x$，引起的线性变化叫<strong>微分 $\dd y = f'(x)\dd x$</strong>；取极值的必要条件是<strong>$\dd y = 0$</strong>（即 $f'(x)=0$）。</li>
+                <li><strong>泛函 $J = J[x(t)]$</strong>：吃进<strong>整条曲线（函数）$x(t)$</strong>，吐出一个<strong>实数 $J$</strong>（例如两点间一条曲线的弧长 $S[x(t)] = \int_a^b \sqrt{1+\dot{x}^2}\dd t$）。给整条曲线叠加一个微小的“抖动曲线” $\delta x(t)$，泛函增量的线性主部就叫<strong>泛函的变分 $\delta J$</strong>；泛函取极值的必要条件是<strong>$\delta J = 0$</strong>！</li>
+              </ul>
+            </div>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch06/p016.png" alt="泛函与函数的映射对比" loading="lazy">
+              <figcaption><strong>图 6.3：泛函是“函数的函数”——从函数空间映射到实数集 $\R$</strong> <span class="src">课件 P16</span></figcaption>
+            </figure>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch06/p019.png" alt="宗量函数变分与泛函变分定义" loading="lazy">
+              <figcaption><strong>图 6.4：宗量变分 $\delta x(t)$ 与泛函变分 $\delta J$（增量的线性主部）</strong> <span class="src">课件 P19</span></figcaption>
+            </figure>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">万能求变分公式</span><span>不用背定义，直接用高数求导算 $\delta J$！</span><span class="src">课件 P20–P24</span></div>
+              <p>把曲线 $x(t)$ 替换成 $x(t) + \varepsilon\,\delta x(t)$（$\varepsilon$ 是普通实数标量），对 $\varepsilon$ 求普通导数再令 $\varepsilon=0$：</p>
+              $$\hlgreen{\delta J = \left.\frac{\partial}{\partial \varepsilon} J\bigl[x(t) + \varepsilon\,\delta x(t)\bigr]\right|_{\varepsilon=0}}$$
+              <p><strong>极值必要条件（定理 6.1）</strong>：若可微泛函 $J[x(t)]$ 在曲线 $x^*(t)$ 处取极值，则必有 $\delta J = 0$。</p>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">热身例题</span><span>课件例 6.1 / 例 6.2 &amp; 作业 6-7：手算泛函变分 $\delta J$</span><span class="src">课件 P21–P22 · 作业 6-7</span></div>
+              <p><strong>① 例 6.1</strong>：求 $J[x] = \int_{t_0}^{t_f} x^2(t)\,\dd t$ 的变分。</p>
+              <p><strong>解</strong>：$\delta J = \left.\frac{\partial}{\partial\varepsilon}\int_{t_0}^{t_f}[x(t)+\varepsilon\delta x(t)]^2\dd t\right|_{\varepsilon=0} = \left.\int_{t_0}^{t_f}2[x(t)+\varepsilon\delta x(t)]\delta x(t)\dd t\right|_{\varepsilon=0} = \int_{t_0}^{t_f} 2x(t)\delta x(t)\,\dd t$。</p>
+              <p><strong>② 例 6.2</strong>：求一般积分泛函 $J[x] = \int_{t_0}^{t_f} L(x,\dot{x},t)\,\dd t$ 的变分。</p>
+              <p><strong>解</strong>：用链式法则对 $\varepsilon$ 求导（注意 $\frac{\dd}{\dd t}(x+\varepsilon\delta x)=\dot{x}+\varepsilon\delta\dot{x}$）：
+                $$\delta J = \int_{t_0}^{t_f}\left(\frac{\partial L}{\partial x}\delta x + \frac{\partial L}{\partial \dot{x}}\delta\dot{x}\right)\dd t$$
+              </p>
+              <p><strong>③ 作业 6-7</strong>：已知 $J = \int_0^1 [x^2(t)+tx(t)]\,\dd t$，求 (1) $\delta J$；(2) 当 $x(t)=t^2$，$\delta x=0.1t$ 与 $\delta x=0.2t$ 时 $\delta J$ 的数值。</p>
+              <p><strong>解</strong>：(1) $\delta J = \int_0^1 [2x(t)+t]\delta x(t)\,\dd t$；<br>
+                (2) 代入 $x(t)=t^2$ 得 $2x(t)+t = 2t^2+t$：
+                <br>当 $\delta x=0.1t$ 时，$\delta J = 0.1\int_0^1 (2t^3+t^2)\dd t = 0.1\left[\frac{1}{2}t^4+\frac{1}{3}t^3\right]_0^1 = 0.1\times\frac{5}{6} = \dfrac{1}{12} \approx 0.0833$；
+                <br>当 $\delta x=0.2t$ 时（变分对 $\delta x$ 线性），$\delta J = 2\times\dfrac{1}{12} = \dfrac{1}{6} \approx 0.1667$。
+              </p>
+            </div>
+
+            <h3>2.2 无约束泛函极值与欧拉（Euler-Lagrange）方程</h3>
+            <p>把例 6.2 的 $\delta J = \int_{t_0}^{t_f}\left(\frac{\partial L}{\partial x}\delta x + \frac{\partial L}{\partial \dot{x}}\delta\dot{x}\right)\dd t$ 变成可以直接求解曲线 $x(t)$ 的微分方程，只需要用到高数里最经典的一招——<strong>分部积分（把 $\delta\dot{x}$ 里的导数甩给 $\frac{\partial L}{\partial\dot{x}}$！）</strong>：</p>
+            $$\int_{t_0}^{t_f} \frac{\partial L}{\partial \dot{x}}\,\delta\dot{x}\,\dd t = \left.\frac{\partial L}{\partial \dot{x}}\,\delta x\right|_{t_0}^{t_f} - \int_{t_0}^{t_f} \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial \dot{x}}\right)\delta x\,\dd t$$
+            <p>代回 $\delta J = 0$，合并同类的 $\delta x$，立刻得到变分法最核心的恒等式：</p>
+            $$\delta J = \underbrace{\left.\frac{\partial L}{\partial \dot{x}}\,\delta x\right|_{t_0}^{t_f}}_{\text{边界项} \;\Rightarrow\; \text{横截条件}} + \int_{t_0}^{t_f}\underbrace{\left[\frac{\partial L}{\partial x} - \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial \dot{x}}\right)\right]}_{\text{积分项} \;\Rightarrow\; \text{欧拉方程}}\delta x\,\dd t = 0$$
+
+            <figure class="fig">
+              <img src="../assets/figs/ch06/p027.png" alt="定理6.2 无约束欧拉方程与边界条件" loading="lazy">
+              <figcaption><strong>图 6.5：定理 6.2——无约束泛函极值的欧拉方程与固定端点边界条件</strong> <span class="src">课件 P27</span></figcaption>
+            </figure>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch06/p029.png" alt="欧拉方程与横截条件分部积分结论" loading="lazy">
+              <figcaption><strong>图 6.6：分部积分“一箭双雕”——积分内出欧拉方程，边界项出横截条件</strong> <span class="src">课件 P29</span></figcaption>
+            </figure>
+
+            <div class="box def">
+              <div class="box-h"><span class="tag">无约束变分四类必会情形</span><span>欧拉方程 + 三种边界/等周补充条件</span><span class="src">课件 P27–P39</span></div>
+              <ol>
+                <li><strong>核心微分方程（欧拉 / Euler-Lagrange 方程）</strong>（向量 $x\in\R^n$ 时对每个分量 $x_i$ 分别成立）：
+                  $$\hlpink{\frac{\partial L}{\partial x} - \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial \dot{x}}\right) = 0}$$
+                </li>
+                <li><strong>情形 A：始端、终端均固定</strong>（$x(t_0)=x_0,\;x(t_f)=x_f$）：$\delta x(t_0)=\delta x(t_f)=0$，边界项自动为 0，直接用两端点值定二阶 ODE 的两个积分常数（例 6.3 / 作业 6-5）。</li>
+                <li><strong>情形 B：终端状态 $x(t_f)$ 自由（$t_f$ 给定）</strong>：因为 $\delta x(t_f)$ 可以任意取值，要使边界项为 0，必须令其系数为 0，补上<strong>自由端点横截条件</strong>：
+                  $$\hlblue{\left.\frac{\partial L}{\partial \dot{x}}\right|_{t=t_f} = 0}$$
+                  （对应作业 6-6！同理若始端自由则 $\left.\frac{\partial L}{\partial\dot{x}}\right|_{t_0}=0$。）</li>
+                <li><strong>情形 C：终端时刻 $t_f$ 自由，终态沿给定曲线 $x(t_f)=C(t_f)$ 移动（定理 6.3）</strong>：此时 $t_f$ 也有变分 $\delta t_f$，终端横截条件变为：
+                  $$\left.\left(L + [\dot{C}(t) - \dot{x}(t)]^\top \frac{\partial L}{\partial \dot{x}}\right)\right|_{t=t_f} = 0$$
+                </li>
+                <li><strong>情形 D：等周约束变分（带积分等式约束）</strong>：若除性能泛函 $J = \int_{t_0}^{t_f} L\,\dd t$ 外，还要求 $\int_{t_0}^{t_f} g(x,\dot{x},t)\,\dd t = K$（常数），则引入<strong>常数拉格朗日乘子 $\lambda$</strong>，构造增广被积函数 $L_a = L + \lambda g$，对 $L_a$ 列欧拉方程，最后把解代回积分约束定出常数 $\lambda$！（对应作业 6-3 RC 充电、作业 6-4 电机！）</li>
+              </ol>
+            </div>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p034.png" alt="最速下降线（捷线）经典变分问题" loading="lazy">
+                <figcaption><strong>图 6.7：变分法历史名题——最速下降线（捷线问题）：答案不是直线而是摆线！</strong> <span class="src">课件 P34</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p038.png" alt="定理6.3 可变端点横截条件" loading="lazy">
+                <figcaption><strong>图 6.8：定理 6.3——终端落在曲线 $x(t_f)=C(t_f)$ 上的可变端点横截条件</strong> <span class="src">课件 P38</span></figcaption>
+              </figure>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">课件例 6.3 = 作业 6-5 原题</span><span>二元无约束泛函极值完整演示</span><span class="src">课件 P31–P32 · 作业 6-5</span></div>
+              <p><strong>题目</strong>：求泛函 $J = \int_0^{\pi/2}(\dot{x}_1^2 + \dot{x}_2^2 + 2x_1x_2)\,\dd t$ 在边界条件 $x_1(0)=x_2(0)=0,\; x_1(\frac{\pi}{2})=x_2(\frac{\pi}{2})=1$ 下的极值曲线 $x^*(t)$。</p>
+              <p><strong>步骤 1（对两个分量分别套欧拉方程）</strong>：被积函数 $L = \dot{x}_1^2 + \dot{x}_2^2 + 2x_1x_2$。</p>
+              <ul>
+                <li>对 $x_1$：$\frac{\partial L}{\partial x_1} = 2x_2,\;\frac{\partial L}{\partial \dot{x}_1} = 2\dot{x}_1 \;\Rightarrow\; 2x_2 - 2\ddot{x}_1 = 0 \;\Rightarrow\; \ddot{x}_1 = x_2$；</li>
+                <li>对 $x_2$：$\frac{\partial L}{\partial x_2} = 2x_1,\;\frac{\partial L}{\partial \dot{x}_2} = 2\dot{x}_2 \;\Rightarrow\; 2x_1 - 2\ddot{x}_2 = 0 \;\Rightarrow\; \ddot{x}_2 = x_1$。</li>
+              </ul>
+              <p><strong>步骤 2（消元解高阶常系数 ODE）</strong>：将 $x_2=\ddot{x}_1$ 代入第二式得 $x_1^{(4)} - x_1 = 0$。特征方程 $r^4 - 1 = 0 \Rightarrow r = \pm 1,\; \pm j$，故通解为：</p>
+              $$x_1(t) = c_1\ee^t + c_2\ee^{-t} + c_3\sin t + c_4\cos t$$
+              $$x_2(t) = \ddot{x}_1(t) = c_1\ee^t + c_2\ee^{-t} - c_3\sin t - c_4\cos t$$
+              <p><strong>步骤 3（代入 4 个边界条件定常数）</strong>：</p>
+              <ul>
+                <li>$t=0$：$c_1+c_2+c_4 = 0$ 且 $c_1+c_2-c_4 = 0 \implies c_4 = 0,\; c_2 = -c_1$（于是 $c_1\ee^t+c_2\ee^{-t} = 2c_1\sinh t$）；</li>
+                <li>$t=\frac{\pi}{2}$：$2c_1\sinh(\frac{\pi}{2}) + c_3 = 1$ 且 $2c_1\sinh(\frac{\pi}{2}) - c_3 = 1 \implies c_3 = 0,\; 2c_1\sinh(\frac{\pi}{2}) = 1 \implies c_1 = \dfrac{1}{2\sinh(\pi/2)},\; c_2 = -\dfrac{1}{2\sinh(\pi/2)}$。</li>
+              </ul>
+              <p><strong>最终极值曲线</strong>：$x_1^*(t) = x_2^*(t) = \dfrac{\sinh t}{\sinh(\pi/2)}$（自检：$t=0$ 得 $0$，$t=\pi/2$ 得 $1$，且 $\ddot{x}_1^* = x_2^*$，完全正确！）。</p>
+            </div>
+
+            <!-- ==================== PART 3 ==================== -->
+            <div class="part-label">PART 3 · 期末终极必考核心：有状态方程约束的连续系统变分法</div>
+            <h2>三、哈密顿函数、正则方程与三类终端横截条件 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">课件 P40–P58</span></h2>
+
+            <div class="intuition">
+              <div class="intuition-h">💡 为什么一定要引入“哈密顿函数 $H$”和“协态向量 $\lambda(t)$”？</div>
+              在控制系统里，状态 $x(t)$ 和控制 $u(t)$ <strong>不是互相独立的</strong>，它们被状态方程 $\dot{x} = f(x,u,t)$ 死死绑在一起！高数里遇到等式约束 $g(x)=0$ 怎么办？<strong>拉格朗日乘子法！</strong>因为状态方程在区间 $[t_0, t_f]$ 的<strong>每一个时刻 $t$</strong> 都要成立，所以乘子也必须是一个随时间变化的向量函数 $\lambda(t)\in\R^n$（物理上叫<strong>协态向量 / 伴随向量</strong>）。把 $\lambda^\top(t)[f(x,u,t)-\dot{x}]$ 加进原泛函的积分里，就化成了无约束变分问题！
+            </div>
+
+            <h3>3.1 增广泛函与哈密顿函数 $H$ 的完整推导</h3>
+            <p>设综合型性能指标 $J = \Phi[x(t_f), t_f] + \int_{t_0}^{t_f} L(x,u,t)\,\dd t$，受状态方程 $\dot{x} = f(x,u,t)$ 约束。引入乘子 $\lambda(t)\in\R^n$ 构造<strong>增广泛函</strong>：</p>
+            $$J' = \Phi[x(t_f), t_f] + \int_{t_0}^{t_f}\Bigl\{L(x,u,t) + \lambda^\top(t)\bigl[f(x,u,t) - \dot{x}(t)\bigr]\Bigr\}\dd t$$
+            <p>定义核心标量函数——<strong>哈密顿（Hamilton）函数</strong>：</p>
+            $$\hlpink{H(x, u, \lambda, t) \triangleq L(x, u, t) + \lambda^\top(t)\,f(x, u, t)}$$
+            <p>于是 $J' = \Phi[x(t_f),t_f] + \int_{t_0}^{t_f}\bigl[H(x,u,\lambda,t) - \lambda^\top(t)\dot{x}(t)\bigr]\dd t$。对 $-\int_{t_0}^{t_f}\lambda^\top\dot{x}\,\dd t$ 做一次分部积分 $-\left.\lambda^\top x\right|_{t_0}^{t_f} + \int_{t_0}^{t_f}\dot{\lambda}^\top x\,\dd t$，把所有对 $\dot{x}$ 的依赖全部消掉，再令总变分 $\delta J' = 0$，即一次性导出全部必要条件！</p>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p043.png" alt="引入拉格朗日乘子向量构造增广泛函" loading="lazy">
+                <figcaption><strong>图 6.9：状态方程化为等式约束 $f(x,u,t)-\dot{x}=0$，引入时变乘子 $\lambda(t)$ 构造增广泛函</strong> <span class="src">课件 P43</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p044.png" alt="哈密顿函数定义与分部积分变形" loading="lazy">
+                <figcaption><strong>图 6.10：定义哈密顿函数 $H = L + \lambda^\top f$ 并通过分部积分消去 $\dot{x}$</strong> <span class="src">课件 P44</span></figcaption>
+              </figure>
+            </div>
+
+            <div class="box prin">
+              <div class="box-h"><span class="tag">考场核心必背</span><span>连续系统变分法三大方程（所有题型完全通用！）</span><span class="src">课件 P46, P51, P55</span></div>
+              <p>先写哈密顿函数 $H(x,u,\lambda,t) = L(x,u,t) + \lambda^\top(t) f(x,u,t)$，再直接照抄下面三条方程：</p>
+              <ol>
+                <li><strong>状态方程（正则方程之一）</strong>：
+                  $$\hlblue{\dot{x} = \frac{\partial H}{\partial \lambda} = f(x, u, t)}$$
+                </li>
+                <li><strong>协态方程（正则方程之二，千万别漏负号！）</strong>：
+                  $$\hlpink{\dot{\lambda} = -\frac{\partial H}{\partial x}}$$
+                </li>
+                <li><strong>控制方程（求 $u^*$ 与 $\lambda$ 的代数关系）</strong>：
+                  $$\hlgreen{\frac{\partial H}{\partial u} = 0} \quad\Longrightarrow\quad \text{解出 } u^* = u^*(x, \lambda, t)$$
+                </li>
+              </ol>
+              <p class="muted" style="margin-top:6px;">💡 <strong>记忆口诀</strong>：构造 $H = L + \lambda^\top f$ $\to$ 对 $u$ 求偏导等于 0 消 $u$ $\to$ 对 $x$ 求偏导加<strong>负号</strong>得 $\dot{\lambda}$ $\to$ 联立 $\dot{x}$ 积分，最后用初态和终端横截条件定全部积分常数！</p>
+            </div>
+
+            <h3>3.2 三类终端边界与横截条件总对比表（零基础直接背表套题！）</h3>
+            <p>上面的三大方程对所有连续变分题都一模一样，<strong>唯一因题而异的就是终端条件（用来确定积分常数与 $t_f$）</strong>。下面把课件 P42–P55 讲的三种终端情形浓缩为一张终极速查表：</p>
+
+            <div class="box exam">
+              <div class="box-h"><span class="tag">终极速查表</span><span>三类终端边界条件 &amp; 横截条件一键对照</span><span class="src">课件 P46, P51, P55</span></div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:18%;">终端类型</th>
+                    <th style="width:28%;">题目常见描述</th>
+                    <th style="width:36%;">必须补列的横截条件 / 边界条件</th>
+                    <th style="width:18%;">对应真题 / 作业</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>情形 1</strong><br>$t_f$ 给定<br>$x(t_f)$ <strong>自由</strong></td>
+                    <td>只给了 $t_f$（如 $t_f=2$），没限定终态值，常带终端惩罚项 $\Phi[x(t_f)]$</td>
+                    <td>$$\lambda(t_f) = \left.\frac{\partial \Phi}{\partial x}\right|_{t=t_f}$$<br>（若 $\Phi=0$，则直接得 $\lambda(t_f)=0$！）</td>
+                    <td>作业 6-11<br>有限时间 LQR</td>
+                  </tr>
+                  <tr>
+                    <td><strong>情形 2</strong><br>$t_f$ 给定<br>$x(t_f)$ <strong>固定或受约束</strong></td>
+                    <td>① 终态固定：$x(t_f)=x_f$<br>② 终态落在曲线/超面上：$N[x(t_f)]=0$（引入常数乘子 $\beta\in\R^q$）</td>
+                    <td>① <strong>终态全固定</strong>：无需 $\beta$，直接用 $x(t_0)=x_0$ 和 $x(t_f)=x_f$ 共 $2n$ 个条件定常数！<br>② <strong>曲面约束 $N=0$</strong>：$$\lambda(t_f) = \left.\frac{\partial \Phi}{\partial x} + \left(\frac{\partial N}{\partial x}\right)^\top\!\beta\right|_{t_f},\quad N[x(t_f)]=0$$</td>
+                    <td>① 作业 6-4, 6-8, 6-9<br>② 课件例 6.4</td>
+                  </tr>
+                  <tr>
+                    <td><strong>情形 3</strong><br>$t_f$ <strong>自由（待定）</strong><br>$x(t_f)$ 约束或固定</td>
+                    <td>“终端时刻 $t_f$ 未定 / 自由，使 $x(t_f)=0$（或 $N[x(t_f),t_f]=0$）”</td>
+                    <td>除情形 2 的条件外，<strong>多补 1 条时间横截条件</strong>用来解未知数 $t_f^*$：$$\left.\left[H + \frac{\partial \Phi}{\partial t} + \beta^\top\frac{\partial N}{\partial t}\right]\right|_{t=t_f} = 0$$</td>
+                    <td>作业 6-10<br>（最高危考题！）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="box warn">
+              <div class="box-h"><span class="tag">超级易错警报</span><span>作业 6-10 的 $J = t_f + \frac{1}{2}\int_0^{t_f} u^2\,\dd t$ 千万别多加一个 1！</span></div>
+              <p>对于 $J = t_f + \frac{1}{2}\int_0^{t_f} u^2\,\dd t$，有两种完全等价的写法，但<strong>绝对不能混用</strong>：</p>
+              <ul>
+                <li><strong>写法 A（保留终端项）</strong>：取 $\Phi(t_f) = t_f$，$L = \frac{1}{2}u^2$，则 $H = \frac{1}{2}u^2 + \lambda u$，时间横截条件为 $H(t_f) + \frac{\partial \Phi}{\partial t_f} = \hlyellow{H(t_f) + 1 = 0}$！</li>
+                <li><strong>写法 B（把 $t_f$ 写进积分号）</strong>：因为 $t_f = \int_0^{t_f} 1\,\dd t$，所以 $J = \int_0^{t_f}(1 + \frac{1}{2}u^2)\dd t$，此时 $\Phi = 0$，$L = 1 + \frac{1}{2}u^2$，$H_{\text{新}} = 1 + \frac{1}{2}u^2 + \lambda u$，时间横截条件为 $\hlyellow{H_{\text{新}}(t_f) = 0}$！</li>
+              </ul>
+              <p>两种写法化简出来都是 $\frac{1}{2}u^2(t_f) + \lambda(t_f)u(t_f) + 1 = 0$！常见致命错误是既用了写法 A 的 $H = \frac{1}{2}u^2+\lambda u$，又死背“$H(t_f)=0$”把 $+1$ 漏了，结果算出 $u\equiv 0$ 根本到不了原点！</p>
+            </div>
+
+            <div class="fig-grid">
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p046.png" alt="情形1：tf给定、终态自由的五大方程" loading="lazy">
+                <figcaption><strong>图 6.11：情形 1（$t_f$ 给定、$x(t_f)$ 自由）——正则方程 + 控制方程 + $\lambda(t_f)=\partial\Phi/\partial x$</strong> <span class="src">课件 P46</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p047.png" alt="情形2：tf给定、终态受等式约束N=0" loading="lazy">
+                <figcaption><strong>图 6.12：情形 2（$t_f$ 给定、终态受目标约束 $N[x(t_f),t_f]=0$）引入常数乘子 $\beta$</strong> <span class="src">课件 P47</span></figcaption>
+              </figure>
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p052.png" alt="情形3：tf自由、终态约束的增广泛函" loading="lazy">
+                <figcaption><strong>图 6.13：情形 3（$t_f$ 自由、终态受约束）的增广泛函——对 $t_f$ 取变分导出时间横截条件</strong> <span class="src">课件 P52</span></figcaption>
+              </figure>
+            </div>
+
+            <!-- ==================== PART 4 ==================== -->
+            <div class="part-label">PART 4 · 四大母题完整演练 + 实时交互求解器</div>
+            <h2>四、连续变分法四大必考题型手把手演练 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">课件 P56–P58 · 作业 6-8, 6-10, 6-11</span></h2>
+
+            <p>把下面 <strong>4 道代表了全部三类终端条件的母题</strong>亲手做透，考场上无论状态方程怎么换数字，你都能照着五步模板 10 分钟满分拿下！</p>
+
+            <figure class="fig">
+              <img src="../assets/figs/ch06/p056.png" alt="课件例6.4原题：双积分终端直线约束" loading="lazy">
+              <figcaption><strong>图 6.14：课件例 6.4 原题——情形 2 代表作（终端落在直线 $x_1(1)+x_2(1)-1=0$ 上）</strong> <span class="src">课件 P56</span></figcaption>
+            </figure>
+
+            <div class="qa hidden">
+              <div class="q">【母题 1 · 情形 2（终端曲线约束）· 课件例 6.4】系统 $\dot{x}_1 = x_2,\;\dot{x}_2 = u$，初态 $x(0)=[0,0]^\top$，终端时刻 $t_f=1$，终端约束曲线 $N[x(1)] = x_1(1)+x_2(1)-1=0$。求使 $J = \frac{1}{2}\int_0^1 u^2(t)\,\dd t$ 最小的最优控制 $u^*(t)$ 与最优轨线 $x^*(t)$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题</strong>：$t_f=1$ 给定，终端满足等式 $N(x_1,x_2)=x_1+x_2-1=0$，$\Phi=0$，直接套<strong>情形 2（引入标量乘子 $\beta$）</strong>！</p>
+                <ol>
+                  <li><strong>构造哈密顿函数</strong>：$H = \frac{1}{2}u^2 + \lambda_1 x_2 + \lambda_2 u$。</li>
+                  <li><strong>控制方程</strong>：$\frac{\partial H}{\partial u} = u + \lambda_2 = 0 \implies u^* = -\lambda_2$。</li>
+                  <li><strong>协态方程</strong>：
+                    $$\dot{\lambda}_1 = -\frac{\partial H}{\partial x_1} = 0 \implies \lambda_1(t) = C_1$$
+                    $$\dot{\lambda}_2 = -\frac{\partial H}{\partial x_2} = -\lambda_1 = -C_1 \implies \lambda_2(t) = -C_1 t + C_2$$
+                    于是 $u^*(t) = -\lambda_2(t) = C_1 t - C_2$。</li>
+                  <li><strong>代回状态方程积分</strong>（利用 $x_1(0)=0,\; x_2(0)=0$）：
+                    $$\dot{x}_2 = C_1 t - C_2 \implies x_2(t) = \frac{1}{2}C_1 t^2 - C_2 t$$
+                    $$\dot{x}_1 = x_2 \implies x_1(t) = \frac{1}{6}C_1 t^3 - \frac{1}{2}C_2 t^2$$
+                  </li>
+                  <li><strong>代入横截条件与终端约束定 $C_1, C_2, \beta$</strong>：
+                    由 $\lambda(1) = \beta \left.\frac{\partial N}{\partial x}\right|_{t=1} = \beta\begin{pmatrix}1\\1\end{pmatrix}$ 得：
+                    $$\lambda_1(1) = C_1 = \beta,\qquad \lambda_2(1) = -C_1 + C_2 = \beta \implies C_2 = 2\beta$$
+                    代回 $x_1(1)+x_2(1)=1$：
+                    $$\left(\frac{1}{6}\beta - \beta\right) + \left(\frac{1}{2}\beta - 2\beta\right) = -\frac{5}{6}\beta - \frac{3}{2}\beta = -\frac{7}{3}\beta = 1 \implies \beta = -\frac{3}{7}$$
+                    故 $C_1 = -\frac{3}{7},\; C_2 = -\frac{6}{7}$。</li>
+                </ol>
+                <p><strong>最终答案</strong>：
+                  $$u^*(t) = -\frac{3}{7}t + \frac{6}{7},\qquad x_1^*(t) = -\frac{1}{14}t^3 + \frac{3}{7}t^2,\qquad x_2^*(t) = -\frac{3}{14}t^2 + \frac{6}{7}t$$
+                  （验证：$x_1^*(1)=\frac{5}{14},\; x_2^*(1)=\frac{9}{14},\; x_1^*(1)+x_2^*(1)=1$，完全准确！）
+                </p>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【母题 2 · 情形 2（终端全固定）· 作业 6-8】双积分系统 $\dot{x} = \begin{pmatrix}0&1\\0&0\end{pmatrix}x + \begin{pmatrix}0\\1\end{pmatrix}u$，边界条件 $x(0)=\begin{pmatrix}1\\1\end{pmatrix}$，$x(2)=\begin{pmatrix}0\\0\end{pmatrix}$。求使 $J = \frac{1}{2}\int_0^2 u^2(t)\,\dd t$ 取极小的 $u^*(t),\, x^*(t)$ 与极小值 $J^*$。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题</strong>：$t_f=2$ 固定，始态和终态全固定，共 4 个状态边界条件，正好解出 4 个积分常数，完全不需要写 $\beta$！</p>
+                <ol>
+                  <li><strong>矢量形式写 $H$</strong>：$H = \frac{1}{2}u^2 + \lambda^\top(Ax+Bu) = \frac{1}{2}u^2 + \lambda_1 x_2 + \lambda_2 u$。</li>
+                  <li><strong>控制与协态方程</strong>：$\frac{\partial H}{\partial u}=u+\lambda_2=0 \implies u^*=-\lambda_2$；$\dot{\lambda} = -A^\top\lambda = \begin{pmatrix}0\\-\lambda_1\end{pmatrix} \implies \lambda_1 = c_1,\;\lambda_2 = -c_1 t + c_2$，故 $u^*(t) = c_1 t - c_2$。</li>
+                  <li><strong>积分求状态通解</strong>（代入 $x_1(0)=1,\; x_2(0)=1$）：
+                    $$x_2(t) = 1 + \frac{1}{2}c_1 t^2 - c_2 t,\qquad x_1(t) = 1 + t + \frac{1}{6}c_1 t^3 - \frac{1}{2}c_2 t^2$$
+                  </li>
+                  <li><strong>代入终端条件 $x_1(2)=0,\; x_2(2)=0$</strong>：
+                    $$\begin{cases} 1 + 2c_1 - 2c_2 = 0 \\ 3 + \frac{4}{3}c_1 - 2c_2 = 0 \end{cases} \;\xrightarrow{\text{下式减上式}}\; 2 - \frac{2}{3}c_1 = 0 \implies c_1 = 3,\quad c_2 = \frac{7}{2}$$
+                  </li>
+                  <li><strong>计算最小指标 $J^*$</strong>：
+                    $$J^* = \frac{1}{2}\int_0^2 \left(3t - \frac{7}{2}\right)^2\dd t = \frac{1}{18}\left[\left(3t-\frac{7}{2}\right)^3\right]_0^2 = \frac{1}{18}\left[\left(\frac{5}{2}\right)^3 - \left(-\frac{7}{2}\right)^3\right] = \frac{468}{144} = \frac{13}{4} = 3.25$$
+                  </li>
+                </ol>
+                <p><strong>最终答案</strong>：$u^*(t) = 3t - \dfrac{7}{2}$，$x_1^*(t) = \dfrac{1}{2}t^3 - \dfrac{7}{4}t^2 + t + 1$，$x_2^*(t) = \dfrac{3}{2}t^2 - \dfrac{7}{2}t + 1$，$J^* = \dfrac{13}{4}$。</p>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【母题 3 · 情形 3（终端时刻 $t_f$ 自由）· 作业 6-10】给定系统 $\dot{x} = u$，$x(0)=1$，$x(t_f)=0$，终端时刻 $t_f$ 自由（未定）。求最优控制 $u^*(t)$、最优终端时刻 $t_f^*$ 与最优指标，使 $J = t_f + \frac{1}{2}\int_0^{t_f} u^2\,\dd t$ 取极小。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题</strong>：这是一道极简却暗藏杀机的<strong>自由终端时间题</strong>！$\Phi(t_f) = t_f$，$L = \frac{1}{2}u^2$，一定要列<strong>时间横截条件</strong> $H(t_f) + \frac{\partial\Phi}{\partial t_f} = 0$！</p>
+                <ol>
+                  <li><strong>哈密顿函数</strong>：$H = \frac{1}{2}u^2 + \lambda u$。</li>
+                  <li><strong>控制方程</strong>：$\frac{\partial H}{\partial u} = u + \lambda = 0 \implies u^* = -\lambda$。</li>
+                  <li><strong>协态方程</strong>：$\dot{\lambda} = -\frac{\partial H}{\partial x} = 0 \implies \lambda(t) = c_1$（常数），故 $u^*(t) = -c_1$（常值控制！）。</li>
+                  <li><strong>状态方程积分</strong>：$\dot{x} = -c_1$，$x(0)=1 \implies x(t) = 1 - c_1 t$。由 $x(t_f)=0$ 得 $c_1 = \dfrac{1}{t_f}$（因 $t_f > 0$，必有 $c_1 > 0$）。</li>
+                  <li><strong>时间横截条件定 $t_f^*$</strong>：
+                    沿最优轨线 $H(t_f) = \frac{1}{2}(-c_1)^2 + c_1(-c_1) = -\frac{1}{2}c_1^2$，且 $\frac{\partial\Phi}{\partial t_f} = \frac{\partial(t_f)}{\partial t_f} = 1$：
+                    $$H(t_f) + 1 = 0 \implies -\frac{1}{2}c_1^2 + 1 = 0 \implies c_1 = \sqrt{2}\;(\text{舍去负根})$$
+                    由此得 $t_f^* = \dfrac{1}{c_1} = \dfrac{\sqrt{2}}{2}$。</li>
+                </ol>
+                <p><strong>最终答案</strong>：$t_f^* = \dfrac{\sqrt{2}}{2}$，$u^*(t) = -\sqrt{2}$，$x^*(t) = 1 - \sqrt{2}t$，$J^* = \dfrac{\sqrt{2}}{2} + \dfrac{1}{2}\cdot 2\cdot\dfrac{\sqrt{2}}{2} = \sqrt{2}$。（均值不等式验算：$J(t_f)=t_f+\frac{1}{2t_f}\ge\sqrt{2}$，当且仅当 $t_f=\frac{\sqrt{2}}{2}$ 取等，100% 准确！）</p>
+              </div></div>
+            </div>
+
+            <div class="qa hidden">
+              <div class="q">【母题 4 · 情形 1（终态自由 + 终端惩罚 + 最优反馈控制律）· 作业 6-11】已知系统 $\dot{x}(t) = -a x(t) + b u(t)$，$x(0)=x_0$，终端时刻 $t_f$ 给定、$x(t_f)$ 自由。求<strong>最优反馈控制律</strong> $u^*(t) = K(t)x(t)$，使 $J = \frac{1}{2}C[x(t_f)]^2 + \frac{1}{2}\int_0^{t_f} u^2(t)\,\dd t$（$C>0$）取极小。</div>
+              <div class="a"><div class="a-body">
+                <p><strong>零基础审题</strong>：注意题目要的不是只依赖 $t$ 和 $x_0$ 的开环控制，而是<strong>以当前状态 $x(t)$ 为反馈的闭环控制律 $u^*(t)=K(t)x(t)$</strong>！窍门：在积分状态方程时，从当前时刻 $t$ 积到终端时刻 $t_f$，就能直接把 $x(t_f)$ 用 $x(t)$ 表示出来！</p>
+                <ol>
+                  <li><strong>哈密顿函数</strong>：$H = \frac{1}{2}u^2 + \lambda(-ax + bu)$。</li>
+                  <li><strong>控制方程与协态方程</strong>：
+                    $$\frac{\partial H}{\partial u} = u + b\lambda = 0 \implies u^*(t) = -b\lambda(t)$$
+                    $$\dot{\lambda} = -\frac{\partial H}{\partial x} = a\lambda \implies \lambda(t) = \lambda(t_f)\ee^{a(t-t_f)} = \lambda(t_f)\ee^{-a(t_f-t)}$$
+                  </li>
+                  <li><strong>情形 1 横截条件</strong>：$\Phi = \frac{1}{2}C[x(t_f)]^2 \implies \lambda(t_f) = \left.\frac{\partial\Phi}{\partial x}\right|_{t_f} = C x(t_f)$。
+                    <br>故 $\lambda(t) = C x(t_f)\ee^{-a(t_f-t)}$，$u^*(t) = -bC x(t_f)\ee^{-a(t_f-t)}$。</li>
+                  <li><strong>回代状态方程并在 $[t, t_f]$ 上积分求 $x(t_f)$ 与 $x(t)$ 的关系</strong>：
+                    $$\dot{x} + ax = -b^2 C x(t_f)\ee^{-at_f}\ee^{at}$$
+                    两边同乘积分因子 $\ee^{at}$ 得 $\frac{\dd}{\dd t}\bigl(\ee^{at}x(t)\bigr) = -b^2 C x(t_f)\ee^{-at_f}\ee^{2at}$。从 $t$ 积分到 $t_f$（当 $a\ne 0$）：
+                    $$\ee^{at_f}x(t_f) - \ee^{at}x(t) = -b^2 C x(t_f)\ee^{-at_f}\cdot\frac{\ee^{2at_f}-\ee^{2at}}{2a}$$
+                    整理把含 $x(t_f)$ 的项移到左边：
+                    $$x(t_f)\ee^{at_f}\left[1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)\right] = \ee^{at}x(t) \implies x(t_f) = \frac{\ee^{-a(t_f-t)}}{1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)}x(t)$$
+                  </li>
+                  <li><strong>代回 $u^*(t) = -bC\ee^{-a(t_f-t)}x(t_f)$ 得最优状态反馈律</strong>：
+                    $$u^*(t) = -\frac{bC\,\ee^{-2a(t_f-t)}}{1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)}\,x(t) = -\frac{2abC}{2a\ee^{2a(t_f-t)} + b^2 C\bigl(\ee^{2a(t_f-t)}-1\bigr)}\,x(t)$$
+                    （特例：若 $a=0$，取极限 $a\to 0$ 得 $u^*(t) = -\dfrac{bC}{1+b^2 C(t_f-t)}x(t)$。）</li>
+                </ol>
+              </div></div>
+            </div>
+
+            <div class="widget demo">
+              <div class="widget-h demo-h"><span class="badge">交互实验 6</span><span>🎛 交互实验 6：双积分系统变分法最优控制轨线与最小能量实时求解器</span></div>
+              <div class="widget-b">
+                <p class="widget-note">实时体验<strong>作业 6-8 / 6-9 同款双积分连续系统变分法</strong>！试着修改初始位置 $x_1(0)$、初始速度 $x_2(0)$ 与终端时刻 $t_f$，观察最优控制律 $u^*(t)=c_1t-c_2$ 如何自动调整为一条直线，并把系统精准且最省能量地送回原点！</p>
+                <div id="mct-opt-lab"></div>
+              </div>
+            </div>
+
+            <!-- ==================== PART 5 (KNOW ONLY) ==================== -->
+            <div class="part-label">PART 5 · 大纲“了解”内容：动态规划法</div>
+            <div class="supp-block" data-title="五、动态规划法（Bellman 最优性原理与离散系统多步逆推）" data-src="课件 P79–P96 · 大纲要求：了解" data-pill="📌 大纲要求：了解">
+              <h3>5.1 Bellman 最优性原理与过河选桥逆推直觉</h3>
+              <p>动态规划（Dynamic Programming）是贝尔曼（Bellman）提出的多级决策优化方法，特别适合<strong>离散时间系统</strong>和<strong>图论最短路径</strong>问题。它的全部精髓就一句话：</p>
+              <div class="box def">
+                <div class="box-h"><span class="tag">Bellman 最优性原理</span><span>“最优路径的任何后半段，本身也一定是最优的！”</span><span class="src">课件 P80</span></div>
+                <p>无论前面经历了什么状态、做了什么决策，只要此刻站在某个中间状态，余下各步所构成的策略相对于“从当前状态出发到终点”的子问题来说，<strong>必定仍然是最优策略</strong>。</p>
+                <p><strong>因此解题永远是“从终点往起点倒着推（逆推法）”</strong>：把一个 $N$ 步耦合大难题，拆成 $N$ 个极其简单的单步极值问题！</p>
+              </div>
+
+              <div class="fig-grid">
+                <figure class="fig">
+                  <img src="../assets/figs/ch06/p081.png" alt="动态规划经典例题：过3条河选桥最短路" loading="lazy">
+                  <figcaption><strong>图 6.15：动态规划经典入门例——从 A 城过 3 条河到 B 城的最短路径</strong> <span class="src">课件 P81</span></figcaption>
+                </figure>
+                <figure class="fig">
+                  <img src="../assets/figs/ch06/p084.png" alt="从终点B逆推求各桥到B的最短距离" loading="lazy">
+                  <figcaption><strong>图 6.16：按最优性原理从终点 $B$ 逐段向前逆推（穷举需 24 次加法，逆推仅需 10 次！）</strong> <span class="src">课件 P84</span></figcaption>
+                </figure>
+              </div>
+              <div class="fig-explain">
+                <strong>手算验证过河选桥逆推（图 6.15–6.16）：</strong>
+                ① 倒数第 1 段：$J^*(P_3)=4,\; J^*(Q_3)=3$；
+                ② 倒数第 2 段：$J^*(P_2)=\min(1+4,\,1+3)=4$（走 $Q_3$），$J^*(Q_2)=\min(2+4,\,2+3)=5$（走 $Q_3$）；
+                ③ 倒数第 3 段：$J^*(P_1)=\min(6+4,\,6+5)=10$（走 $P_2$），$J^*(Q_1)=\min(4+4,\,7+5)=8$（走 $P_2$）；
+                ④ 第 1 段：$J^*(A)=\min(4+10,\,5+8)=13$（走 $Q_1$）。
+                顺着记录的箭头还原即得唯一最短路：$A \to Q_1 \to P_2 \to Q_3 \to B$，总里程 $5+4+1+3=13\text{ km}$！
+              </div>
+
+              <h3>5.2 离散系统动态规划递推方程（附作业 6-19 全解）</h3>
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p090.png" alt="离散系统动态规划数学模型与性能指标" loading="lazy">
+                <figcaption><strong>图 6.17：离散系统状态方程 $x(k+1)=f[x(k),u(k)]$ 与 $N$ 步性能泛函</strong> <span class="src">课件 P90</span></figcaption>
+              </figure>
+              <p>对于离散系统 $x(k+1)=f[x(k),u(k)]$ 与指标 $J = \Phi[x(N)] + \sum_{k=0}^{N-1} L[x(k),u(k)]$，定义“从第 $k$ 步状态 $x(k)$ 出发走到终点的最优剩余代价”为 $J^*_{N-k}[x(k)]$，则 Bellman 逆推公式为：</p>
+              $$J^*_{N-k}[x(k)] = \min_{u(k)\in U}\Bigl\{L[x(k), u(k)] + J^*_{N-k-1}\bigl[f(x(k), u(k))\bigr]\Bigr\},\qquad J^*_0[x(N)] = \Phi[x(N)]$$
+
+              <div class="qa hidden">
+                <div class="q">【动态规划实操 · 作业 6-19】已知离散系统 $x(k+1) = x(k) + u(k)$，$x(0)=10$。试用动态规划法求 $u(0),u(1),u(2)$ 使 $J = [x(3)-10]^2 + \sum_{k=0}^2 [x^2(k)+u^2(k)]$ 最小。</div>
+                <div class="a"><div class="a-body">
+                  <ol>
+                    <li><strong>最后一步（$k=2 \to 3$）</strong>：$J_1[x(2)] = \min_{u(2)}\bigl\{x^2(2)+u^2(2)+[x(2)+u(2)-10]^2\bigr\}$。
+                      对 $u(2)$ 求导令 0：$2u(2)+2[x(2)+u(2)-10]=0 \implies u^*(2) = 5 - \frac{1}{2}x(2)$。
+                      回代化简：$J_1^*[x(2)] = \frac{3}{2}x^2(2) - 10x(2) + 50$。</li>
+                    <li><strong>倒数第二步（$k=1 \to 2$）</strong>：$J_2[x(1)] = \min_{u(1)}\bigl\{x^2(1)+u^2(1)+J_1^*[x(1)+u(1)]\bigr\}$。
+                      对 $u(1)$ 求导令 0：$2u(1) + 3[x(1)+u(1)] - 10 = 0 \implies u^*(1) = 2 - \frac{3}{5}x(1)$。
+                      回代化简：$J_2^*[x(1)] = \frac{8}{5}x^2(1) - 4x(1) + 40$。</li>
+                    <li><strong>第一步（$k=0 \to 1$）</strong>：$J_3[x(0)] = \min_{u(0)}\bigl\{x^2(0)+u^2(0)+\frac{8}{5}[x(0)+u(0)]^2 - 4[x(0)+u(0)] + 40\bigr\}$。
+                      对 $u(0)$ 求导令 0：$2u(0) + \frac{16}{5}[x(0)+u(0)] - 4 = 0 \implies 13u(0) + 8x(0) - 10 = 0 \implies u^*(0) = \frac{10 - 8x(0)}{13}$。</li>
+                    <li><strong>由初态 $x(0)=10$ 正向递推得全部数值</strong>：
+                      <ul>
+                        <li>$u^*(0) = \dfrac{10-80}{13} = -\dfrac{70}{13} \approx -5.385,\quad x^*(1) = 10 - \dfrac{70}{13} = \dfrac{60}{13}$；</li>
+                        <li>$u^*(1) = 2 - \dfrac{3}{5}\cdot\dfrac{60}{13} = -\dfrac{10}{13} \approx -0.769,\quad x^*(2) = \dfrac{60}{13} - \dfrac{10}{13} = \dfrac{50}{13}$；</li>
+                        <li>$u^*(2) = 5 - \dfrac{1}{2}\cdot\dfrac{50}{13} = \dfrac{40}{13} \approx 3.077,\quad x^*(3) = \dfrac{90}{13}$；</li>
+                        <li>最小指标 $J^* = \dfrac{2400}{13} \approx 184.62$。</li>
+                      </ul>
+                    </li>
+                  </ol>
+                </div></div>
+              </div>
+            </div>
+
+            <!-- ==================== PART 6 (EXTENDED) ==================== -->
+            <div class="part-label">PART 6 · 扩展阅读：极小值原理与线性二次型最优控制（LQR）</div>
+            <div class="supp-block" data-title="六、Pontryagin 极小值原理与 Bang-Bang 时间最优控制" data-src="课件 P60–P77 · 非大纲掌握" data-pill="📌 扩展内容 · 非大纲掌握">
+              <p>经典变分法的最大局限是要求控制量 $u(t)$ <strong>无约束（属于开集）</strong>，这样才能用 $\frac{\partial H}{\partial u}=0$ 求极值。当工程中出现推力/电压限幅（如 $|u(t)|\le 1$）时，极值往往落在边界上（导数并不等于 0！）。前苏联数学家<strong>庞特里亚金（Pontryagin）</strong>把控制方程 $\frac{\partial H}{\partial u}=0$ 升级为全局最小条件：</p>
+              $$H(x^*, u^*, \lambda^*, t) = \min_{u\in U} H(x^*, u, \lambda^*, t)$$
+              <p>而正则方程（$\dot{x}=\frac{\partial H}{\partial\lambda},\;\dot{\lambda}=-\frac{\partial H}{\partial x}$）和三类横截条件与变分法完全一致！</p>
+
+              <div class="fig-grid">
+                <figure class="fig">
+                  <img src="../assets/figs/ch06/p062.png" alt="定理6.4 庞特里亚金极小值原理问题设定" loading="lazy">
+                  <figcaption><strong>图 6.18：定理 6.4——极小值原理解决控制受闭集约束 $u(t)\in U$ 的最优控制</strong> <span class="src">课件 P62</span></figcaption>
+                </figure>
+                <figure class="fig">
+                  <img src="../assets/figs/ch06/p074.png" alt="Bang-Bang 开关控制与最小时间控制" loading="lazy">
+                  <figcaption><strong>图 6.19：Bang-Bang（砰-砰）开关控制——最短时间控制一定“全油门加速、全刹车减速”！</strong> <span class="src">课件 P74</span></figcaption>
+                </figure>
+              </div>
+              <div class="fig-explain">
+                <strong>Bang-Bang 最小时间控制精髓（课件 P75–P77）：</strong>对线性系统 $\dot{x}=Ax+Bu$、$|u_i|\le 1$，取最短时间指标 $J=\int_0^{t_f} 1\,\dd t$，哈密顿函数 $H = 1 + \lambda^\top Ax + \lambda^\top Bu$。因为 $H$ 是关于 $u$ 的线性函数，要让 $H$ 在 $[-1,1]$ 上最小，必须把每个控制量推到边界：
+                $$u^*(t) = -\sign\bigl(B^\top \lambda(t)\bigr)$$
+                例如双积分系统 $\dot{x}_1=x_2,\;\dot{x}_2=u,\;|u|\le 1$，最优控制为 $u^*=-\sign(\lambda_2)$，最多只切换 1 次，开关曲线是抛物线 $x_1 = -\frac{1}{2}x_2|x_2|$（正半轴全力刹车 $u=-1$，撞上开关曲线立刻反推，精准停在原点！）。
+              </div>
+            </div>
+
+            <div class="supp-block" data-title="七、线性二次型最优调节器（LQR）与黎卡提（Riccati）方程" data-src="课件 P98–P112 · 非大纲掌握" data-pill="📌 扩展内容 · 非大纲掌握">
+              <p>对于线性系统 $\dot{x} = Ax + Bu$，取二次型指标 $J = \frac{1}{2}x^\top(t_f)Q_f x(t_f) + \frac{1}{2}\int_{t_0}^{t_f}(x^\top Q x + u^\top R u)\,\dd t$（其中 $Q_f\ge 0,\;Q\ge 0,\;R>0$），它正是<strong>情形 1（$t_f$ 给定、终态自由）连续变分法</strong>的直接应用！</p>
+              <figure class="fig">
+                <img src="../assets/figs/ch06/p102.png" alt="有限时间LQR直接套用变分法情形1框架" loading="lazy">
+                <figcaption><strong>图 6.20：LQR 本质上就是连续系统变分法（情形 1）在线性系统 + 二次型指标下的闭式解！</strong> <span class="src">课件 P102</span></figcaption>
+              </figure>
+              <ul>
+                <li>由 $H = \frac{1}{2}(x^\top Qx + u^\top Ru) + \lambda^\top(Ax+Bu)$ 及 $\frac{\partial H}{\partial u}=0$ 得：$u^*(t) = -R^{-1}B^\top \lambda(t)$；</li>
+                <li>令 $\lambda(t) = P(t)x(t)$（$P(t)$ 为对称半正定阵），代入正则方程消去 $\lambda$，得<strong>微分黎卡提（Riccati）方程</strong>：
+                  $$-\dot{P}(t) = A^\top P(t) + P(t)A - P(t)BR^{-1}B^\top P(t) + Q,\qquad P(t_f) = Q_f$$
+                  最优闭环反馈律为 $u^*(t) = -R^{-1}B^\top P(t)x(t)$；</li>
+                <li><strong>无限时间定常 LQR（$t_f\to\infty$）</strong>：$\dot{P}\to 0$，退化为<strong>代数黎卡提方程（ARE）</strong>：
+                  $$A^\top P + PA - PBR^{-1}B^\top P + Q = 0,\qquad u^*(t) = -R^{-1}B^\top P x(t) = -Kx(t)$$
+                  （如课件 P110–P112 双积分系统 $Q=\begin{pmatrix}1&b\\b&a\end{pmatrix}\;(a>b^2),\;R=1$，解 ARE 得正定对称解 $p_{12}=1,\; p_{22}=\sqrt{a+2},\; p_{11}=\sqrt{a+2}-b$，最优反馈 $u^*=-x_1-\sqrt{a+2}\,x_2$！）</li>
+              </ul>
+            </div>
+
+            <!-- ==================== RECAP ==================== -->
+            <div class="part-label">CHAPTER 06 RECAP · 考前 1 分钟速背卡片</div>
+            <h2>本章期末必背总结 <span class="mastery-badge">★ 必考 · 掌握</span></h2>
+            <div class="recap">
+              <div class="card">
+                <h4>1. 无约束变分（欧拉方程）</h4>
+                <p>$\frac{\partial L}{\partial x} - \frac{\dd}{\dd t}\left(\frac{\partial L}{\partial \dot{x}}\right)=0$；终端自由补 $\left.\frac{\partial L}{\partial\dot{x}}\right|_{t_f}=0$；有积分约束 $\int g\dd t=K$ 时构造 $L_a=L+\lambda g$（$\lambda$ 为常数）。</p>
+              </div>
+              <div class="card">
+                <h4>2. 有约束变分（哈密顿三大方程）</h4>
+                <p>$H = L + \lambda^\top f$；① $\dot{x}=f$；② $\dot{\lambda}=-\frac{\partial H}{\partial x}$；③ $\frac{\partial H}{\partial u}=0 \Rightarrow$ 解出 $u^*(\lambda)$ 回代积分。</p>
+              </div>
+              <div class="card">
+                <h4>3. 三类终端横截条件</h4>
+                <p>① $x(t_f)$ 自由 $\Rightarrow \lambda(t_f)=\frac{\partial\Phi}{\partial x}$；<br>② $x(t_f)$ 固定直接代值，受 $N=0$ 约束则 $\lambda(t_f)=\frac{\partial\Phi}{\partial x}+(\frac{\partial N}{\partial x})^\top\beta$；<br>③ $t_f$ 自由再加 $[H+\frac{\partial\Phi}{\partial t}+\beta^\top\frac{\partial N}{\partial t}]_{t_f}=0$。</p>
+              </div>
+              <div class="card">
+                <h4>4. 下一步必做：刷透全章作业！</h4>
+                <p>立刻前往 <a href="homework.html#ch06-hw">第 6 章作业全解（6-3 至 6-11 + 6-19/6-20）→</a> 亲手演算一遍，再看 <a href="exam-prep.html">期末 7 大题冲刺模板 →</a>！</p>
+              </div>
+            </div>
+
+            <div class="tldr">
+              <strong>第 6 章一句话通关：</strong>考纲只要求「掌握」连续系统变分法——牢记 <strong>$H = L + \lambda^\top f$、$\dot{\lambda}=-\partial H/\partial x$、$\partial H/\partial u=0$</strong>，再对照三类终端条件表准确写出横截条件（尤其别忘 $J=t_f+\int L\dd t$ 里 $H(t_f)+1=0$ 的那个 $+1$），期末第 6 章稳拿满分！
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
