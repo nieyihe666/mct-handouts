@@ -67,10 +67,31 @@
               <figcaption><strong>图 2：矩阵指数函数 $\ee^{At}$ 与 $\ee^{A(t-t_0)}$ 的无穷幂级数定义（对任意有限方阵 $A$ 和任意 $t\in\R$ 一致绝对收敛！）</strong> <span class="src">Ch02 P09</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 2）：</strong>用幂级数待定系数法（设 $x(t)=b_0 + b_1(t-t_0) + b_2(t-t_0)^2 + \dots$ 代入 $\dot{x}=Ax$ 逐项比较同幂系数），立得 $b_k = \frac{1}{k!}A^k b_0$，再代入初值 $b_0=x(t_0)$，便严格证明了齐次状态方程的唯一解正是：
+              <strong>逐图精讲（图 2 · 零基础 5 步手推：矩阵指数级数到底怎么冒出来的？）：</strong>以最常用的初始时刻 $t_0=0$ 为例，我们完全不靠猜，用最朴素的<strong>幂级数待定系数法</strong>一行一行推出来：
+              <ol>
+                <li><strong>第 1 步（假设解是一个向量幂级数）</strong>：设齐次方程 $\dot{x}(t) = A x(t)$ 的解可以展开成时间 $t$ 的幂级数：
+                  $$x(t) = c_0 + c_1 t + c_2 t^2 + c_3 t^3 + \dots + c_k t^k + \dots$$
+                  其中 $c_0, c_1, c_2, \dots \in \R^n$ 是待定的常向量。</li>
+                <li><strong>第 2 步（算出方程左边 $\dot{x}(t)$：逐项对 $t$ 求导）</strong>：
+                  $$\dot{x}(t) = c_1 + 2c_2 t + 3c_3 t^2 + \dots + k c_k t^{k-1} + \dots$$
+                </li>
+                <li><strong>第 3 步（算出方程右边 $A x(t)$：把常数矩阵 $A$ 逐项左乘进去）</strong>：
+                  $$A x(t) = A c_0 + A c_1 t + A c_2 t^2 + \dots + A c_{k-1} t^{k-1} + \dots$$
+                </li>
+                <li><strong>第 4 步（让左右两边同次幂 $t^0, t^1, t^2, \dots$ 的系数逐项相等！）</strong>：
+                  <ul>
+                    <li>对比 $t^0$ 项：$c_1 = A c_0$；</li>
+                    <li>对比 $t^1$ 项：$2c_2 = A c_1 = A(Ac_0) = A^2 c_0 \;\Longrightarrow\; c_2 = \dfrac{1}{2}A^2 c_0 = \dfrac{1}{2!}A^2 c_0$；</li>
+                    <li>对比 $t^2$ 项：$3c_3 = A c_2 = \dfrac{1}{2!}A^3 c_0 \;\Longrightarrow\; c_3 = \dfrac{1}{3\cdot 2!}A^3 c_0 = \dfrac{1}{3!}A^3 c_0$；</li>
+                    <li>依此类推，第 $k$ 项规律一目了然：$c_k = \dfrac{1}{k!}A^k c_0$！</li>
+                  </ul>
+                </li>
+                <li><strong>第 5 步（代初值定 $c_0$，并把最右边的 $x(0)$ 提成公因式！）</strong>：把 $t=0$ 代入第 1 步的级数，后面所有含 $t$ 的项全变成 $0$，立得 $c_0 = x(0)$。把全部 $c_k = \frac{1}{k!}A^k x(0)$ 代回 $x(t)$ 并从右边提出 $x(0)$（注意第一项 $x(0) = I\cdot x(0)$！）：
+                  $$\hlgreen{x(t) = \left(I + At + \frac{1}{2!}A^2 t^2 + \frac{1}{3!}A^3 t^3 + \dots + \frac{1}{k!}A^k t^k + \dots\right)x(0) = \ee^{At}x(0) = \Phi(t)x(0).}$$
+                </li>
+              </ol>
+              如果初始时刻不是 $0$ 而是一般的 $t_0$，把上面每处 $t$ 换成 $(t-t_0)$、$x(0)$ 换成 $x(t_0)$，立刻得到一般形式的唯一自由解：
               $$\hlpink{x(t) = \left(I + A(t-t_0) + \frac{1}{2!}A^2(t-t_0)^2 + \dots + \frac{1}{k!}A^k(t-t_0)^k + \dots\right)x(t_0) = \ee^{A(t-t_0)}x(t_0).}$$
-              特别地，当初始时刻取 $t_0=0$ 时，齐次方程的自由解简洁到令人拍案叫绝：
-              $$\hlgreen{x(t) = \ee^{At}x(0) = \Phi(t)x(0).}$$
             </div>
 
             <figure class="fig">
@@ -210,8 +231,16 @@
               <figcaption><strong>图 9：拉普拉斯变换法核心公式推导——对方程 $\dot{x}=Ax$ 取拉氏变换立刻得到 $(sI-A)^{-1}=\Lap[\ee^{At}]$！</strong> <span class="src">Ch02 P28</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 9）：</strong>因为 $\Lap[\dot{x}]=sX(s)-x(0)=AX(s)$，移项提取公因子得 $(sI-A)X(s)=x(0)$，左乘逆阵得 $X(s)=(sI-A)^{-1}x(0)$。两端取拉氏反变换，与时域自由解 $x(t)=\ee^{At}x(0)$ 一对比，立刻得到全书出镜率最高的公式之一：
-              $$\hlpink{\Phi(t) = \ee^{At} = \iLap\bigl[(sI - A)^{-1}\bigr] = \iLap\!\left[\frac{\adj(sI-A)}{\det(sI-A)}\right].}$$
+              <strong>逐图精讲（图 9 · 零基础逐行推导 + 2 阶求逆口诀）：</strong>
+              <ol>
+                <li>对 $\dot{x}(t) = A x(t)$ 两边取拉普拉斯变换（注意保留初值 $x(0)$！）：$sX(s) - x(0) = AX(s)$；</li>
+                <li>移项把含 $X(s)$ 的放左边、$x(0)$ 放右边：$sX(s) - AX(s) = x(0)$，补上单位阵 $I$ 提取公因式得 $(sI - A)X(s) = x(0)$；</li>
+                <li>两边左乘逆阵 $(sI-A)^{-1}$ 得 $X(s) = (sI - A)^{-1}x(0)$；再取拉氏反变换，得 $x(t) = \iLap\bigl[(sI-A)^{-1}\bigr]x(0)$；</li>
+                <li>与前面已经证明的时域自由解 $x(t) = \ee^{At}x(0)$ 对比，由于 $x(0)$ 任意，立刻得到全书出镜率最高的公式之一：
+                  $$\hlpink{\Phi(t) = \ee^{At} = \iLap\bigl[(sI - A)^{-1}\bigr] = \iLap\!\left[\frac{\adj(sI-A)}{\det(sI-A)}\right].}$$
+                </li>
+              </ol>
+              <p><strong>零基础必背 2 阶矩阵求逆口诀（“主对调、副变号、除以行列式”）：</strong>$\begin{pmatrix}a & b \\ c & d\end{pmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{pmatrix}d & -b \\ -c & a\end{pmatrix}$！</p>
               <strong>必背 6 对高频拉氏反变换：</strong>
               $$\iLap\!\left[\frac{1}{s}\right]=1,\quad \iLap\!\left[\frac{1}{s-a}\right]=\ee^{at},\quad \iLap\!\left[\frac{1}{(s-a)^2}\right]=t\ee^{at},\quad \iLap\!\left[\frac{1}{(s-a)^k}\right]=\frac{t^{k-1}}{(k-1)!}\ee^{at},$$
               $$\iLap\!\left[\frac{s-a}{(s-a)^2+\omega^2}\right]=\ee^{at}\cos\omega t,\qquad \iLap\!\left[\frac{\omega}{(s-a)^2+\omega^2}\right]=\ee^{at}\sin\omega t.$$
@@ -223,10 +252,18 @@
               <figcaption><strong>图 10：方法（3）对角化情形——当 $A$ 有 $n$ 个互异特征值时，$\ee^{At}=V\diag(\ee^{\lambda_1 t},\dots,\ee^{\lambda_n t})V^{-1}$</strong> <span class="src">Ch02 P29</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 10）与重根约当块公式（必背！）：</strong>若 $A$ 不能对角化，需化为约当标准形 $A = PJP^{-1}$（注意符号：$P^{-1}AP=J \iff A=PJP^{-1}$，所以 $\ee^{At} = \sum \frac{t^k}{k!} (PJP^{-1})^k = P\left(\sum \frac{t^k}{k!} J^k\right)P^{-1} = \hlblue{P\ee^{Jt}P^{-1}}$！千万别把 $P$ 和 $P^{-1}$ 写反了！）。
-              <br>把 $r\times r$ 约当块拆成 $J_i = \lambda_i I + N$（$N$ 是上次对角线全 $1$ 的幂零阵，满足 $N^r=0$ 且 $(\lambda_i I)N = N(\lambda_i I)$ 可交换！），于是 $\ee^{J_i t} = \ee^{\lambda_i t}\ee^{Nt} = \ee^{\lambda_i t}\left(I + Nt + \frac{t^2}{2!}N^2 + \dots + \frac{t^{r-1}}{(r-1)!}N^{r-1}\right)$，直接背下 2 阶与 3 阶约当块指数：
-              $$\exp\!\left(\begin{pmatrix}\lambda & 1 \\ 0 & \lambda\end{pmatrix}t\right) = \ee^{\lambda t}\begin{pmatrix}1 & t \\ 0 & 1\end{pmatrix}, \qquad
-                \exp\!\left(\begin{pmatrix}\lambda & 1 & 0 \\ 0 & \lambda & 1 \\ 0 & 0 & \lambda\end{pmatrix}t\right) = \ee^{\lambda t}\begin{pmatrix}1 & t & \frac{1}{2}t^2 \\ 0 & 1 & t \\ 0 & 0 & 1\end{pmatrix}!$$
+              <strong>逐图精讲（图 10）与重根约当块公式（零基础一步步看懂！）：</strong>
+              <ol>
+                <li><strong>为什么 $\ee^{At} = P\ee^{Jt}P^{-1}$？（注意顺序绝对不能反！）</strong>：设 $P^{-1}AP=J$（两边左乘 $P$、右乘 $P^{-1}$ 得 $A=PJP^{-1}$）。先算 $A^2 = (PJP^{-1})(PJP^{-1}) = PJ\underbrace{(P^{-1}P)}_{I}JP^{-1} = PJ^2 P^{-1}$——中间的 $P^{-1}P$ 像多米诺骨牌一样全部抵消！同理 $A^k = PJ^k P^{-1}$！代入级数定义，把左边的 $P$ 和右边的 $P^{-1}$ 统一提到求和号外面：
+                  $$\ee^{At} = \sum_{k=0}^\infty \frac{t^k}{k!} A^k = \sum_{k=0}^\infty \frac{t^k}{k!}(PJ^k P^{-1}) = P\left(\sum_{k=0}^\infty \frac{t^k}{k!} J^k\right)P^{-1} = \hlblue{P\ee^{Jt}P^{-1}}!$$
+                </li>
+                <li><strong>为什么 $2\times 2$ 约当块的指数里会冒出 $t\ee^{\lambda t}$？</strong>：把 $J_2 = \begin{pmatrix}\lambda & 1 \\ 0 & \lambda\end{pmatrix}$ 拆成两块之和 $J_2 = \lambda I + N$，其中 $N = \begin{pmatrix}0 & 1 \\ 0 & 0\end{pmatrix}$。因为数量阵 $\lambda I$ 与任意矩阵都满足交换律（$(\lambda I)N = N(\lambda I)$），由性质 6 可以直接拆指数：$\ee^{J_2 t} = \ee^{\lambda I t}\ee^{Nt} = \ee^{\lambda t}\ee^{Nt}$！再算 $N^2 = \begin{pmatrix}0&1\\0&0\end{pmatrix}\begin{pmatrix}0&1\\0&0\end{pmatrix} = \begin{pmatrix}0&0\\0&0\end{pmatrix} = 0$（从二次幂起全为 $0$！），所以无穷级数 $\ee^{Nt} = I + Nt + \frac{t^2}{2!}N^2 + \dots$ <strong>只剩前两项</strong>：
+                  $$\ee^{Nt} = I + Nt = \begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix} + \begin{pmatrix}0 & t \\ 0 & 0\end{pmatrix} = \begin{pmatrix}1 & t \\ 0 & 1\end{pmatrix}!$$
+                  同理 $3\times 3$ 约当块里 $N^3=0$，展开只剩前三项 $I + Nt + \frac{1}{2}t^2 N^2$！直接牢记 2 阶与 3 阶约当块指数公式：
+                  $$\exp\!\left(\begin{pmatrix}\lambda & 1 \\ 0 & \lambda\end{pmatrix}t\right) = \ee^{\lambda t}\begin{pmatrix}1 & t \\ 0 & 1\end{pmatrix}, \qquad
+                    \exp\!\left(\begin{pmatrix}\lambda & 1 & 0 \\ 0 & \lambda & 1 \\ 0 & 0 & \lambda\end{pmatrix}t\right) = \ee^{\lambda t}\begin{pmatrix}1 & t & \frac{1}{2}t^2 \\ 0 & 1 & t \\ 0 & 0 & 1\end{pmatrix}!$$
+                </li>
+              </ol>
             </div>
 
             <h3>方法（4）凯莱-哈密顿有限项展开法：$\ee^{At} = \sum_{k=0}^{n-1}\alpha_k(t)A^k$</h3>
@@ -235,15 +272,20 @@
               <figcaption><strong>图 11：方法（4）有限项展开法基石——凯莱-哈密顿定理 $f(A)=0$ 把无穷级数“折断”成只有 $n$ 项的多项式！</strong> <span class="src">Ch02 P34</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 11）：</strong>因为 $A^n = -a_{n-1}A^{n-1}-\dots-a_1 A - a_0 I$，所以一切 $A^k\;(k\ge n)$ 都能递归降次成 $I, A, \dots, A^{n-1}$ 的线性组合！因此无穷级数 $\ee^{At}$ 必然等于一个<strong>最高只到 $A^{n-1}$ 的有限多项式</strong>：
-              $$\hlpink{\ee^{At} = \alpha_0(t)I + \alpha_1(t)A + \alpha_2(t)A^2 + \dots + \alpha_{n-1}(t)A^{n-1}.}$$
-              怎么求标量系数函数 $\alpha_0(t), \dots, \alpha_{n-1}(t)$？构造对应的标量函数 $g(\lambda) = \alpha_0(t) + \alpha_1(t)\lambda + \dots + \alpha_{n-1}(t)\lambda^{n-1}$：
-              <ul>
-                <li><strong>情形 A（无重根，特征值 $\lambda_1,\dots,\lambda_n$ 互异）</strong>：直接把 $n$ 个特征值分别代入等式 $\ee^{\lambda_i t} = \alpha_0 + \alpha_1\lambda_i + \dots + \alpha_{n-1}\lambda_i^{n-1}\;(i=1,\dots,n)$，解 $n$ 元一次方程组即可！</li>
-                <li><strong>情形 B（有 $m$ 重特征根 $\lambda_i$）</strong>：光代入 $\lambda_i$ 只能给 1 个方程，还差 $m-1$ 个方程！怎么办？<strong>对等式 $\ee^{\lambda t} = \sum_{k=0}^{n-1}\alpha_k(t)\lambda^k$ 两边关于 $\lambda$ 连续求导 $1, 2, \dots, m-1$ 次</strong>，再把重根 $\lambda=\lambda_i$ 代进去：
+              <strong>逐图精讲（图 11 · 零基础彻底讲透 3 个“为什么”）：</strong>
+              <ol>
+                <li><strong>为什么无穷级数 $\ee^{At}$ 可以“折断”成只剩 $n$ 项？</strong>：以 $2$ 阶矩阵为例，特征多项式是 $f(\lambda)=\lambda^2+a_1\lambda+a_0$。<strong>凯莱-哈密顿定理</strong>说“矩阵自己代入自己的特征多项式必等于零矩阵”，即 $f(A)=A^2+a_1 A+a_0 I=0 \implies A^2 = -a_1 A - a_0 I$！于是 $A^3=A\cdot A^2$、$A^4$、直到 $A^{100}$ 统统都可以反复降次，最后全部合并成只含 $I$ 和 $A$ 的两项组合！推广到任意 $n$ 阶矩阵，无穷级数 $\ee^{At}$ 必然等于一个<strong>最高只到 $A^{n-1}$ 的有限多项式</strong>：
+                  $$\hlpink{\ee^{At} = \alpha_0(t)I + \alpha_1(t)A + \alpha_2(t)A^2 + \dots + \alpha_{n-1}(t)A^{n-1}.}$$
+                </li>
+                <li><strong>为什么把矩阵 $A$ 换成标量特征值 $\lambda_i$，系数 $\alpha_k(t)$ 完全不变？</strong>：在标量函数世界里，用多项式带余除法把 $\ee^{\lambda t}$ 除以 $n$ 次特征多项式 $f(\lambda)$，商记作 $q(\lambda)$，余式是一个最高 $n-1$ 次的多项式 $g(\lambda)=\alpha_0(t)+\alpha_1(t)\lambda+\dots+\alpha_{n-1}(t)\lambda^{n-1}$，满足恒等式：
+                  $$\ee^{\lambda t} = q(\lambda)f(\lambda) + g(\lambda).$$
+                  把 $\lambda$ 换成矩阵 $A$，因 $f(A)=0$ 得 $\ee^{At}=g(A)$；把 $\lambda$ 换成任意特征值 $\lambda_i$，因 $f(\lambda_i)=0$，商项同样归零，立得<strong>无重根时的 $n$ 个标量方程</strong>：
+                  $$\ee^{\lambda_i t} = \alpha_0(t) + \alpha_1(t)\lambda_i + \dots + \alpha_{n-1}(t)\lambda_i^{n-1} \qquad (i = 1, 2, \dots, n).$$
+                </li>
+                <li><strong>为什么遇到 $m$ 重特征根 $\lambda_i$ 时，必须对 $\lambda$ 求导 $1, 2, \dots, m-1$ 次？</strong>：如果 $\lambda_i$ 是 $m$ 重根，那么特征多项式含重因式 $(\lambda-\lambda_i)^m$，可写成 $f(\lambda)=(\lambda-\lambda_i)^m h(\lambda)$。由微积分重根性质，不仅 $f(\lambda_i)=0$，它的前 $m-1$ 阶导数在 $\lambda_i$ 处也<strong>全等于 $0$</strong>（$f'(\lambda_i)=\dots=f^{(m-1)}(\lambda_i)=0$）！因此，对恒等式 $\ee^{\lambda t} = q(\lambda)f(\lambda) + g(\lambda)$ 两边关于 $\lambda$ 连续求导 $1, 2, \dots, m-1$ 次，再代入 $\lambda=\lambda_i$，左边求导每次掉出一个因子 $t$，右边商项里的 $f$ 及其导数<strong>全部归零消失</strong>，恰好免费补齐缺少的 $m-1$ 个独立方程：
                   $$\left.\frac{\dd^r}{\dd\lambda^r}\bigl(\ee^{\lambda t}\bigr)\right|_{\lambda=\lambda_i} = t^r \ee^{\lambda_i t} = \left.\frac{\dd^r}{\dd\lambda^r}\left(\sum_{k=0}^{n-1}\alpha_k(t)\lambda^k\right)\right|_{\lambda=\lambda_i}\qquad (r = 0, 1, \dots, m-1).$$
                   <strong>防坑注意</strong>：是对<strong>特征值变量 $\lambda$</strong> 求导（把 $t$ 当常数！所以 $\frac{\dd}{\dd\lambda}(\ee^{\lambda t}) = t\ee^{\lambda t}$），千万别误对 $t$ 求导！</li>
-              </ul>
+              </ol>
             </div>
 
             <h3>经典课堂例 2.1（一题四解对比）与例 2.2（3 阶重根约当法 vs 有限项法）</h3>
@@ -266,11 +308,25 @@
               </figure>
             </div>
             <div class="fig-explain">
-              <strong>逐图精讲（图 12–15 · 例 2.1 一题四解精粹）：</strong>对于 $A=\begin{pmatrix}0&-3\\1&-4\end{pmatrix}$，特征方程 $\lambda^2+4\lambda+3=(\lambda+1)(\lambda+3)=0 \implies \lambda_1=-1,\;\lambda_2=-3$：
+              <strong>逐图精讲（图 12–15 · 例 2.1 一题多解零跳步精算）：</strong>已知 $A=\begin{pmatrix}0&-3\\1&-4\end{pmatrix}$，先算特征矩阵与特征值：
+              $$sI - A = \begin{pmatrix}s & 0 \\ 0 & s\end{pmatrix} - \begin{pmatrix}0 & -3 \\ 1 & -4\end{pmatrix} = \begin{pmatrix}s & 3 \\ -1 & s+4\end{pmatrix},$$
+              $$\det(\lambda I - A) = \lambda(\lambda+4) - 3(-1) = \lambda^2+4\lambda+3 = (\lambda+1)(\lambda+3) = 0 \implies \lambda_1=-1,\; \lambda_2=-3.$$
               <ul>
-                <li><strong>法二（拉氏法）</strong>：$(sI-A)^{-1} = \dfrac{1}{(s+1)(s+3)}\begin{pmatrix}s+4&-3\\1&s\end{pmatrix} = \dfrac{1}{2}\begin{pmatrix}\frac{3}{s+1}-\frac{1}{s+3} & \frac{-3}{s+1}+\frac{3}{s+3} \\ \frac{1}{s+1}-\frac{1}{s+3} & \frac{-1}{s+1}+\frac{3}{s+3}\end{pmatrix} \xrightarrow{\iLap} \dfrac{1}{2}\begin{pmatrix}3\ee^{-t}-\ee^{-3t} & -3\ee^{-t}+3\ee^{-3t} \\ \ee^{-t}-\ee^{-3t} & -\ee^{-t}+3\ee^{-3t}\end{pmatrix}$；</li>
-                <li><strong>法三（对角化法）</strong>：$\ee^{At} = V\diag(\ee^{-t},\ee^{-3t})V^{-1} = \begin{pmatrix}3&1\\1&1\end{pmatrix}\begin{pmatrix}\ee^{-t}&0\\0&\ee^{-3t}\end{pmatrix}\cdot\dfrac{1}{2}\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$，乘开得完全相同结果！</li>
-                <li><strong>法四（有限项展开法）</strong>：设 $\ee^{At}=\alpha_0 I + \alpha_1 A$，代入 $\lambda=-1,-3$ 得 $\begin{cases}\alpha_0-\alpha_1=\ee^{-t}\\\alpha_0-3\alpha_1=\ee^{-3t}\end{cases} \implies \alpha_1=\frac{1}{2}(\ee^{-t}-\ee^{-3t}),\;\alpha_0=\frac{1}{2}(3\ee^{-t}-\ee^{-3t})$，代入 $\alpha_0 I+\alpha_1 A$ 一秒验证完全一致！</li>
+                <li><strong>法二（拉氏法——逐项手算展示！）</strong>：
+                  <br>① 用 2 阶逆阵口诀“主对调、副变号、除以行列式”：$(sI-A)^{-1} = \dfrac{1}{(s+1)(s+3)}\begin{pmatrix}s+4 & -3 \\ 1 & s\end{pmatrix}$；
+                  <br>② 对 4 个分式逐一用“手遮法”做部分分式展开（例如 $(1,1)$ 元：$\dfrac{s+4}{(s+1)(s+3)} = \dfrac{K_1}{s+1}+\dfrac{K_2}{s+3}$，遮住 $s+1$ 代 $s=-1$ 得 $K_1=\frac{-1+4}{-1+3}=\frac{3}{2}$；遮住 $s+3$ 代 $s=-3$ 得 $K_2=\frac{-3+4}{-3+1}=-\frac{1}{2}$！其余三项同理）：
+                  $$(sI-A)^{-1} = \frac{1}{2}\begin{pmatrix}\frac{3}{s+1}-\frac{1}{s+3} & \frac{-3}{s+1}+\frac{3}{s+3} \\ \frac{1}{s+1}-\frac{1}{s+3} & \frac{-1}{s+1}+\frac{3}{s+3}\end{pmatrix} \xrightarrow{\iLap} \frac{1}{2}\begin{pmatrix}3\ee^{-t}-\ee^{-3t} & -3\ee^{-t}+3\ee^{-3t} \\ \ee^{-t}-\ee^{-3t} & -\ee^{-t}+3\ee^{-3t}\end{pmatrix};$$
+                </li>
+                <li><strong>法三（对角化法——完整特征向量与矩阵乘法！）</strong>：
+                  <br>① 对 $\lambda_1=-1$，解 $(-I-A)v_1=\begin{pmatrix}-1&3\\-1&3\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix}=0 \implies a=3b$，取 $v_1=\begin{pmatrix}3\\1\end{pmatrix}$；
+                  <br>② 对 $\lambda_2=-3$，解 $(-3I-A)v_2=\begin{pmatrix}-3&3\\-1&1\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix}=0 \implies a=b$，取 $v_2=\begin{pmatrix}1\\1\end{pmatrix}$；
+                  <br>③ 拼 $V=\begin{pmatrix}3&1\\1&1\end{pmatrix}$，由口诀算逆阵 $V^{-1}=\frac{1}{3\times 1-1\times 1}\begin{pmatrix}1&-1\\-1&3\end{pmatrix}=\frac{1}{2}\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$；
+                  <br>④ 依次相乘：
+                  $$\ee^{At} = V\begin{pmatrix}\ee^{-t}&0\\0&\ee^{-3t}\end{pmatrix}V^{-1} = \begin{pmatrix}3\ee^{-t}&\ee^{-3t}\\\ee^{-t}&\ee^{-3t}\end{pmatrix}\cdot\frac{1}{2}\begin{pmatrix}1&-1\\-1&3\end{pmatrix} = \frac{1}{2}\begin{pmatrix}3\ee^{-t}-\ee^{-3t} & -3\ee^{-t}+3\ee^{-3t} \\ \ee^{-t}-\ee^{-3t} & -\ee^{-t}+3\ee^{-3t}\end{pmatrix};$$
+                </li>
+                <li><strong>法四（有限项展开法——最快！）</strong>：设 $\ee^{At}=\alpha_0 I + \alpha_1 A$，把 $\lambda=-1,-3$ 代入 $\alpha_0+\alpha_1\lambda=\ee^{\lambda t}$ 得：
+                  $$\begin{cases}\alpha_0 - \alpha_1 = \ee^{-t} & \text{(①)} \\ \alpha_0 - 3\alpha_1 = \ee^{-3t} & \text{(②)}\end{cases}$$
+                  用 ① 减 ② 得 $2\alpha_1 = \ee^{-t}-\ee^{-3t} \implies \alpha_1 = \frac{1}{2}(\ee^{-t}-\ee^{-3t})$；代回 ① 得 $\alpha_0 = \ee^{-t}+\alpha_1 = \frac{1}{2}(3\ee^{-t}-\ee^{-3t})$。最后逐项拼回 $\alpha_0 I + \alpha_1 A = \begin{pmatrix}\alpha_0 & -3\alpha_1 \\ \alpha_1 & \alpha_0 - 4\alpha_1\end{pmatrix}$，例如 $(2,2)$ 元 $\alpha_0-4\alpha_1 = \frac{1}{2}(3\ee^{-t}-\ee^{-3t}) - \frac{4}{2}(\ee^{-t}-\ee^{-3t}) = \frac{1}{2}(-\ee^{-t}+3\ee^{-3t})$，与前面 100% 一致！</li>
               </ul>
             </div>
 
@@ -279,14 +335,27 @@
               <figcaption><strong>图 16：例 2.2（重根核心示范！）——$A=\begin{pmatrix}-1&1&0\\-4&3&0\\1&0&2\end{pmatrix}$ 特征值为 $\lambda_1=2,\;\lambda_2=\lambda_3=1$（二重且不可对角化！）</strong> <span class="src">Ch02 P50</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 16 · 重根必看！）：</strong>例 2.2 非常典型，演示了遇到重特征值 $\lambda_2=\lambda_3=1$ 时的两种做法：
+              <strong>逐图精讲（图 16 · 重根 3 阶零跳步演算！）：</strong>例 2.2 非常典型，演示了遇到重特征值 $\lambda_1=2,\;\lambda_2=\lambda_3=1$ 时的两种做法：
               <ol>
                 <li><strong>法一（约当标准形法）</strong>：求得 $J=\begin{pmatrix}2&0&0\\0&1&1\\0&0&1\end{pmatrix}$，变换阵 $P=\begin{pmatrix}0&1&0\\0&2&1\\1&-1&0\end{pmatrix}$（注意：也可按课件取 $P=\begin{pmatrix}0&2&-1\\0&4&0\\1&2&-1\end{pmatrix}$，两者满足同一关系 $AP=PJ$，算出的 $\ee^{At}=P\ee^{Jt}P^{-1}$ 唯一不变！），其中 $\ee^{Jt}=\begin{pmatrix}\ee^{2t}&0&0\\0&\ee^t&t\ee^t\\0&0&\ee^t\end{pmatrix}$；</li>
-                <li><strong>法二（凯莱-哈密顿重根求导法，强烈推荐！）</strong>：设 $\ee^{At}=\alpha_0 I + \alpha_1 A + \alpha_2 A^2$。代入 $\lambda=2$、$\lambda=1$，再对 $\lambda$ <strong>求导一次</strong>代入 $\lambda=1$，得 3 个独立方程：
-                  $$\begin{cases}\alpha_0 + 2\alpha_1 + 4\alpha_2 = \ee^{2t} \\ \alpha_0 + \alpha_1 + \alpha_2 = \ee^t \\ \alpha_1 + 2\alpha_2 = t\ee^t\end{cases} \implies \begin{cases}\alpha_2 = \ee^{2t} - (1+t)\ee^t \\ \alpha_1 = -2\ee^{2t} + (2+3t)\ee^t \\ \alpha_0 = \ee^{2t} - 2t\ee^t\end{cases}$$
-                  算 $A^2 = \begin{pmatrix}-3&2&0\\-8&5&0\\1&1&4\end{pmatrix}$，代入 $\alpha_0 I + \alpha_1 A + \alpha_2 A^2$，精确得到：
-                  $$\ee^{At} = \begin{pmatrix}(1-2t)\ee^t & t\ee^t & 0 \\ -4t\ee^t & (1+2t)\ee^t & 0 \\ (1+2t)\ee^t - \ee^{2t} & (-1-t)\ee^t + \ee^{2t} & \ee^{2t}\end{pmatrix}.$$
-                  （自检：$\Phi(0)=I_3$ ✓；$\dot{\Phi}(0)=\begin{pmatrix}-1&1&0\\-4&3&0\\1&0&2\end{pmatrix}=A$ ✓！）</li>
+                <li><strong>法二（凯莱-哈密顿重根求导法——零跳步演示每步消元！）</strong>：因为 $n=3$，设 $\ee^{At}=\alpha_0 I + \alpha_1 A + \alpha_2 A^2$，标量对应式为 $\alpha_0 + \alpha_1\lambda + \alpha_2\lambda^2 = \ee^{\lambda t}$。
+                  <ul>
+                    <li><strong>列 3 条方程</strong>：① 代 $\lambda=2$；② 代 $\lambda=1$；③ 两边先对 $\lambda$ 求导一次得 $\alpha_1 + 2\alpha_2\lambda = t\ee^{\lambda t}$，再代重根 $\lambda=1$：
+                      $$\begin{cases}\alpha_0 + 2\alpha_1 + 4\alpha_2 = \ee^{2t} & \text{(①)} \\ \alpha_0 + \alpha_1 + \alpha_2 = \ee^t & \text{(②)} \\ \alpha_1 + 2\alpha_2 = t\ee^t & \text{(③)}\end{cases}$$
+                    </li>
+                    <li><strong>逐行消元求解</strong>：
+                      <br>• ① 减 ② 消去 $\alpha_0$：$\alpha_1 + 3\alpha_2 = \ee^{2t} - \ee^t$；
+                      <br>• 再减去 ③ 消去 $\alpha_1$：$\alpha_2 = (\ee^{2t}-\ee^t) - t\ee^t = \ee^{2t} - (1+t)\ee^t$；
+                      <br>• 把 $\alpha_2$ 代回 ③：$\alpha_1 = t\ee^t - 2\alpha_2 = -2\ee^{2t} + (2+3t)\ee^t$；
+                      <br>• 把 $\alpha_1,\alpha_2$ 代回 ②：$\alpha_0 = \ee^t - \alpha_1 - \alpha_2 = \ee^{2t} - 2t\ee^t$！
+                    </li>
+                    <li><strong>算出 $A^2$ 并逐项组装 $\alpha_0 I + \alpha_1 A + \alpha_2 A^2$</strong>：
+                      $$A^2 = \begin{pmatrix}-1&1&0\\-4&3&0\\1&0&2\end{pmatrix}\begin{pmatrix}-1&1&0\\-4&3&0\\1&0&2\end{pmatrix} = \begin{pmatrix}-3&2&0\\-8&5&0\\1&1&4\end{pmatrix}.$$
+                      以 $(1,1)$ 元素为例演示加法：$\alpha_0(1)+\alpha_1(-1)+\alpha_2(-3) = (\ee^{2t}-2t\ee^t) - \bigl(-2\ee^{2t}+(2+3t)\ee^t\bigr) - 3\bigl(\ee^{2t}-(1+t)\ee^t\bigr) = (1+2-3)\ee^{2t} + (-2+3)\ee^t + (-2-3+3)t\ee^t = (1-2t)\ee^t$！对其余 8 个位置照样合并，精确得到：
+                      $$\ee^{At} = \begin{pmatrix}(1-2t)\ee^t & t\ee^t & 0 \\ -4t\ee^t & (1+2t)\ee^t & 0 \\ (1+2t)\ee^t - \ee^{2t} & (-1-t)\ee^t + \ee^{2t} & \ee^{2t}\end{pmatrix}.$$
+                      （自检：$\Phi(0)=I_3$ ✓；$\dot{\Phi}(0)=\begin{pmatrix}-1&1&0\\-4&3&0\\1&0&2\end{pmatrix}=A$ ✓！）</li>
+                  </ul>
+                </li>
               </ol>
             </div>
 
@@ -304,11 +373,27 @@
               <figcaption><strong>图 17：线性定常非齐次状态方程核心公式解——全响应 = 零输入响应（自由运动） + 零状态响应（强迫卷积）！</strong> <span class="src">Ch02 P63</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 17 · 3 行秒推积分因子法！）：</strong>把非齐次方程写成 $\dot{x}(t)-Ax(t)=Bu(t)$，两边同时左乘积分因子 $\ee^{-At}$：
-              $$\frac{\dd}{\dd t}\bigl(\ee^{-At}x(t)\bigr) = \ee^{-At}\dot{x}(t) - \ee^{-At}Ax(t) = \ee^{-At}Bu(t).$$
-              两边从 $t_0$ 积分到 $t$ 得 $\ee^{-At}x(t) - \ee^{-At_0}x(t_0) = \int_{t_0}^t \ee^{-A\tau}Bu(\tau)\dd\tau$，再两边左乘 $\ee^{At}$ 立刻得到必背大公式：
-              $$\hlpink{x(t) = \underbrace{\ee^{A(t-t_0)}x(t_0)}_{\text{零输入响应 } x_{zi}(t)} + \underbrace{\int_{t_0}^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau}_{\text{零状态响应 } x_{zs}(t)}.}$$
-              对应输出方程的全响应为：
+              <strong>逐图精讲（图 17 · 零基础 5 步手推非齐次解——彻底看懂积分因子法！）：</strong>
+              <ol>
+                <li><strong>第 1 步（移项）</strong>：把未知状态 $x(t)$ 全部移到等号左边，已知外力项留在右边：
+                  $$\dot{x}(t) - A x(t) = B u(t).$$
+                </li>
+                <li><strong>第 2 步（两边同时“左乘”积分因子 $\ee^{-At}$）</strong>：
+                  $$\ee^{-At}\dot{x}(t) - \ee^{-At}A x(t) = \ee^{-At}B u(t).$$
+                </li>
+                <li><strong>第 3 步（认出左边正好是高数的“乘积求导法则” $(uv)' = u'v + uv'$！）</strong>：由前面性质 4，对 $\ee^{-At}$ 求导得 $\frac{\dd}{\dd t}(\ee^{-At}) = -A\ee^{-At} = -\ee^{-At}A$。因此对乘积 $\ee^{-At}x(t)$ 求导，恰好等于：
+                  $$\frac{\dd}{\dd t}\bigl(\ee^{-At}x(t)\bigr) = \underbrace{\bigl(-\ee^{-At}A\bigr)}_{(\ee^{-At})'}x(t) + \ee^{-At}\dot{x}(t) = \ee^{-At}\dot{x}(t) - \ee^{-At}A x(t)!$$
+                  它和第 2 步的等式左边<strong>分毫不差</strong>！于是整个微分方程被合并成了一行最简单的求导等式：
+                  $$\frac{\dd}{\dd t}\bigl(\ee^{-At}x(t)\bigr) = \ee^{-At}B u(t).$$
+                </li>
+                <li><strong>第 4 步（两边从 $t_0$ 到 $t$ 做定积分）</strong>：为了不让积分变量和上限 $t$ 撞名，把积分哑变量改写成 $\tau$。左边用牛顿-莱布尼茨公式（上限值减下限值）：
+                  $$\left.\ee^{-A\tau}x(\tau)\right|_{\tau=t_0}^{\tau=t} = \ee^{-At}x(t) - \ee^{-At_0}x(t_0) = \int_{t_0}^t \ee^{-A\tau}Bu(\tau)\,\dd\tau.$$
+                </li>
+                <li><strong>第 5 步（移项 + 两边同时左乘 $\ee^{At}$ 消掉左边的 $\ee^{-At}$）</strong>：先把 $-\ee^{-At_0}x(t_0)$ 移到右边，再两边同左乘 $\ee^{At}$（利用 $\ee^{At}\ee^{-At}=I$、$\ee^{At}\ee^{-At_0}=\ee^{A(t-t_0)}$，以及与积分变量 $\tau$ 无关的 $\ee^{At}$ 可以搬进积分号里合并成 $\ee^{At}\ee^{-A\tau}=\ee^{A(t-\tau)}$！），立刻诞生全书必背大公式：
+                  $$\hlpink{x(t) = \underbrace{\ee^{A(t-t_0)}x(t_0)}_{\text{零输入响应 } x_{zi}(t)} + \underbrace{\int_{t_0}^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau}_{\text{零状态响应 } x_{zs}(t)}.}$$
+                </li>
+              </ol>
+              最后直接代入纯代数输出方程 $y(t)=Cx(t)+Du(t)$，即得输出全响应：
               $$\hlgreen{y(t) = Cx(t) + Du(t) = C\ee^{A(t-t_0)}x(t_0) + C\int_{t_0}^t \ee^{A(t-\tau)}Bu(\tau)\dd\tau + Du(t).}$$
             </div>
 

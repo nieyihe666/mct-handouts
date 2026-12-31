@@ -103,9 +103,31 @@
               <figcaption><strong>图 4：例 1 弹簧-质量系统（2 阶）——选位移 $x_1=x$、速度 $x_2=\dot{x}$，注意当输出为“小球合力”时出现 $D=1\ne 0$！</strong> <span class="src">Ch01 P16</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 4）：</strong>这是一个极容易忽略细节的入门例题！物理方程为 $m\ddot{x}+kx=F(t)$，取 $x_1=x,\; x_2=\dot{x}$，输入 $u=F(t)$，立刻得状态方程：
-              $$\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2\end{pmatrix} = \begin{pmatrix}0 & 1 \\ -k/m & 0\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \begin{pmatrix}0 \\ 1/m\end{pmatrix} F(t).$$
-              精彩之处在输出：本题指定输出 $y$ 为<strong>小球所受合力</strong> $y = F(t) - kx = -k x_1 + 0\cdot x_2 + 1\cdot F(t)$，所以 $C=[-k,\;0],\; \hlpink{D=1 \ne 0}$！因为外力 $F(t)$ 瞬时直接改变合力，不需要经过积分器延时！
+              <strong>逐图精讲（图 4 · 零基础 5 步拆解，手把手教你把物理图变成矩阵！）：</strong>
+              <ol>
+                <li><strong>第 1 步（受力分析 $\to$ 列物理方程）</strong>：设小球从弹簧自然原长位置向右移动了位移 $x$。此时小球在水平方向一共受两个力：① 向右的外推力 $+F(t)$；② 弹簧被拉长后往回拉的弹力（胡克定律，方向向左所以带负号）$-kx$。两力叠加，小球所受<strong>合力</strong>为：
+                  $$F_{\text{合}} = F(t) - kx.$$
+                  根据物理中的<strong>牛顿第二定律</strong> $F_{\text{合}} = ma$，而加速度 $a$ 就是位移 $x$ 对时间的二阶导数 $a = \ddot{x}$，代入立刻得 $F(t) - kx = m\ddot{x}$，把 $-kx$ 移到左边就是经典二阶微分方程：
+                  $$m\ddot{x} + kx = F(t).$$
+                </li>
+                <li><strong>第 2 步（为什么要设 $x_1=x,\; x_2=\dot{x}$ 降阶？）</strong>：状态方程有一条死规矩——<strong>等号左边只允许出现“一阶导数” $\dot{x}_i$，严禁出现二阶导数 $\ddot{x}$！</strong> 怎么消灭 $\ddot{x}$？给位移起名 $x_1 = x$，再给速度 $\dot{x}$ 起个新名字 $x_2 = \dot{x}$！这样一来，$\dot{x}_1$ 就是 $\dot{x}$（正好等于 $x_2$），而二阶导数 $\ddot{x} = \frac{\dd}{\dd t}(\dot{x})$ 就自动降级成了一阶导数 $\dot{x}_2$！同时记外推力输入为 $u = F(t)$。</li>
+                <li><strong>第 3 步（写出两条一阶标量方程，并把缺项用 $0$ 补齐！）</strong>：
+                  <ul>
+                    <li><strong>第 1 条方程</strong>（直接来自命名关系 $\dot{x}_1 = \dot{x} = x_2$，补齐缺掉的 $x_1$ 和 $u$）：
+                      $$\dot{x}_1 = \mathbf{0}\cdot x_1 + \mathbf{1}\cdot x_2 + \mathbf{0}\cdot u;$$
+                    </li>
+                    <li><strong>第 2 条方程</strong>（把第 1 步的 $m\ddot{x} = -kx + F(t)$ 两边同除以 $m$，孤立出 $\ddot{x} = -\frac{k}{m}x + \frac{1}{m}F(t)$，再把 $x=x_1,\; \ddot{x}=\dot{x}_2,\; F(t)=u$ 全部替换进去，并补齐缺掉的 $0\cdot x_2$）：
+                      $$\dot{x}_2 = \mathbf{\left(-\frac{k}{m}\right)}\cdot x_1 + \mathbf{0}\cdot x_2 + \mathbf{\left(\frac{1}{m}\right)}\cdot u.$$
+                    </li>
+                  </ul>
+                </li>
+                <li><strong>第 4 步（把标量系数按“行”抄进矩阵 $A, B$）</strong>：对照矩阵“行乘列”的乘法规则，每一条方程里 $(x_1, x_2)$ 前面的两个系数就是 $A$ 的一行，$u$ 前面的系数就是列向量 $B$ 的同一行：
+                  $$\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2\end{pmatrix} = \underbrace{\begin{pmatrix}0 & 1 \\ -k/m & 0\end{pmatrix}}_{A}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \underbrace{\begin{pmatrix}0 \\ 1/m\end{pmatrix}}_{B} u \qquad \Bigl(\text{验算第 2 行：}\dot{x}_2 = -\tfrac{k}{m}x_1 + 0\cdot x_2 + \tfrac{1}{m}u\text{ ✓！}\Bigr).$$
+                </li>
+                <li><strong>第 5 步（列输出方程 $C, D$——为什么这里 $D = 1 \ne 0$？）</strong>：本题指定输出 $y$ 为<strong>小球所受合力</strong>。注意<strong>不能</strong>写成 $y = m\ddot{x} = m\dot{x}_2$（输出方程右边严禁出现导数！），而要直接抄第 1 步已经写好的合力代数式 $y = F_{\text{合}} = F(t) - kx$，把 $x=x_1,\; F(t)=u$ 代入并补齐 $0\cdot x_2$：
+                  $$y = \mathbf{(-k)}\cdot x_1 + \mathbf{0}\cdot x_2 + \mathbf{1}\cdot u = \underbrace{\begin{pmatrix}-k & 0\end{pmatrix}}_{C}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \underbrace{1}_{D}\, u.$$
+                  因为外力 $F(t)$ 只要一变化，合力就会<strong>瞬时同步改变</strong>（不经过积分器延时），所以这里出现了非零直接前馈项 $\hlpink{D=1 \ne 0}$！（对比：如果题目改问输出为小球位移 $y=x=x_1$，则 $y=1\cdot x_1+0\cdot x_2+0\cdot u$，此时 $C=[1,\;0],\; D=0$。）</li>
+              </ol>
             </div>
 
             <figure class="fig">
@@ -121,19 +143,34 @@
               <figcaption><strong>图 6：例 2 典型 RLC 混合电路（期末电路建模最高频原型！）——电感 $L$ 串联，电容 $C$ 与电阻 $R$ 并联</strong> <span class="src">Ch01 P21</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 6）：</strong>这是最经典的电路建模范例（与必做作业 1-2 高度类似！）。输入为电压源 $u=e(t)$，输出为 $y_1=u_L,\; y_2=i_C$（双输出！）。
+              <strong>逐图精讲（图 6 · 零基础电路建模 5 步拆解，必会！）：</strong>这是最经典的电路建模范例（与必做作业 1-2 高度类似！）。输入为电压源 $u=e(t)$，双输出为 $y_1=u_L,\; y_2=i_C$。
+              <p><strong>前置 3 条电路基本公式（零基础先记牢这 3 句，电路题通杀！）：</strong>① 电阻欧姆定律 $u_R = R i_R \iff i_R = \frac{u_R}{R}$；② 电容伏安关系 $i_C = C\frac{\dd u_C}{\dd t}$（想写 $\dot{u}_C$，就要想办法找 $i_C$！）；③ 电感伏安关系 $u_L = L\frac{\dd i_L}{\dd t}$（想写 $\dot{i}_L$，就要想办法找 $u_L$！）。</p>
               <ol>
-                <li><strong>找储能元件</strong>：1 个电容 $C$、1 个电感 $L$ $\implies$ 2 阶系统！令 $x_1 = u_C,\; x_2 = i_L$。</li>
-                <li><strong>列 KCL 与 KVL</strong>：
+                <li><strong>第 1 步（数储能元件 $\to$ 定状态变量）</strong>：图里有 1 个电容 $C$、1 个电感 $L$（电阻 $R$ 只发热不储能），共 2 个储能元件 $\implies$ 2 阶系统！令 $x_1 = u_C$（电容电压），$x_2 = i_L$（电感电流），输入 $u = e(t)$。目标：把 $\dot{x}_1 = \frac{\dd u_C}{\dd t}$ 和 $\dot{x}_2 = \frac{\dd i_L}{\dd t}$ 单独孤立在等号左边，右边<strong>只能留 $x_1, x_2, u$</strong>，其余中间变量全部消掉！</li>
+                <li><strong>第 2 步（列第 1 条状态方程：找 $i_C$ 并消去非状态量 $i_R$）</strong>：
                   <ul>
-                    <li>右半边节点 KCL：$i_C = i_L - i_R = i_L - \frac{u_C}{R}$，又 $i_C = C\frac{\dd u_C}{\dd t} \implies \dot{x}_1 = -\frac{1}{RC}x_1 + \frac{1}{C}x_2$；</li>
-                    <li>外回路 KVL：$u_L = e(t) - u_C$，又 $u_L = L\frac{\dd i_L}{\dd t} \implies \dot{x}_2 = -\frac{1}{L}x_1 + \frac{1}{L}u$。</li>
+                    <li>由电容公式 $C\frac{\dd u_C}{\dd t} = i_C$，我们要把 $i_C$ 表达出来。观察右侧并联节点：从电感 $L$ 流过来的电流 $i_L$ 在节点处分成两路流向电容 $C$ 和电阻 $R$，由 <strong>KCL（流入电流 = 流出电流）</strong>得：$i_L = i_C + i_R \implies i_C = i_L - i_R$；</li>
+                    <li>式子里的 $i_R$ 既不是状态也不是输入，必须消掉！因为电阻 $R$ 与电容 $C$ <strong>并联</strong>，它们两端电压完全相等（$u_R = u_C = x_1$），由欧姆定律得 $i_R = \frac{u_R}{R} = \frac{u_C}{R} = \frac{1}{R}x_1$；</li>
+                    <li>代回得 $C\dot{x}_1 = i_C = x_2 - \frac{1}{R}x_1$，两边同除以 $C$，再按 $(x_1, x_2, u)$ 顺序排好并补 $0$：
+                      $$\dot{x}_1 = \left(-\frac{1}{RC}\right)x_1 + \left(\frac{1}{C}\right)x_2 + 0\cdot u.$$
+                    </li>
                   </ul>
                 </li>
-                <li><strong>列输出方程</strong>：$y_1 = u_L = -x_1 + u$，$y_2 = i_C = -\frac{1}{R}x_1 + x_2$。</li>
+                <li><strong>第 3 步（列第 2 条状态方程：找 $u_L$ 列外回路 KVL）</strong>：
+                  <ul>
+                    <li>由电感公式 $L\frac{\dd i_L}{\dd t} = u_L$，我们要把 $u_L$ 表达出来。沿着“电源 $e(t) \to$ 电感 $L \to$ 电容 $C$”的闭合大回路列 <strong>KVL（电源升压 = 元件降压之和）</strong>：$e(t) = u_L + u_C \implies u_L = e(t) - u_C = -x_1 + u$；</li>
+                    <li>代入 $L\dot{x}_2 = u_L = -x_1 + u$，两边同除以 $L$ 并补齐缺掉的 $0\cdot x_2$：
+                      $$\dot{x}_2 = \left(-\frac{1}{L}\right)x_1 + 0\cdot x_2 + \left(\frac{1}{L}\right)u.$$
+                    </li>
+                  </ul>
+                </li>
+                <li><strong>第 4 步（列双输出方程 $y_1=u_L,\; y_2=i_C$）</strong>：千万别写 $y_1=L\dot{x}_2$ 或 $y_2=C\dot{x}_1$（输出方程严禁出现导数！），直接把第 2、3 步已经化简好的纯代数式抄过来并补 $0$：
+                  $$y_1 = u_L = (-1)\cdot x_1 + 0\cdot x_2 + 1\cdot u, \qquad y_2 = i_C = \left(-\frac{1}{R}\right)x_1 + 1\cdot x_2 + 0\cdot u.$$
+                </li>
+                <li><strong>第 5 步（逐行抄系数封装成矩阵 $A, B, C, D$）</strong>：
+                  $$\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2\end{pmatrix} = \begin{pmatrix}-\frac{1}{RC} & \frac{1}{C} \\ -\frac{1}{L} & 0\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \begin{pmatrix}0 \\ \frac{1}{L}\end{pmatrix}u, \qquad \begin{pmatrix}y_1 \\ y_2\end{pmatrix} = \begin{pmatrix}-1 & 0 \\ -\frac{1}{R} & 1\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \begin{pmatrix}1 \\ 0\end{pmatrix}u.$$
+                </li>
               </ol>
-              整理成矩阵：
-              $$\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2\end{pmatrix} = \begin{pmatrix}-\frac{1}{RC} & \frac{1}{C} \\ -\frac{1}{L} & 0\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \begin{pmatrix}0 \\ \frac{1}{L}\end{pmatrix}u, \qquad \begin{pmatrix}y_1 \\ y_2\end{pmatrix} = \begin{pmatrix}-1 & 0 \\ -\frac{1}{R} & 1\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \begin{pmatrix}1 \\ 0\end{pmatrix}u.$$
             </div>
 
             <figure class="fig">
@@ -141,13 +178,29 @@
               <figcaption><strong>图 7：例 3 他励直流电机系统（3 阶机电耦合）——3 个状态：转角 $\theta$、角速度 $\omega$、电枢电流 $i_a$</strong> <span class="src">Ch01 P29</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 7）：</strong>直流电机是电和机耦合的经典教材例题：输入电枢电压 $u$，输出转角 $\theta$。励磁电流 $i_f=\text{const}$，共有 3 个独立状态：$x_1=\theta,\; x_2=\omega=\dot{\theta},\; x_3=i_a$（电枢电感 $L_a$ 储能！）：
-              <ul>
-                <li>运动学：$\dot{\theta} = \omega \implies \dot{x}_1 = x_2$；</li>
-                <li>机械转矩平衡（电磁转矩 $M_r=C_m i_a$ 克服惯性 $J\dot{\omega}$ 与粘性摩擦 $f\omega$）：$J\dot{\omega}+f\omega = C_m i_a \implies \dot{x}_2 = -\frac{f}{J}x_2 + \frac{C_m}{J}x_3$；</li>
-                <li>电枢电压平衡（反电动势 $E=C_e\omega$）：$L_a\frac{\dd i_a}{\dd t}+R_a i_a + C_e\omega = u \implies \dot{x}_3 = -\frac{C_e}{L_a}x_2 - \frac{R_a}{L_a}x_3 + \frac{1}{L_a}u$。</li>
-              </ul>
-              于是 $A=\begin{pmatrix}0&1&0\\0&-f/J&C_m/J\\0&-C_e/L_a&-R_a/L_a\end{pmatrix},\; B=\begin{pmatrix}0\\0\\1/L_a\end{pmatrix},\; C=\begin{pmatrix}1&0&0\end{pmatrix},\; D=0$！
+              <strong>逐图精讲（图 7 · 零基础 4 步拆解“电—机耦合”建模）：</strong>直流电机的工作链条非常直观：外加电压 $u$ 在电枢绕组里产生电流 $i_a$ $\to$ 通电导体在磁场中受电磁转矩 $M_r$ 推动转子加速旋转 $\to$ 转子旋转切割磁感线又产生反电动势 $E$ 反向抵消一部分电压。输入为电枢电压 $u$，输出为转子转角 $y=\theta$。
+              <ol>
+                <li><strong>第 1 步（选 3 个独立状态变量）</strong>：机械转动部分需要转角和角速度（2 个量：$x_1 = \theta,\; x_2 = \omega = \dot{\theta}$）；电路部分因为电枢绕组有自感 $L_a$ 储能，再选电枢电流 $x_3 = i_a$，一共 <strong>3 阶系统</strong>！</li>
+                <li><strong>第 2 步（逐条列 3 个物理定律，每条左边只留一个 $\dot{x}_i$）</strong>：
+                  <ul>
+                    <li><strong>① 运动学定义</strong>（角速度就是角位移对时间的导数）：$\dot{\theta} = \omega$，补齐 $0$ 系数得：
+                      $$\dot{x}_1 = 0\cdot x_1 + 1\cdot x_2 + 0\cdot x_3 + 0\cdot u;$$
+                    </li>
+                    <li><strong>② 机械转矩平衡（转动版牛顿第二定律 $J\dot{\omega} = \text{合转矩}$）</strong>：励磁电流 $i_f$ 恒定时，电磁转矩正比于电枢电流 $M_r = C_m i_a$（有的教材记作 $T_m = K_t i_a$），转子转动受粘性摩擦阻力矩 $f\omega$ 阻碍，故合转矩方程为 $J\dot{\omega} = M_r - f\omega \implies J\dot{\omega} + f\omega = C_m i_a$。把 $J\dot{\omega}$ 留在左边，两边同除以转动惯量 $J$ 并代换 $x_2=\omega,\; x_3=i_a$：
+                      $$\dot{x}_2 = 0\cdot x_1 + \left(-\frac{f}{J}\right)x_2 + \left(\frac{C_m}{J}\right)x_3 + 0\cdot u;$$
+                    </li>
+                    <li><strong>③ 电枢电路 KVL（电压平衡）</strong>：电源电压 $u$ 要同时克服三项压降——电枢电阻压降 $R_a i_a$、电感自感压降 $L_a\frac{\dd i_a}{\dd t}$、以及转子切割磁感线产生的反电动势 $E = C_e\omega$（有的教材记作 $e_b = K_e\omega$）：
+                      $$u = R_a i_a + L_a\frac{\dd i_a}{\dd t} + C_e\omega.$$
+                      把含导数的 $L_a\dot{i}_a$ 单独留在左边，其余移到右边得 $L_a\dot{i}_a = -C_e\omega - R_a i_a + u$，两边同除以 $L_a$ 并代换 $x_2=\omega,\; x_3=i_a$：
+                      $$\dot{x}_3 = 0\cdot x_1 + \left(-\frac{C_e}{L_a}\right)x_2 + \left(-\frac{R_a}{L_a}\right)x_3 + \left(\frac{1}{L_a}\right)u.$$
+                    </li>
+                  </ul>
+                </li>
+                <li><strong>第 3 步（写输出方程）</strong>：输出是转角 $y = \theta = 1\cdot x_1 + 0\cdot x_2 + 0\cdot x_3 + 0\cdot u$。</li>
+                <li><strong>第 4 步（按行抄系数封装成 $3\times 3$ 矩阵）</strong>：
+                  $$A=\begin{pmatrix}0&1&0\\0&-f/J&C_m/J\\0&-C_e/L_a&-R_a/L_a\end{pmatrix},\qquad B=\begin{pmatrix}0\\0\\1/L_a\end{pmatrix},\qquad C=\begin{pmatrix}1&0&0\end{pmatrix},\qquad D=0.$$
+                </li>
+              </ol>
             </div>
 
             <figure class="fig">
@@ -163,10 +216,38 @@
               <figcaption><strong>图 9：例 4 单倒立摆小车系统（4 阶）——小车质量 $M$ 位移 $x$，摆杆长 $2l$ 质量 $m$ 倾角 $\theta$，在竖直平衡点 $\theta\approx 0$ 处线性化</strong> <span class="src">Ch01 P39</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 9）：</strong>水平质心运动与力矩平衡给出两条强非线性方程：$(M+m)\ddot{x}+ml\ddot{\theta}\cos\theta - ml\dot{\theta}^2\sin\theta = u$ 以及 $\ddot{x}\cos\theta + l\ddot{\theta} - l\dot{\theta}^2\sin\theta\cos\theta = g\sin\theta$（按课件将质量集中于杆端 $l$ 的简化模型）。在竖直向上平衡点附近做小角度近似 $\theta\approx 0 \implies \sin\theta\approx\theta,\;\cos\theta\approx 1,\;\dot{\theta}^2\approx 0$，联立解出两个二阶导数：
-              $$\ddot{x} = -\frac{mg}{M}\theta + \frac{1}{M}u, \qquad \ddot{\theta} = \frac{(M+m)g}{Ml}\theta - \frac{1}{Ml}u.$$
-              选 4 个状态变量 $x_1=x,\; x_2=\dot{x},\; x_3=\theta,\; x_4=\dot{\theta}$，立刻写出 4 阶线性化状态矩阵：
-              $$A = \begin{pmatrix}0 & 1 & 0 & 0 \\ 0 & 0 & -\frac{mg}{M} & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & \frac{(M+m)g}{Ml} & 0\end{pmatrix},\quad B = \begin{pmatrix}0 \\ \frac{1}{M} \\ 0 \\ -\frac{1}{Ml}\end{pmatrix},\quad C = \begin{pmatrix}1 & 0 & 0 & 0\end{pmatrix}.$$
+              <strong>逐图精讲（图 9 · 零基础 5 步拆解倒立摆：从几何受力 $\to$ 小角度线性化 $\to$ 消元拼 4 阶矩阵！）：</strong>
+              <ol>
+                <li><strong>第 1 步（写出摆球质心坐标并求二阶导数）</strong>：按课件将摆杆质量 $m$ 简化集中于杆端质心（距小车铰链长度为 $l$）。当小车位移为 $x$、摆杆偏离竖直向上角度为 $\theta$ 时，由直角三角形几何关系，摆球水平坐标为 $x_p = x + l\sin\theta$。用复合函数求导法则对时间 $t$ 求两次导：
+                  $$\dot{x}_p = \dot{x} + l\dot{\theta}\cos\theta, \qquad \ddot{x}_p = \ddot{x} + l\ddot{\theta}\cos\theta - l\dot{\theta}^2\sin\theta.$$
+                </li>
+                <li><strong>第 2 步（列两条力学平衡方程）</strong>：
+                  <ul>
+                    <li><strong>① 整体水平方向受力平衡（牛顿第二定律）</strong>：把“小车 + 摆杆”看作一个整体，铰链内力成对抵消，水平方向唯一外力就是推力 $u$，故 $M\ddot{x} + m\ddot{x}_p = u$，代入 $\ddot{x}_p$ 得：
+                      $$(M+m)\ddot{x} + ml\ddot{\theta}\cos\theta - ml\dot{\theta}^2\sin\theta = u;$$
+                    </li>
+                    <li><strong>② 摆杆绕铰链转动的力矩平衡</strong>：垂直于摆杆的切线方向上，重力 $mg$ 沿倾倒方向的切向分力为 $mg\sin\theta$，平衡小车水平加速度的切向投影 $\ddot{x}\cos\theta$ 与摆球绕轴切向加速度 $l\ddot{\theta}$（按课件集中质量简化模型）：
+                      $$\ddot{x}\cos\theta + l\ddot{\theta} - l\dot{\theta}^2\sin\theta\cos\theta = g\sin\theta.$$
+                    </li>
+                  </ul>
+                </li>
+                <li><strong>第 3 步（在竖直平衡点 $\theta \approx 0$ 附近做小角度线性化）</strong>：上面两条方程含 $\sin\theta,\;\cos\theta,\;\dot{\theta}^2$，属于非线性方程，没法直接写成 $\dot{x}=Ax+Bu$！控制目标是把摆杆稳在竖直向上位置（$\theta\approx 0,\;\dot{\theta}\approx 0$），代入一阶小角度近似 $\sin\theta\approx\theta,\;\cos\theta\approx 1,\;\dot{\theta}^2\approx 0$（两个极小数相乘作为高阶小量直接舍去），两条复杂方程瞬间变成极简的<strong>二元一次线性方程组</strong>：
+                  $$\begin{cases}(M+m)\ddot{x} + ml\ddot{\theta} = u & \text{(方程 ①)} \\ \ddot{x} + l\ddot{\theta} = g\theta & \text{(方程 ②)}\end{cases}$$
+                </li>
+                <li><strong>第 4 步（初中加减消元法，分别解出 $\ddot{x}$ 和 $\ddot{\theta}$）</strong>：
+                  <ul>
+                    <li>把方程 ② 两边同乘以 $m$ 得 $m\ddot{x} + ml\ddot{\theta} = mg\theta$；用方程 ① 减去此式，恰好消去 $ml\ddot{\theta}$，得 $M\ddot{x} = u - mg\theta \implies \ddot{x} = -\dfrac{mg}{M}\theta + \dfrac{1}{M}u$；</li>
+                    <li>把解出的 $\ddot{x}$ 代回方程 ②：$l\ddot{\theta} = g\theta - \ddot{x} = g\theta + \dfrac{mg}{M}\theta - \dfrac{1}{M}u = \dfrac{(M+m)g}{M}\theta - \dfrac{1}{M}u$，两边同除以 $l$ 即得：
+                      $$\ddot{x} = -\frac{mg}{M}\theta + \frac{1}{M}u, \qquad \ddot{\theta} = \frac{(M+m)g}{Ml}\theta - \frac{1}{Ml}u.$$
+                    </li>
+                  </ul>
+                </li>
+                <li><strong>第 5 步（引入 4 个状态变量降阶，按行抄进 $4\times 4$ 矩阵）</strong>：方程里有两个二阶导数（$\ddot{x}$ 和 $\ddot{\theta}$），因此各配一个速度状态，共选 4 个状态：$x_1=x,\; x_2=\dot{x},\; x_3=\theta,\; x_4=\dot{\theta}$。逐条写出 4 个一阶标量方程：
+                  $$\dot{x}_1 = x_2,\qquad \dot{x}_2 = -\frac{mg}{M}x_3 + \frac{1}{M}u,\qquad \dot{x}_3 = x_4,\qquad \dot{x}_4 = \frac{(M+m)g}{Ml}x_3 - \frac{1}{Ml}u.$$
+                  补齐缺项的 $0$ 系数，按行抄进矩阵立刻得到 4 阶线性化状态空间模型（以小车位移 $y=x=x_1$ 为输出）：
+                  $$A = \begin{pmatrix}0 & 1 & 0 & 0 \\ 0 & 0 & -\frac{mg}{M} & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & \frac{(M+m)g}{Ml} & 0\end{pmatrix},\quad B = \begin{pmatrix}0 \\ \frac{1}{M} \\ 0 \\ -\frac{1}{Ml}\end{pmatrix},\quad C = \begin{pmatrix}1 & 0 & 0 & 0\end{pmatrix},\quad D = 0.$$
+                </li>
+              </ol>
             </div>
 
             <h2>1.3 由模拟结构图与系统框图建立状态空间表达式 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch01 P48–P57</span></h2>
@@ -181,7 +262,8 @@
               <figcaption><strong>图 10：例 5 最简模拟结构图——一个积分器配一条增益为 $a$ 的反馈回路，等价于一阶方程 $\dot{x}=ax+bu$</strong> <span class="src">Ch01 P49</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 10）：</strong>把 $\dot{x}=ax+bu$ 倒过来看：$\dot{x}$ 经过一个积分器 $\int$ 得到 $x$；再从 $x$ 引出一条分支乘以 $a$ 送回左侧加法器，与 $bu$ 相加正好合成 $\dot{x}$！反过来，只要你看到一个惯性环节 $\frac{K}{Ts+1} = \frac{K/T}{s + 1/T}$，它对应的微分方程是 $\dot{x} = -\frac{1}{T}x + \frac{K}{T}u$，就是一个负反馈增益为 $-1/T$ 的单积分器回路！
+              <strong>逐图精讲（图 10 · 零基础看懂 $s$ 域框图与时域方程的双向翻译）：</strong>把 $\dot{x}=ax+bu$ 倒过来看：$\dot{x}$ 经过一个积分器 $\int$ 得到 $x$；再从 $x$ 引出一条分支乘以 $a$ 送回左侧加法器，与 $bu$ 相加正好合成 $\dot{x}$！
+              <br><strong>必会翻译动作（怎么把方框 $\frac{K}{Ts+1}$ 变成一阶微分方程？）</strong>：记该方框输入为 $u$、输出为 $x$，则 $\frac{X(s)}{U(s)} = \frac{K}{Ts+1}$ $\xrightarrow{\text{交叉相乘}}$ $(Ts+1)X(s) = KU(s)$ $\xrightarrow{\text{零初值下 } sX(s)\leftrightarrow\dot{x}}$ $T\dot{x} + x = Ku$ $\xrightarrow{\text{把 } x \text{ 移到右边并同除以 } T}$ $\dot{x} = -\frac{1}{T}x + \frac{K}{T}u$！所以任意一阶惯性环节 $\frac{K}{Ts+1}$，本质上就是一个负反馈增益为 $-1/T$、输入增益为 $K/T$ 的单积分器回路！
             </div>
 
             <figure class="fig">
@@ -189,7 +271,10 @@
               <figcaption><strong>图 11：例 6 三阶微分方程 $\dddot{x}+a_2\ddot{x}+a_1\dot{x}+a_0 x=bu$ 的串联积分器模拟结构图</strong> <span class="src">Ch01 P50</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 11）：</strong>画高阶微分方程模拟结构图的万能画法：① 把最高阶导数单独留在左边：$\dddot{x} = bu - a_2\ddot{x} - a_1\dot{x} - a_0 x$；② 在主干道上串联 $n=3$ 个积分器，信号从左到右依次降阶为 $\dddot{x} \xrightarrow{\int} \ddot{x} \xrightarrow{\int} \dot{x} \xrightarrow{\int} x$；③ 从每个积分器输出往最左边的加法器拉负反馈线（增益分别为 $-a_2,-a_1,-a_0$）即可！如果从右往左给积分器输出编号 $x_1=x,\; x_2=\dot{x},\; x_3=\ddot{x}$，就瞬间读出友矩阵能控标准形！
+              <strong>逐图精讲（图 11）：</strong>画高阶微分方程模拟结构图的万能三步：① 把最高阶导数单独留在左边：$\dddot{x} = bu - a_2\ddot{x} - a_1\dot{x} - a_0 x$；② 在主干道上串联 $n=3$ 个积分器，信号从左到右依次降阶为 $\dddot{x} \xrightarrow{\int} \ddot{x} \xrightarrow{\int} \dot{x} \xrightarrow{\int} x$；③ 从每个积分器输出往最左边的加法器拉负反馈线（增益分别为 $-a_2,-a_1,-a_0$）即可！
+              <br><strong>反过来怎么直接读出矩阵？</strong>从右往左给 3 个积分器输出编号 $x_1=x,\; x_2=\dot{x},\; x_3=\ddot{x}$，则 3 个积分器入口立刻给出 3 条一阶方程：
+              $$\dot{x}_1 = x_2,\qquad \dot{x}_2 = x_3,\qquad \dot{x}_3 = \dddot{x} = -a_0 x_1 - a_1 x_2 - a_2 x_3 + bu,$$
+              补齐 0 系数按行抄进去，就瞬间读出友矩阵能控标准形 $A=\begin{pmatrix}0&1&0\\0&0&1\\-a_0&-a_1&-a_2\end{pmatrix},\; B=\begin{pmatrix}0\\0\\b\end{pmatrix}$！
             </div>
 
             <figure class="fig">
@@ -197,14 +282,20 @@
               <figcaption><strong>图 12：例 7 经典三环节闭环系统框图——先逐块拆解成 3 个一阶子方程，不用强行展开成三阶总传函！</strong> <span class="src">Ch01 P52</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 12）：</strong>遇到这种串联惯性/积分环节的系统框图，<strong>千万别傻傻去算闭环总传函再拆分</strong>！直接设每个环节的输出为状态变量（从左到右设 $x_1, x_2, x_3$，其中 $y=x_3$），逐块写出微分方程：
+              <strong>逐图精讲（图 12 · 零基础逐块拆解法）：</strong>遇到这种串联惯性/积分环节的系统框图，<strong>千万别傻傻去算闭环总传函再拆分</strong>！直接把每个方框的输出顺次设为状态变量（从左到右设 $x_1, x_2, x_3$，且总输出 $y=x_3$），对每个方框依次做“交叉相乘 $\to$ $s$ 换成导数 $\to$ 孤立 $\dot{x}_i$”三步走：
               <ul>
-                <li>块 1（$\frac{K_1}{T_1 s+1}$）：$(T_1 s+1)X_1 = K_1(U - K_4 X_3) \implies \dot{x}_1 = -\frac{1}{T_1}x_1 - \frac{K_1 K_4}{T_1}x_3 + \frac{K_1}{T_1}u$；</li>
-                <li>块 2（$\frac{K_2}{T_2 s+1}$）：$(T_2 s+1)X_2 = K_2 X_1 \implies \dot{x}_2 = \frac{K_2}{T_2}x_1 - \frac{1}{T_2}x_2$；</li>
-                <li>块 3（$\frac{K_3}{T_3 s}$）：$T_3 s X_3 = K_3 X_2 \implies \dot{x}_3 = \frac{K_3}{T_3}x_2$；</li>
-                <li>输出：$y = x_3 = \begin{pmatrix}0 & 0 & 1\end{pmatrix}x$。</li>
+                <li><strong>块 1（$\frac{K_1}{T_1 s+1}$，输入是左侧比较点输出 $U - K_4 X_3$）</strong>：$\dfrac{X_1(s)}{U(s)-K_4 X_3(s)} = \dfrac{K_1}{T_1 s+1} \implies (T_1 s+1)X_1 = K_1(U - K_4 X_3) \implies T_1\dot{x}_1 + x_1 = K_1 u - K_1 K_4 x_3$，移项同除以 $T_1$ 并补 $0$：
+                  $$\dot{x}_1 = \left(-\frac{1}{T_1}\right)x_1 + 0\cdot x_2 + \left(-\frac{K_1 K_4}{T_1}\right)x_3 + \left(\frac{K_1}{T_1}\right)u;$$
+                </li>
+                <li><strong>块 2（$\frac{K_2}{T_2 s+1}$，输入是 $X_1$）</strong>：$(T_2 s+1)X_2 = K_2 X_1 \implies T_2\dot{x}_2 + x_2 = K_2 x_1$，移项同除以 $T_2$ 并补 $0$：
+                  $$\dot{x}_2 = \left(\frac{K_2}{T_2}\right)x_1 + \left(-\frac{1}{T_2}\right)x_2 + 0\cdot x_3 + 0\cdot u;$$
+                </li>
+                <li><strong>块 3（$\frac{K_3}{T_3 s}$，纯积分环节，输入是 $X_2$）</strong>：$T_3 s X_3 = K_3 X_2 \implies T_3\dot{x}_3 = K_3 x_2$，同除以 $T_3$ 并补 $0$：
+                  $$\dot{x}_3 = 0\cdot x_1 + \left(\frac{K_3}{T_3}\right)x_2 + 0\cdot x_3 + 0\cdot u;$$
+                </li>
+                <li><strong>输出</strong>：$y = x_3 = 0\cdot x_1 + 0\cdot x_2 + 1\cdot x_3 = \begin{pmatrix}0 & 0 & 1\end{pmatrix}x$。</li>
               </ul>
-              不到 30 秒就写出完整状态矩阵 $A=\begin{pmatrix}-1/T_1 & 0 & -K_1K_4/T_1 \\ K_2/T_2 & -1/T_2 & 0 \\ 0 & K_3/T_3 & 0\end{pmatrix},\; B=\begin{pmatrix}K_1/T_1 \\ 0 \\ 0\end{pmatrix}$！
+              按行抄系数，不到 30 秒就写出完整状态矩阵 $A=\begin{pmatrix}-1/T_1 & 0 & -K_1K_4/T_1 \\ K_2/T_2 & -1/T_2 & 0 \\ 0 & K_3/T_3 & 0\end{pmatrix},\; B=\begin{pmatrix}K_1/T_1 \\ 0 \\ 0\end{pmatrix},\; C=\begin{pmatrix}0 & 0 & 1\end{pmatrix},\; D=0$！
             </div>
 
             <figure class="fig">
@@ -212,13 +303,25 @@
               <figcaption><strong>图 13：例 8 红圈预警！框图中含有带零点的一阶环节 $\frac{s+z}{s+p}$ 时，必须先分离常数直通项！</strong> <span class="src">Ch01 P55</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 13）：</strong>为什么不能直接把 $\frac{s+z}{s+p}$ 的输出设为状态变量 $x_1$？因为 $(s+p)X_1 = (s+z)E \implies \dot{x}_1 + p x_1 = \dot{e} + z e$，右边冒出了<strong>输入误差的导数 $\dot{e}$</strong>，破坏了标准状态方程 $\dot{x}=Ax+Bu$（右边严禁出现 $\dot{u}$！）！
-              <br><strong>破解绝招（分离直通项！）</strong>：把红圈里的超前/滞后环节做一次除法拆成<strong>常数 1 + 严格真分式</strong>：
-              $$\frac{s+z}{s+p} = \hlpink{1 + \frac{z-p}{s+p}}!$$
-              记误差 $e = u - y = u - x_3$，设 $x_1$ 为纯惯性子块 $\frac{z-p}{s+p}$ 的输出，则红圈总输出 $w = x_1 + e = x_1 - x_3 + u$！再设后两块输出为 $x_2, x_3$：
-              $$\dot{x}_1 = -p x_1 + (z-p)(u - x_3) = -p x_1 - (z-p)x_3 + (z-p)u,$$
-              $$\dot{x}_2 = K w = K x_1 - K x_3 + K u, \qquad \dot{x}_3 = x_2 - a x_3, \qquad y = x_3.$$
-              完美消除了 $\dot{u}$，整个矩阵一气呵成！
+              <strong>逐图精讲（图 13 · 零基础看懂“为什么必须拆分带零点方框”）：</strong>
+              <ol>
+                <li><strong>反面教训（硬设会出什么祸？）</strong>：如果直接把红圈 $\frac{s+z}{s+p}$ 的输出设为状态 $x_1$，交叉相乘得 $(s+p)X_1 = (s+z)E \implies \dot{x}_1 + p x_1 = \dot{e} + z e = (\dot{u}-\dot{y}) + z(u-y)$。右边冒出了<strong>输入的导数 $\dot{u}$</strong>，直接违反标准状态方程 $\dot{x}=Ax+Bu$（右边严禁出现 $\dot{u}$！）！</li>
+                <li><strong>破解绝招（拆成“常数 1 + 严格真分式”！）</strong>：在分子上强行凑出一个和分母一模一样的 $(s+p)$，多加的再减掉：
+                  $$\frac{s+z}{s+p} = \frac{(s+p) + (z-p)}{s+p} = \hlpink{1 + \frac{z-p}{s+p}}!$$
+                </li>
+                <li><strong>设拆出来后的纯惯性支路输出为 $x_1$</strong>：记误差 $e = u - y = u - x_3$，设 $X_1(s) = \frac{z-p}{s+p}E(s)$，于是红圈的总输出 $w$ 就等于直通支路 $1\cdot e$ 加上纯惯性支路 $x_1$：
+                  $$w = e + x_1 = (u - x_3) + x_1 = x_1 - x_3 + u.$$
+                </li>
+                <li><strong>逐块写出 3 条一阶方程并拼矩阵</strong>（再设后两块输出为 $x_2, x_3$）：
+                  <ul>
+                    <li>由 $(s+p)X_1 = (z-p)E \implies \dot{x}_1 + p x_1 = (z-p)(u - x_3) \implies \dot{x}_1 = -p x_1 - (z-p)x_3 + (z-p)u$；</li>
+                    <li>由 $s X_2 = K W \implies \dot{x}_2 = K w = K x_1 - K x_3 + K u$；</li>
+                    <li>由 $(s+a)X_3 = X_2 \implies \dot{x}_3 = x_2 - a x_3$，输出 $y = x_3$。</li>
+                  </ul>
+                  按行抄系数，完美消除 $\dot{u}$：
+                  $$A = \begin{pmatrix}-p & 0 & -(z-p) \\ K & 0 & -K \\ 0 & 1 & -a\end{pmatrix},\qquad B = \begin{pmatrix}z-p \\ K \\ 0\end{pmatrix},\qquad C = \begin{pmatrix}0 & 0 & 1\end{pmatrix},\qquad D = 0.$$
+                </li>
+              </ol>
             </div>
 
             <!-- ==================== PART 3 ==================== -->
@@ -236,10 +339,15 @@
               <figcaption><strong>图 14：无零点实现（法 1：输出变量法）——直接取 $x_1=y,\;x_2=\dot{y},\;\dots,\;x_n=y^{(n-1)}$，一步得到“友矩阵”！</strong> <span class="src">Ch01 P63</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 14）：</strong>对于 $y^{(n)}+a_{n-1}y^{(n-1)}+\dots+a_1\dot{y}+a_0 y = b_0 u$，直接按导数升序命名 $x_1=y,\; x_2=\dot{y},\; \dots,\; x_n=y^{(n-1)}$，瞬间写出两种等价写法：
+              <strong>逐图精讲（图 14 · 零基础看懂“友矩阵”是怎么来的）：</strong>对于 $n$ 阶无零点微分方程 $y^{(n)}+a_{n-1}y^{(n-1)}+\dots+a_1\dot{y}+a_0 y = b_0 u$，按导数升序命名 $x_1=y,\; x_2=\dot{y},\; \dots,\; x_n=y^{(n-1)}$：
+              <ul>
+                <li>前 $n-1$ 条方程全是“后一个是前一个的导数”：$\dot{x}_1=x_2,\; \dot{x}_2=x_3,\; \dots,\; \dot{x}_{n-1}=x_n$（这就是矩阵 $A$ 里上次对角线全为 $1$ 的由来！）；</li>
+                <li>第 $n$ 条方程把最高阶导数 $y^{(n)}=\dot{x}_n$ 单独留在原方程左边、其余全移到右边并换成 $x_i$：$\dot{x}_n = -a_0 x_1 - a_1 x_2 - \dots - a_{n-1}x_n + b_0 u$（这就是 $A$ 底行全是负系数的由来！）。</li>
+              </ul>
+              由此立刻写出两种等价写法：
               <ul>
                 <li><strong>写法 1（把 $b_0$ 放进 $B$）</strong>：$A = \begin{pmatrix}0 & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \\ -a_0 & -a_1 & \cdots & -a_{n-1}\end{pmatrix},\; B=\begin{pmatrix}0\\\vdots\\0\\b_0\end{pmatrix},\; C=\begin{pmatrix}1 & 0 & \cdots & 0\end{pmatrix}$；</li>
-                <li><strong>写法 2（把 $b_0$ 放进 $C$，标准能控标准形！）</strong>：令 $x_1 = y/b_0$，则 $B=[0,\dots,0,1]^\top,\; C=[b_0, 0, \dots, 0]$！</li>
+                <li><strong>写法 2（把 $b_0$ 放进 $C$，标准能控标准形！）</strong>：只需把每个状态都缩小 $b_0$ 倍（令 $x_1 = y/b_0,\; x_2=\dot{y}/b_0,\dots$），原方程两边同除以 $b_0$ 得 $\dot{x}_n = -a_0 x_1-\dots-a_{n-1}x_n + 1\cdot u$，输出变回 $y = b_0 x_1$，于是 $B=[0,\dots,0,1]^\top,\; C=[b_0, 0, \dots, 0]$！</li>
               </ul>
               这种上次对角线全为 $1$、底行依次是特征多项式系数相反数 $[-a_0,-a_1,\dots,-a_{n-1}]$ 的矩阵，称为<strong>友矩阵（Companion Matrix）</strong>，特征多项式直接就能从底行读出来！
             </div>
@@ -255,19 +363,27 @@
             <h3>② 情形 B：有零点传递函数（$m \le n$，含输入导数项 $u^{(k)}$）——期末最高频！</h3>
 
             <div class="box def">
-              <div class="box-h"><span class="tag">必背两套模板</span><span>有零点 $W(s)=\frac{b_n s^n + b_{n-1}s^{n-1}+\dots+b_0}{s^n+a_{n-1}s^{n-1}+\dots+a_0}$ 的两大黄金实现法</span><span class="src">Ch01 P75–P94</span></div>
+              <div class="box-h"><span class="tag">必背两套模板</span><span>有零点 $W(s)=\frac{b_n s^n + b_{n-1}s^{n-1}+\dots+b_0}{s^n+a_{n-1}s^{n-1}+\dots+a_0}$ 的两大黄金实现法（含零基础推导！）</span><span class="src">Ch01 P75–P94</span></div>
               <p><strong>【法 1：传递函数分离法（强烈推荐！考场最快最不易算错，即第一能控标准形！）】</strong></p>
               <ol>
-                <li>若 $m=n$（分子分母同阶，如 $b_n \ne 0$），先把最高次项分离成常数直通项 $d = b_n$：
+                <li><strong>第 1 步（如果 $m=n$ 即 $b_n \ne 0$，先做多项式除法提取常数直通项 $b_n$）</strong>：在分子里凑出 $b_n$ 倍的分母再减去多出的项：
+                  $$b_n s^n + b_{n-1}s^{n-1}+\dots+b_0 = b_n(s^n + a_{n-1}s^{n-1}+\dots+a_0) + \bigl[(b_{n-1}-a_{n-1}b_n)s^{n-1} + \dots + (b_0-a_0 b_n)\bigr].$$
+                  除以分母立刻得到：
                   $$W(s) = b_n + \frac{(b_{n-1}-a_{n-1}b_n)s^{n-1} + \dots + (b_1-a_1 b_n)s + (b_0-a_0 b_n)}{s^n + a_{n-1}s^{n-1} + \dots + a_1 s + a_0}.$$
-                  （如果 $m&lt;n$ 即严格真分式，直接有 $b_n=0 \implies d=0$，分子原封不动！）</li>
-                <li>引入无零点中间变量 $Y_1(s) = \frac{1}{s^n+a_{n-1}s^{n-1}+\dots+a_0} U(s)$，令 $x_1=y_1,\; x_2=\dot{y}_1,\;\dots,\; x_n=y_1^{(n-1)}$，直接套出结果：
+                  （如果 $m&lt;n$ 即严格真分式，直接令 $b_n=0 \implies D=0$，分子系数 $b_k - a_k b_n$ 自动退化成原样 $b_k$！）</li>
+                <li><strong>第 2 步（把分母和分子拆成两段！）</strong>：引入“纯分母、无零点”的中间变量 $Y_1(s) = \frac{1}{s^n+a_{n-1}s^{n-1}+\dots+a_0} U(s)$：
+                  <ul>
+                    <li><strong>前段（造状态方程）</strong>：交叉相乘转回时域，得到不含任何输入导数的 $y_1^{(n)} + a_{n-1}y_1^{(n-1)} + \dots + a_0 y_1 = u$！按情形 A 令 $x_1=y_1,\; x_2=\dot{y}_1,\;\dots,\; x_n=y_1^{(n-1)}$，瞬间得出友矩阵 $A$ 和 $B=[0,\dots,0,1]^\top$！</li>
+                    <li><strong>后段（造输出方程）</strong>：因为 $Y(s) = W(s)U(s) = b_n U(s) + \bigl[(b_{n-1}-a_{n-1}b_n)s^{n-1} + \dots + (b_0-a_0 b_n)\bigr]Y_1(s)$，转回时域把 $s^k Y_1(s)$ 换成 $y_1^{(k)} = x_{k+1}$，立刻读出 $C$ 和 $D$：</li>
+                  </ul>
                   $$A = \begin{pmatrix}0 & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \\ -a_0 & -a_1 & \cdots & -a_{n-1}\end{pmatrix},\quad B = \begin{pmatrix}0 \\ \vdots \\ 0 \\ 1\end{pmatrix},\quad \hlgreen{C = \begin{pmatrix}b_0-a_0 b_n & b_1-a_1 b_n & \cdots & b_{n-1}-a_{n-1}b_n\end{pmatrix}},\quad D = b_n.$$
                 </li>
               </ol>
               <hr>
               <p><strong>【法 2：待定系数法（$C=[1,0,\dots,0]$ 极简，所有分子系数进 $B$）】</strong></p>
-              <p>直接设状态变量链 $x_1=y-\beta_n u,\; x_2=\dot{x}_1-\beta_{n-1}u,\; \dots,\; x_n=\dot{x}_{n-1}-\beta_1 u$，则 $A$ 依然是同一个友矩阵，$C=[1,0,\dots,0]$，$D=\beta_n=b_n$，输入列向量 $B=[\beta_{n-1}, \beta_{n-2}, \dots, \beta_0]^\top$ 由下三角递推公式依次算出：
+              <p><em>零基础秒懂原理（用 2 阶 $\ddot{y}+a_1\dot{y}+a_0 y = b_2\ddot{u}+b_1\dot{u}+b_0 u$ 演示 $\beta$ 是怎么算出来的！）</em>：为了把右边的 $\dot{u},\ddot{u}$ 彻底“藏”进状态变量里，强行设 $x_1 = y - \beta_2 u$（于是 $y = x_1 + \beta_2 u$）；求导得 $\dot{x}_1 = \dot{y} - \beta_2\dot{u}$，把它凑成 $\dot{x}_1 = x_2 + \beta_1 u$（即定义 $x_2 = \dot{y} - \beta_2\dot{u} - \beta_1 u$）；再求一次导 $\dot{x}_2 = \ddot{y} - \beta_2\ddot{u} - \beta_1\dot{u}$，把原方程的 $\ddot{y} = -a_1\dot{y}-a_0 y + b_2\ddot{u}+b_1\dot{u}+b_0 u$（以及 $y=x_1+\beta_2 u,\; \dot{y}=x_2+\beta_1 u+\beta_2\dot{u}$）全部代进去，合并 $\ddot{u}$ 和 $\dot{u}$ 项：
+                $$\dot{x}_2 = -a_0 x_1 - a_1 x_2 + \underbrace{(b_2-\beta_2)}_{\text{令它}=0}\ddot{u} + \underbrace{(b_1-a_1\beta_2-\beta_1)}_{\text{令它}=0}\dot{u} + \underbrace{(b_0-a_0\beta_2-a_1\beta_1)}_{\text{这就是 }\beta_0}u!$$
+                强迫含输入导数的两个括号都为 $0$，就神奇地推出了递推公式！推广到一般 $n$ 阶，状态变量链为 $x_1=y-\beta_n u,\; x_2=\dot{x}_1-\beta_{n-1}u,\; \dots,\; x_n=\dot{x}_{n-1}-\beta_1 u$，$A$ 仍是同一个友矩阵，$C=[1,0,\dots,0]$，$D=\beta_n=b_n$，输入列向量 $B=[\beta_{n-1}, \beta_{n-2}, \dots, \beta_0]^\top$ 由下三角递推公式依次算出：
                 $$\beta_n = b_n,\quad \beta_{n-1} = b_{n-1}-a_{n-1}\beta_n,\quad \beta_{n-2} = b_{n-2}-a_{n-2}\beta_n-a_{n-1}\beta_{n-1},\;\dots,\; \beta_0 = b_0 - a_0\beta_n - a_1\beta_{n-1} - \dots - a_{n-1}\beta_1.$$
               </p>
             </div>
@@ -324,10 +440,18 @@
               <figcaption><strong>图 18：状态变量的不同选取 = 状态向量的非奇异坐标变换——外表矩阵变了，系统本质完全等价！</strong> <span class="src">Ch01 P109</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 18）：</strong>设原系统为 $\dot{x}=Ax+Bu,\; y=Cx+Du$。引入非奇异（可逆，$\det P \ne 0$）常矩阵 $P$（课件中也常记作 $T$），作线性坐标变换 $\hlblue{x = P\bar{x}}$（即 $\bar{x}=P^{-1}x$），代入原方程左乘 $P^{-1}$ 立刻得到新坐标系下的状态空间表达式：
-              $$\dot{\bar{x}} = \bar{A}\bar{x} + \bar{B}u, \qquad y = \bar{C}\bar{x} + \bar{D}u,$$
+              <strong>逐图精讲（图 18 · 零基础 4 行推导变换公式，绝不死记硬背！）：</strong>设原系统为 $\dot{x}=Ax+Bu,\; y=Cx+Du$。引入非奇异（可逆，$\det P \ne 0$）常矩阵 $P$（课件中也常记作 $T$），作线性坐标变换 $\hlblue{x = P\bar{x}}$，一步步代入原方程：
+              <ol>
+                <li><strong>求导</strong>：因为 $P$ 是与时间无关的常矩阵，直接提出来：$\dot{x} = \frac{\dd}{\dd t}(P\bar{x}) = P\dot{\bar{x}}$；</li>
+                <li><strong>代入状态方程</strong>：把 $\dot{x}=P\dot{\bar{x}}$ 和 $x=P\bar{x}$ 代入 $\dot{x}=Ax+Bu$，得 $P\dot{\bar{x}} = AP\bar{x} + Bu$；</li>
+                <li><strong>两边同时“左乘” $P^{-1}$</strong>（利用 $P^{-1}P = I$ 把左边的 $P$ 消掉！）：
+                  $$\underbrace{P^{-1}P}_{I}\dot{\bar{x}} = (P^{-1}AP)\bar{x} + (P^{-1}B)u \;\Longrightarrow\; \dot{\bar{x}} = \bar{A}\bar{x} + \bar{B}u;$$
+                </li>
+                <li><strong>代入输出方程与初态</strong>：$y = C(P\bar{x}) + Du = (CP)\bar{x} + Du$，且 $x(0)=P\bar{x}(0) \xrightarrow{\text{左乘 }P^{-1}} \bar{x}(0)=P^{-1}x(0)$！</li>
+              </ol>
+              于是完整变换公式一目了然：
               $$\hlpink{\bar{A} = P^{-1}AP, \qquad \bar{B} = P^{-1}B, \qquad \bar{C} = CP, \qquad \bar{D} = D, \qquad \bar{x}(0) = P^{-1}x(0).}$$
-              <strong>防坑铁律（千万看清题目写的是 $x=P\bar{x}$ 还是 $\bar{x}=Tx$！）：</strong>如果是 $\bar{x}=Tx$（即 $P=T^{-1}$），那公式里的 $P$ 和 $P^{-1}$ 就要互换（$\bar{A}=TAT^{-1},\;\bar{B}=TB,\;\bar{C}=CT^{-1}$）！每次动笔前先花 2 秒写一行“$x=P\bar{x}\implies P\dot{\bar{x}}=AP\bar{x}+Bu$”，永远不会搞反！
+              <strong>防坑铁律（千万看清题目写的是 $x=P\bar{x}$ 还是 $\bar{x}=Tx$！）：</strong>如果是 $\bar{x}=Tx$（即 $P=T^{-1}$），那公式里的 $P$ 和 $P^{-1}$ 就要互换（$\bar{A}=TAT^{-1},\;\bar{B}=TB,\;\bar{C}=CT^{-1}$）！每次动笔前花 2 秒照上面写一行“$P\dot{\bar{x}}=AP\bar{x}+Bu$”，永远不会搞反！
             </div>
 
             <div class="box def">
@@ -357,7 +481,9 @@
                 <li><strong>情况 B（一般矩阵，有重根 $\lambda_i$）</strong>：
                   <ul>
                     <li>先算<strong>几何重数</strong> $\alpha_i = n - \rank(\lambda_i I-A)$，与代数重数 $\sigma_i$ 比较：若 $\alpha_i = \sigma_i$ 照常对角化；若 $\alpha_i &lt; \sigma_i$，则有 $\alpha_i$ 个约当块；</li>
-                    <li>对于 $2\times 2$ 约当块 $\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}$，按 $AP=PJ$ 展开得两列方程：
+                    <li><strong>为什么广义特征向量满足 $(A-\lambda I)p_2 = p_1$？（零基础 2 行秒懂！）</strong>我们要找 $P=[p_1, p_2]$ 使得 $P^{-1}AP = J \iff AP = PJ$。对 $2\times 2$ 约当块 $\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}$，把 $AP=PJ$ 按列展开相乘：
+                      $$A\begin{pmatrix}p_1 & p_2\end{pmatrix} = \begin{pmatrix}Ap_1 & Ap_2\end{pmatrix} = \begin{pmatrix}p_1 & p_2\end{pmatrix}\begin{pmatrix}\lambda & 1 \\ 0 & \lambda\end{pmatrix} = \begin{pmatrix}\lambda p_1 & p_1 + \lambda p_2\end{pmatrix}!$$
+                      左右两矩阵逐列相等，第 1 列给出 $Ap_1=\lambda p_1$，第 2 列给出 $Ap_2 = p_1 + \lambda p_2$，移项就是：
                       $$(A-\lambda I)p_1 = 0 \quad (\text{先求特征向量 }p_1), \qquad \hlpink{(A-\lambda I)p_2 = p_1} \quad (\text{再解广义特征向量 }p_2!).$$
                     </li>
                     <li><strong>课堂经典重根例题（课件 P134–P136，已逐项核验）</strong>：设 $A=\begin{pmatrix}-2&-2&1\\0&-2&0\\-1&-4&0\end{pmatrix},\; B=\begin{pmatrix}0\\0\\1\end{pmatrix},\; C=\begin{pmatrix}1&0&0\end{pmatrix}$。
@@ -389,10 +515,22 @@
               <figcaption><strong>图 20：零初始条件下对状态方程与输出方程取拉氏变换，两行推导出核心公式 $W(s)=C(sI-A)^{-1}B+D$</strong> <span class="src">Ch01 P140</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>逐图精讲（图 20）：</strong>在零初始条件 $x(0^-)=0$ 下，对 $\dot{x}=Ax+Bu,\; y=Cx+Du$ 两边取拉氏变换：
-              $$sX(s) = AX(s) + BU(s) \;\Longrightarrow\; (sI - A)X(s) = BU(s) \;\Longrightarrow\; X(s) = (sI - A)^{-1}BU(s).$$
-              代入输出方程 $Y(s) = CX(s) + DU(s) = \bigl[C(sI-A)^{-1}B + D\bigr]U(s)$，即得：
-              $$\hlblue{W(s) = C(sI - A)^{-1}B + D = \frac{C\cdot \adj(sI-A)\cdot B}{\det(sI-A)} + D.}$$
+              <strong>逐图精讲（图 20 · 零基础 5 步推导出 $W(s)$ 公式）：</strong>回忆经典控制的传递函数定义——在<strong>零初始条件 $x(0^-)=0$</strong> 下，输出拉氏变换与输入拉氏变换之比！按下面 5 步逐行操作：
+              <ol>
+                <li><strong>对状态方程两边取拉氏变换</strong>：利用微分性质 $\Lap[\dot{x}(t)] = sX(s) - x(0^-)$，因 $x(0^-)=0$，故 $\dot{x}=Ax+Bu$ 直接变成：
+                  $$sX(s) = AX(s) + BU(s);$$
+                </li>
+                <li><strong>移项并提取右边公因式 $X(s)$</strong>：把 $AX(s)$ 移到左边得 $sX(s)-AX(s)=BU(s)$。注意：<strong>标量 $s$ 不能直接减矩阵 $A$，必须给 $s$ 补上单位矩阵 $I$ 写成 $sI$！</strong>
+                  $$(sI - A)X(s) = BU(s);$$
+                </li>
+                <li><strong>两边同时左乘逆矩阵 $(sI-A)^{-1}$ 解出 $X(s)$</strong>：
+                  $$X(s) = (sI - A)^{-1}BU(s);$$
+                </li>
+                <li><strong>对输出方程取拉氏变换并代入 $X(s)$</strong>：$Y(s) = CX(s) + DU(s) = C(sI-A)^{-1}BU(s) + DU(s)$；</li>
+                <li><strong>提取右边的公因式 $U(s)$</strong>，括号里的矩阵就是传递函数矩阵 $W(s)$：
+                  $$Y(s) = \bigl[C(sI-A)^{-1}B + D\bigr]U(s) \;\Longrightarrow\; \hlblue{W(s) = C(sI - A)^{-1}B + D = \frac{C\cdot \adj(sI-A)\cdot B}{\det(sI-A)} + D.}$$
+                </li>
+              </ol>
               <ul>
                 <li>对于 <strong>$p$ 输入 $q$ 输出（MIMO）系统</strong>，$W(s)$ 是一个 <strong>$q \times p$ 的传递函数矩阵</strong>，其第 $(i,j)$ 个元素 $W_{ij}(s)$ 表示<strong>仅第 $j$ 个输入作用（其余输入为 0）时到第 $i$ 个输出的传递函数</strong>！</li>
                 <li><strong>深刻推论（极点 vs 特征值）</strong>：传递函数 $W(s)$ 的分母来自 $\det(sI-A)$，因此<strong>传递函数的极点一定是系统矩阵 $A$ 的特征值</strong>；但反过来，如果分子 $C\cdot\adj(sI-A)\cdot B$ 与分母 $\det(sI-A)$ 发生了<strong>零极点对消</strong>，某些特征值就会在传递函数里“隐身”（这正是第 3 章要揭示的<strong>不可控或不可观模态</strong>！）。</li>
@@ -417,9 +555,10 @@
                 <li><strong>串联连接</strong>（信号先经过 $\Sigma_1$ 输出 $y_1$，再进入 $\Sigma_2$ 得输出 $y_2=W_2 Y_1 = W_2 W_1 U$）：
                   $$\hlpink{W(s) = W_2(s) W_1(s) \quad (\text{后级左乘，前级右乘！绝对不能写反成 } W_1 W_2!)}$$
                 </li>
-                <li><strong>输出负反馈连接</strong>（前向通道 $W_1(s)$，反馈通道 $W_2(s)$，设 $U_1 = U - W_2 Y,\; Y = W_1 U_1$）：
-                  <br>消去 $U_1$ 得 $(I + W_1 W_2)Y = W_1 U \implies \hlblue{W(s) = [I + W_1(s)W_2(s)]^{-1}W_1(s)}$；
-                  <br>或由矩阵恒等式等价改写为 $\hlblue{W(s) = W_1(s)[I + W_2(s)W_1(s)]^{-1}}$！
+                <li><strong>输出负反馈连接</strong>（前向通道 $W_1(s)$，反馈通道 $W_2(s)$，列出两条信号方程：$U_1 = U - W_2 Y$ 与 $Y = W_1 U_1$）：
+                  <br>把 $U_1$ 代入 $Y = W_1 U_1$ 展开：$Y = W_1(U - W_2 Y) = W_1 U - W_1 W_2 Y$ $\xrightarrow{\text{把 }-W_1 W_2 Y\text{ 移到左边}}$ $(I + W_1 W_2)Y = W_1 U$ $\xrightarrow{\text{两边左乘 }(I+W_1 W_2)^{-1}}$
+                  $$\hlblue{W(s) = [I + W_1(s)W_2(s)]^{-1}W_1(s)}$$
+                  （或者先把 $Y=W_1 U_1$ 代入 $U_1 = U - W_2 Y$ 解出 $U_1 = (I+W_2 W_1)^{-1}U$，再左乘 $W_1$ 即得等价形式 $\hlblue{W(s) = W_1(s)[I + W_2(s)W_1(s)]^{-1}}$！）
                   <br><em>自检绝招</em>：如果 $W_1$ 是 $q\times p$ 矩阵、$W_2$ 是 $p\times q$ 矩阵，那么 $W_1 W_2$ 是 $q\times q$ 方阵、$W_2 W_1$ 是 $p\times p$ 方阵，只要维数能对上，两种公式永远不会记混！
                 </li>
               </ul>

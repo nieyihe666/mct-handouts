@@ -67,12 +67,35 @@
               有些外校教材或辅导书写成负反馈 $u = -Kx + v \Rightarrow \dot{x}=(A-BK)x+Bv$，两种写法本质完全相同，只是算出来的 $K$ <strong>相差一个负号</strong>！考场答卷请务必先在开头写明“设状态反馈控制律为 $u = Kx + v$”（与教材课件保持完全一致，绝不丢冤枉分）。
             </div>
 
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础手把手推导</span><span>闭环方程 $\dot{x}=(A+BK)x+Bv$ 到底是怎么列出来的？$bK$ 怎么乘？</span></div>
+              <p><strong>第 1 步：把控制律直接“代换”进原状态方程（就像初中代入消元！）。</strong></p>
+              <p>原被控对象是 $\dot{x} = Ax + Bu$，现在我们把控制器输出 $u = Kx + v$ 原封不动塞进 $u$ 的位置，逐行展开：</p>
+              $$\begin{aligned}
+              \dot{x} &= Ax + B\,u \\
+              &= Ax + B(Kx + v) \qquad &&\text{（把 } u \text{ 换成 } Kx+v \text{）} \\
+              &= Ax + BKx + Bv \qquad &&\text{（矩阵乘法分配律展开）} \\
+              &= (A + BK)x + Bv \qquad &&\text{（把两项都含 } x \text{ 的合并提公因式）}
+              \end{aligned}$$
+              <p>而输出方程 $y = Cx$ 里本来就没有 $u$，所以它纹丝不动，仍然是 $y = Cx$！</p>
+              <p><strong>第 2 步：核对矩阵维数（为什么 $K$ 一定是“行向量”或 $m\times n$ 矩阵？）。</strong></p>
+              <p>状态向量 $x$ 是 $n\times 1$ 的列向量，输入 $u$ 是 $m\times 1$ 的列向量。为了让 $Kx$ 的维数和 $u$ 一致（都是 $m\times 1$），反馈矩阵 $K$ 的维数<strong>必须是 $m\times n$</strong>！特别地，对于最常考的单输入系统（$m=1$），$b$ 是 $n\times 1$ 列向量，$K = [k_1, k_2, \dots, k_n]$ 是 $1\times n$ <strong>行向量</strong>。</p>
+              <p><strong>第 3 步：零基础必看——$bK$ 是一个“列向量 $\times$ 行向量 = 方阵”的外积！</strong></p>
+              <p>很多初学者容易把 $bK$ 算成内积（一个数），<strong>大错特错！</strong>矩阵乘法是“左行乘右列”：$(n\times 1)\times(1\times n) = (n\times n)$ 方阵！来看一个具体的 $2\times 2$ 例子：设 $A=\begin{pmatrix}1&amp;3\\0&amp;-1\end{pmatrix},\; b=\begin{pmatrix}0\\1\end{pmatrix},\; K=\begin{bmatrix}k_1 &amp; k_2\end{bmatrix}$，</p>
+              $$bK = \begin{pmatrix}0\\ 1\end{pmatrix}\begin{bmatrix}k_1 &amp; k_2\end{bmatrix} = \begin{pmatrix}0\cdot k_1 &amp; 0\cdot k_2\\ 1\cdot k_1 &amp; 1\cdot k_2\end{pmatrix} = \begin{pmatrix}0 &amp; 0\\ k_1 &amp; k_2\end{pmatrix}$$
+              <p>再把它和 $A$ <strong>按对应位置逐个相加</strong>，就得到了新的闭环系统矩阵：</p>
+              $$A + bK = \begin{pmatrix}1 &amp; 3\\ 0 &amp; -1\end{pmatrix} + \begin{pmatrix}0 &amp; 0\\ k_1 &amp; k_2\end{pmatrix} = \begin{pmatrix}1+0 &amp; 3+0\\ 0+k_1 &amp; -1+k_2\end{pmatrix} = \begin{pmatrix}1 &amp; 3\\ k_1 &amp; -1+k_2\end{pmatrix}$$
+              <p>看！通过调节 $k_1, k_2$，我们直接改写了矩阵 $A+bK$ 的元素，从而改写了它的特征值（闭环极点）！</p>
+            </div>
+
             <figure class="fig">
               <img src="../assets/figs/ch05/p008.png" alt="输出反馈结构图 u=Hy+v" loading="lazy">
               <figcaption><strong>图 5-2：输出反馈闭环结构——控制律 $u = Hy + v$，闭环系统矩阵为 $A + BHC$</strong> <span class="src">PPT P08</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>物理直觉：</strong>输出反馈直接把传感器测到的输出 $y=Cx$ 乘以常数阵 $H$ 送回输入端 $u=Hy+v$，闭环方程为 $\dot{x}=(A+BHC)x+Bv$。结构最简单、最省硬件（经典控制的比例反馈就是它的特例）。
+              <strong>物理直觉与方程推导：</strong>输出反馈直接把传感器测到的输出 $y=Cx$ 乘以常数阵 $H$ 送回输入端 $u=Hy+v$。同理逐行代入原状态方程：
+              $$\dot{x} = Ax + Bu = Ax + B(Hy + v) = Ax + B(HCx + v) = (A + BHC)x + Bv$$
+              结构最简单、最省硬件（经典控制的比例反馈就是它的特例）。
             </div>
 
             <figure class="fig">
@@ -166,10 +189,33 @@
               <figcaption><strong>图 5-7：课件例 5.3——二阶系统极点配置到 $-1 \pm j$（先验 $\rank(Q_c)=2$ 完全能控！）</strong> <span class="src">PPT P35</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>一步到位演示直接法（对比 PPT P37–P39）：</strong>被控系统 $A=\begin{pmatrix}1&amp;3\\0&amp;-1\end{pmatrix},\;b=\begin{pmatrix}0\\1\end{pmatrix}$，期望极点 $\lambda_{1,2}^*=-1\pm j \implies f^*(s) = (s+1)^2+1 = s^2+2s+2$。
-              设 $K=[k_1, k_2]$，则 $A+bK = \begin{pmatrix}1 &amp; 3\\ k_1 &amp; -1+k_2\end{pmatrix}$。直接展开特征多项式：
-              $$\det(sI - A - bK) = \begin{vmatrix}s-1 &amp; -3\\ -k_1 &amp; s+1-k_2\end{vmatrix} = (s-1)(s+1-k_2) - 3k_1 = s^2 - k_2 s + (k_2 - 3k_1 - 1)$$
-              与 $s^2 + 2s + 2$ 逐项对照：$-k_2 = 2 \implies k_2 = -2$；$k_2 - 3k_1 - 1 = 2 \implies -2 - 3k_1 - 1 = 2 \implies k_1 = -\frac{5}{3}$！故 $K = \left[-\frac{5}{3},\; -2\right]$——3 行就算完，比化标准形快 3 倍！
+              <strong>零基础逐行演示直接法（对比 PPT P37–P39，一步都不跳！）：</strong>已知 $A=\begin{pmatrix}1&amp;3\\0&amp;-1\end{pmatrix},\;b=\begin{pmatrix}0\\1\end{pmatrix}$，期望极点 $\lambda_1^*=-1+j,\;\lambda_2^*=-1-j$。
+              <ol>
+                <li><strong>先验完全能控性</strong>：$Q_c = [b,\; Ab] = \begin{pmatrix}0 &amp; 3\\ 1 &amp; -1\end{pmatrix}$，$\det(Q_c) = 0\cdot(-1)-3\cdot 1 = -3 \ne 0 \implies \rank(Q_c)=2=n$，完全能控，可以任意配置极点！</li>
+                <li><strong>写出期望特征多项式 $f^*(s)$</strong>（把两个根 $(s-\lambda_1^*)(s-\lambda_2^*)$ 乘开，注意 $j^2=-1$）：
+                  $$\begin{aligned}
+                  f^*(s) &= \bigl[s - (-1+j)\bigr]\bigl[s - (-1-j)\bigr] = \bigl[(s+1) - j\bigr]\bigl[(s+1) + j\bigr] \\
+                  &= (s+1)^2 - j^2 = (s^2 + 2s + 1) - (-1) = \mathbf{1}\cdot s^2 + \mathbf{2}\cdot s + \mathbf{2}
+                  \end{aligned}$$</li>
+                <li><strong>写出闭环矩阵 $A+bK$ 与矩阵 $sI-(A+bK)$</strong>：设 $K=[k_1, k_2]$，先算外积再逐元相加：
+                  $$bK = \begin{pmatrix}0\\ 1\end{pmatrix}\begin{bmatrix}k_1 &amp; k_2\end{bmatrix} = \begin{pmatrix}0 &amp; 0\\ k_1 &amp; k_2\end{pmatrix} \implies A+bK = \begin{pmatrix}1 &amp; 3\\ 0 &amp; -1\end{pmatrix}+\begin{pmatrix}0 &amp; 0\\ k_1 &amp; k_2\end{pmatrix} = \begin{pmatrix}1 &amp; 3\\ k_1 &amp; -1+k_2\end{pmatrix}$$
+                  再算 $sI - (A+bK)$（把对角线元素写成 $s$ 减原元素，非对角线元素直接取相反数！）：
+                  $$sI - (A+bK) = \begin{pmatrix}s &amp; 0\\ 0 &amp; s\end{pmatrix} - \begin{pmatrix}1 &amp; 3\\ k_1 &amp; -1+k_2\end{pmatrix} = \begin{pmatrix}s-1 &amp; -3\\ -k_1 &amp; s+1-k_2\end{pmatrix}$$</li>
+                <li><strong>展开 $2\times 2$ 行列式（主对角线相乘 $-$ 副对角线相乘）并按 $s$ 的幂次合并同类项</strong>：
+                  $$\begin{aligned}
+                  \det\bigl(sI - (A+bK)\bigr) &= (s-1)(s+1-k_2) - (-3)(-k_1) \\
+                  &= \bigl[s(s+1-k_2) - 1\cdot(s+1-k_2)\bigr] - 3k_1 \\
+                  &= (s^2 + s - k_2 s - s - 1 + k_2) - 3k_1 \\
+                  &= \mathbf{1}\cdot s^2 + \mathbf{(-k_2)}\cdot s + \mathbf{(k_2 - 3k_1 - 1)}
+                  \end{aligned}$$</li>
+                <li><strong>按 $s^2, s^1, s^0$ 逐项对照系数，解一次方程组</strong>：
+                  $$\begin{cases}
+                  s^2 \text{ 项：} &amp; 1 = 1 \quad (\text{自动满足}) \\[4pt]
+                  s^1 \text{ 项：} &amp; -k_2 = 2 \implies \hlgreen{k_2 = -2} \\[4pt]
+                  s^0 \text{ 项：} &amp; k_2 - 3k_1 - 1 = 2 \;\xrightarrow{\text{代入 } k_2=-2}\; -2 - 3k_1 - 1 = 2 \implies -3k_1 = 5 \implies \hlgreen{k_1 = -\dfrac{5}{3}}
+                  \end{cases}$$</li>
+              </ol>
+              故所求状态反馈增益阵 $K = \left[-\frac{5}{3},\; -2\right]$，控制律 $u = -\frac{5}{3}x_1 - 2x_2 + v$——全程只用了初中多项式展开和二元一次方程，比化标准形快 3 倍且零出错！
             </div>
 
             <figure class="fig">
@@ -245,14 +291,25 @@
               <figcaption><strong>图 5-11：状态反馈解耦结构——控制律 $u = Fv + Kx$，闭环系统为 $\dot{x}=(A+BK)x+BFv,\; y=Cx$</strong> <span class="src">PPT P68</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>推导直觉（为什么要不停对 $y_i$ 求导？）：</strong>我们希望解耦后每个输出满足最简单的纯积分器链 $y_i^{(d_i+1)} = v_i$（即传函为 $\frac{1}{s^{d_i+1}}$，称为<strong>积分型解耦</strong>）。怎么找到 $u$ 在哪一阶导数第一次出现呢？
-              <ul>
-                <li>$y_i = c_i x$（$c_i$ 是输出矩阵 $C$ 的第 $i$ 行）；</li>
-                <li>求 1 阶导：$\dot{y}_i = c_i \dot{x} = c_i A x + c_i B u$。如果 $c_i B \ne 0$，输入 $u$ 已经露面了！停止，记 $d_i = 0$；</li>
-                <li>若 $c_i B = 0$，继续求 2 阶导：$\ddot{y}_i = c_i A \dot{x} = c_i A^2 x + c_i A B u$。如果 $c_i A B \ne 0$，停止，记 $d_i = 1$；</li>
-                <li>以此类推，直到找到满足 $\hlpink{c_i A^{d_i} B \ne 0}$ 的<strong>最小非负整数 $d_i$</strong>（称<strong>结构特性指数</strong>，而 $\alpha_i = d_i + 1$ 就是第 $i$ 路输出的<strong>相对阶</strong>！），此时：
-                  $$y_i^{(d_i+1)} = c_i A^{d_i+1} x + \bigl(c_i A^{d_i} B\bigr) u$$</li>
-              </ul>
+              <strong>零基础彻底看懂“求导链”（相对阶 $d_i$ 到底是怎么逼出来的？）：</strong>
+              系统有 $m$ 个输入 $u\in\R^m$ 和 $m$ 个输出 $y = Cx \in \R^m$。把输出矩阵 $C$ 按行拆开写：$C = \begin{pmatrix}c_1\\ c_2\\ \vdots\\ c_m\end{pmatrix}$，那么第 $i$ 路标量输出就是 $y_i = c_i x$（$1\times n$ 行向量乘以 $n\times 1$ 状态向量）。
+              <br>我们的终极梦想，是让第 $i$ 路输出满足最纯粹的“多级积分器”方程 $y_i^{(d_i+1)} = v_i$（只听第 $i$ 路新指令 $v_i$ 的话，完全不搭理其他通道！）。为此，我们需要先搞清楚：<strong>原控制输入 $u$ 到底藏在 $y_i$ 的第几阶导数里？</strong>让我们一层一层求导把它“挖”出来：
+              <ol>
+                <li><strong>0 阶（原始输出）</strong>：$y_i = c_i x$ —— 里头只有 $x$，根本没有 $u$，所以直接对它求一次导！</li>
+                <li><strong>1 阶导数 $\dot{y}_i$</strong>（把 $\dot{x}=Ax+Bu$ 代进来！）：
+                  $$\dot{y}_i = \frac{\dd}{\dd t}(c_i x) = c_i \dot{x} = c_i(Ax + Bu) = c_i A x + (c_i B)u$$
+                  盯紧 $u$ 前面的 $1\times m$ 系数行向量 $c_i B$：
+                  <ul>
+                    <li>如果 $c_i B \ne 0$（不是全零行向量），太好了！<strong>输入 $u$ 已经露面了！</strong>立刻停止求导，记 $d_i = 0$（一共求了 $d_i+1 = 1$ 次导）。</li>
+                    <li>如果 $c_i B = 0$（全零！），那就说明 $(c_i B)u = 0$，于是 $\dot{y}_i = c_i A x$ <strong>还是不含 $u$！</strong>没办法，只能再求一次导！</li>
+                  </ul>
+                </li>
+                <li><strong>2 阶导数 $\ddot{y}_i$</strong>（仅在 $c_i B = 0$ 时继续求，再次代入 $\dot{x}=Ax+Bu$）：
+                  $$\ddot{y}_i = \frac{\dd}{\dd t}(c_i A x) = c_i A \dot{x} = c_i A(Ax + Bu) = c_i A^2 x + (c_i A B)u$$
+                  再盯紧 $u$ 的系数 $c_i A B$：若 $c_i A B \ne 0$，立刻停止，记 $d_i = 1$（共求了 $d_i+1=2$ 次导）；若还是 $0$，就继续往下求！</li>
+                <li><strong>第 $d_i + 1$ 阶导数（$u$ 第一次露面！）</strong>：一直求导下去，直到 $c_i B = c_i AB = \dots = c_i A^{d_i-1}B = 0$，而<strong>第一次出现</strong> $\hlpink{c_i A^{d_i} B \ne 0}$！这个最小的非负整数 $d_i$ 就叫<strong>结构特性指数</strong>（而求导总次数 $\alpha_i = d_i + 1$ 叫第 $i$ 路的<strong>相对阶</strong>）。此时方程定格为：
+                  $$y_i^{(d_i+1)} = c_i A^{d_i+1} x + \underbrace{\bigl(c_i A^{d_i} B\bigr)}_{\ne 0} u$$</li>
+              </ol>
             </div>
 
             <figure class="fig">
@@ -260,13 +317,49 @@
               <figcaption><strong>图 5-12：三大矩阵定义——结构特性指数 $d_i$、$D$ 阵、结构特性矩阵 $E = DB$ 以及 $L = DA$（教材亦记作 $A^*$）</strong> <span class="src">PPT P74</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>把 $m$ 个输出的 $y_i^{(d_i+1)}$ 方程叠成一个向量方程，一切瞬间豁然开朗！</strong>
-              $$\begin{pmatrix}y_1^{(d_1+1)}\\ \vdots\\ y_m^{(d_m+1)}\end{pmatrix} = \underbrace{\begin{pmatrix}c_1 A^{d_1+1}\\ \vdots\\ c_m A^{d_m+1}\end{pmatrix}}_{A^* \text{（课件记为 } L=DA\text{）}} x + \underbrace{\begin{pmatrix}c_1 A^{d_1} B\\ \vdots\\ c_m A^{d_m} B\end{pmatrix}}_{E = DB \;(m\times m)} u$$
-              现在把控制律 $u = Fv + Kx$ 代进去：
-              $$\begin{pmatrix}y_1^{(d_1+1)}\\ \vdots\\ y_m^{(d_m+1)}\end{pmatrix} = (A^* + EK)x + (EF)v$$
-              要想让右端严格变成干净的 $v$（彻底抹掉耦合项 $x$ 并让输入系数变成单位阵 $I_m$），只需令：
-              $$EF = I_m \quad \text{且} \quad A^* + EK = 0 \implies \hlgreen{F = E^{-1},\qquad K = -E^{-1}A^* = -E^{-1}L}$$
-              这需要且只需要 $m\times m$ 方阵 $E$ 可逆（$\det E \ne 0$）！
+              <strong>为什么 $F = E^{-1},\; K = -E^{-1}A^*$？（3 行代数推导看得明明白白！）</strong>
+              <ol>
+                <li><strong>把 $m$ 路输出的“首次出现 $u$”方程竖着叠成一个大矩阵方程</strong>：
+                  $$\begin{pmatrix}y_1^{(d_1+1)}\\ y_2^{(d_2+1)}\\ \vdots\\ y_m^{(d_m+1)}\end{pmatrix} = \underbrace{\begin{pmatrix}c_1 A^{d_1+1}\\ c_2 A^{d_2+1}\\ \vdots\\ c_m A^{d_m+1}\end{pmatrix}}_{A^* \text{（课件记为 } L=DA\text{，} m\times n \text{）}} x + \underbrace{\begin{pmatrix}c_1 A^{d_1} B\\ c_2 A^{d_2} B\\ \vdots\\ c_m A^{d_m} B\end{pmatrix}}_{E = DB \;\text{（}m\times m \text{ 方阵）}} u$$
+                  简记为：$y^{(d+1)} = A^* x + E u$。</li>
+                <li><strong>把状态反馈解耦控制律 $u = Kx + Fv$ 代入上式并展开</strong>：
+                  $$\begin{aligned}
+                  y^{(d+1)} &= A^* x + E(Kx + Fv) \\
+                  &= A^* x + EK x + EF v \\
+                  &= (A^* + EK)x + (EF)v
+                  \end{aligned}$$</li>
+                <li><strong>对照目标方程 $y^{(d+1)} = v = 0\cdot x + I_m\cdot v$（彻底消掉耦合状态 $x$，并让 $v_i$ 系数为 1）</strong>：
+                  $$\begin{cases}
+                  EF = I_m &amp;\xrightarrow{\text{两边左乘 } E^{-1}} \hlgreen{F = E^{-1}} \\[6pt]
+                  A^* + EK = 0 \;\Rightarrow\; EK = -A^* &amp;\xrightarrow{\text{两边左乘 } E^{-1}} \hlgreen{K = -E^{-1}A^* = -E^{-1}L}
+                  \end{cases}$$</li>
+              </ol>
+              <p>一切水落石出！只要 $m\times m$ 方阵 $E$ 可逆（$\det E \ne 0$），就能求出 $E^{-1}$，从而一步算出 $F$ 和 $K$，把闭环方程严格变成 $y_1^{(d_1+1)} = v_1,\; \dots,\; y_m^{(d_m+1)} = v_m$！</p>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础数值演练</span><span>用一道具体 2 输入 2 输出小例子，亲眼看懂 $d_i, E, A^*, F, K$ 怎么来！</span></div>
+              <p><strong>具体系统</strong>：设三阶 2 输入 2 输出系统写成标量方程与矩阵形式如下：</p>
+              $$\begin{cases}\dot{x}_1 = x_2 \\ \dot{x}_2 = x_1 + x_3 + u_1 + u_2 \\ \dot{x}_3 = -x_3 + u_1 - u_2\end{cases},\quad \begin{cases}y_1 = x_1 \\ y_2 = x_3\end{cases} \quad\Longleftrightarrow\quad A=\begin{pmatrix}0&amp;1&amp;0\\1&amp;0&amp;1\\0&amp;0&amp;-1\end{pmatrix},\; B=\begin{pmatrix}0&amp;0\\1&amp;1\\1&amp;-1\end{pmatrix},\; C=\begin{pmatrix}1&amp;0&amp;0\\0&amp;0&amp;1\end{pmatrix}$$
+              <p><strong>第 1 步：直接对标量输出逐阶求导（同步对照矩阵公式 $c_i A^k B$！）</strong></p>
+              <ul>
+                <li><strong>看第 1 路输出 $y_1 = x_1$（对应 $c_1=[1,0,0]$）</strong>：
+                  <br>• 1 阶导：$\dot{y}_1 = \dot{x}_1 = x_2$（<strong>没出现 $u_1, u_2$！</strong>矩阵验证：$c_1 B = [1,0,0]B = [0,0]$ ✅）
+                  <br>• 2 阶导：$\ddot{y}_1 = \dot{x}_2 = \underbrace{x_1 + x_3}_{c_1 A^2 x} + \underbrace{1\cdot u_1 + 1\cdot u_2}_{(c_1 AB)u}$（<strong>$u$ 终于出现了！停止！</strong>所以 $\hlblue{d_1 = 1}$，相对阶 $d_1+1=2$；读出系数行：$c_1 A^2 = [1, 0, 1]$，$c_1 A B = [1, 1]$！）</li>
+                <li><strong>看第 2 路输出 $y_2 = x_3$（对应 $c_2=[0,0,1]$）</strong>：
+                  <br>• 1 阶导：$\dot{y}_2 = \dot{x}_3 = \underbrace{-x_3}_{c_2 A x} + \underbrace{1\cdot u_1 - 1\cdot u_2}_{(c_2 B)u}$（<strong>求 1 次导 $u$ 就出现了！停止！</strong>所以 $\hlblue{d_2 = 0}$，相对阶 $d_2+1=1$；读出系数行：$c_2 A = [0, 0, -1]$，$c_2 B = [1, -1]$！）</li>
+              </ul>
+              <p><strong>第 2 步：把这两条方程叠起来，直接读出 $A^*$ 和 $E$！</strong></p>
+              $$\begin{pmatrix}\ddot{y}_1 \\ \dot{y}_2\end{pmatrix} = \begin{pmatrix}x_1 + x_3 \\ -x_3\end{pmatrix} + \begin{pmatrix}u_1 + u_2 \\ u_1 - u_2\end{pmatrix} = \underbrace{\begin{pmatrix}1 &amp; 0 &amp; 1\\ 0 &amp; 0 &amp; -1\end{pmatrix}}_{A^*} \begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix} + \underbrace{\begin{pmatrix}1 &amp; 1\\ 1 &amp; -1\end{pmatrix}}_{E} \begin{pmatrix}u_1\\u_2\end{pmatrix}$$
+              <p><strong>第 3 步：验证 $\det E \ne 0$ 并算出 $F = E^{-1},\; K = -E^{-1}A^*$！</strong></p>
+              <p>$\det E = 1\cdot(-1) - 1\cdot 1 = -2 \ne 0$（可解耦！），求二阶逆矩阵：$E^{-1} = \frac{1}{-2}\begin{pmatrix}-1&amp;-1\\-1&amp;1\end{pmatrix} = \begin{pmatrix}0.5 &amp; 0.5\\ 0.5 &amp; -0.5\end{pmatrix}$。</p>
+              $$F = E^{-1} = \begin{pmatrix}0.5 &amp; 0.5\\ 0.5 &amp; -0.5\end{pmatrix},\qquad K = -E^{-1}A^* = -\begin{pmatrix}0.5 &amp; 0.5\\ 0.5 &amp; -0.5\end{pmatrix}\begin{pmatrix}1 &amp; 0 &amp; 1\\ 0 &amp; 0 &amp; -1\end{pmatrix} = -\begin{pmatrix}0.5 &amp; 0 &amp; 0\\ 0.5 &amp; 0 &amp; 1\end{pmatrix} = \begin{pmatrix}-0.5 &amp; 0 &amp; 0\\ -0.5 &amp; 0 &amp; -1\end{pmatrix}$$
+              <p><strong>第 4 步：肉眼验算！</strong>把控制律 $u_1 = -0.5x_1 + 0.5v_1 + 0.5v_2$、$u_2 = -0.5x_1 - x_3 + 0.5v_1 - 0.5v_2$ 代回上面两条方程：</p>
+              <ul>
+                <li>$u_1 + u_2 = -x_1 - x_3 + v_1 \implies \ddot{y}_1 = (x_1 + x_3) + (-x_1 - x_3 + v_1) = \mathbf{v_1}$ ✅（$x_1, x_3, v_2$ 全被精准抵消！）</li>
+                <li>$u_1 - u_2 = +x_3 + v_2 \implies \dot{y}_2 = -x_3 + (x_3 + v_2) = \mathbf{v_2}$ ✅（$x_3, v_1$ 全被精准抵消！）</li>
+              </ul>
+              <p>于是解耦后闭环传函阵瞬间变成干净的对角积分器阵 $W_{FK}(s) = \diag\!\left(\frac{1}{s^2},\; \frac{1}{s}\right)$！是不是 100% 看清了每个符号的来历？</p>
             </div>
 
             <figure class="fig">
@@ -309,11 +402,29 @@
               <figcaption><strong>图 5-15：全维闭环渐近观测器核心结构——把输出偏差 $y - \hat{y}$ 乘以增益阵 $G$ 负反馈拉回，误差按 $\ee^{(A-GC)t}$ 指数归零！</strong> <span class="src">PPT P93</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>核心方程必背（注意减号！）：</strong>把模拟输出 $\hat{y}=C\hat{x}$ 与真实测量输出 $y=Cx$ 做差，乘以 $n\times m$ 输出偏差反馈增益阵 $G$ 用来修正仿真器：
-              $$\hlpink{\dot{\hat{x}} = A\hat{x} + Bu + G(y - C\hat{x}) = (A - GC)\hat{x} + Bu + Gy}$$
-              定义状态估计误差 $e(t) = x(t) - \hat{x}(t)$（或课件记 $\Delta_x = \hat{x} - x$，方程完全一样！），两式相减，$Bu$ 彻底抵消：
-              $$\hlgreen{\dot{e} = (A - GC)e \implies e(t) = \ee^{(A - GC)t} e(0)}$$
-              只要选合适的增益阵 $G$，把矩阵 $A - GC$ 的全部特征值（观测器极点）配置到复平面左半平面较深处（工程经验：通常比闭环控制器极点<strong>再往左 2–5 倍</strong>，让观测误差极快衰减到零！），无论初始猜的 $\hat{x}(0)$ 多离谱，估计值 $\hat{x}(t)$ 都会迅速死死咬住真实状态 $x(t)$！
+              <strong>零基础 4 步推懂全维观测器方程与误差方程（为什么是 $A - GC$？）：</strong>
+              <ol>
+                <li><strong>先在电脑里抄一个一模一样的“虚拟影子系统”（开环仿真器）</strong>：
+                  $$\dot{\hat{x}} = A\hat{x} + Bu,\qquad \hat{y} = C\hat{x}$$
+                  如果只跑它，误差 $e = x - \hat{x}$ 满足 $\dot{e} = (Ax+Bu)-(A\hat{x}+Bu) = Ae$，我们根本改不了 $A$ 的收敛速度！</li>
+                <li><strong>引入实时“纠偏项”——用真实传感器输出 $y$ 减去虚拟输出 $\hat{y}$</strong>：
+                  如果 $\hat{y}$ 偏小了（$y - \hat{y} > 0$），就给状态变化率 $\dot{\hat{x}}$ 加上一个正比于 $(y - \hat{y})$ 的修正力 $G(y - \hat{y})$（其中 $G$ 是 $n\times m$ 增益矩阵）：
+                  $$\dot{\hat{x}} = A\hat{x} + Bu + G(y - \hat{y})$$</li>
+                <li><strong>把 $\hat{y} = C\hat{x}$ 代进去并整理同类项（必背观测器标准方程！）</strong>：
+                  $$\begin{aligned}
+                  \dot{\hat{x}} &= A\hat{x} + Bu + G(y - C\hat{x}) \\
+                  &= A\hat{x} + Bu + Gy - GC\hat{x} \\
+                  &= \hlpink{(A - GC)\hat{x} + Bu + Gy}
+                  \end{aligned}$$</li>
+                <li><strong>用“真实系统方程”减去“观测器方程”，逐行导出误差方程！</strong>定义估计误差 $e(t) \triangleq x(t) - \hat{x}(t)$（课件记 $\Delta_x = \hat{x}-x$，同乘 $-1$ 后方程一模一样），把 $y = Cx$ 也代入：
+                  $$\begin{aligned}
+                  \dot{e} = \dot{x} - \dot{\hat{x}} &= (Ax + Bu) - \bigl[A\hat{x} + Bu + G(y - C\hat{x})\bigr] \\
+                  &= A(x - \hat{x}) + (Bu - Bu) - G(Cx - C\hat{x}) \\
+                  &= A(x - \hat{x}) - GC(x - \hat{x}) \\
+                  &= \hlgreen{(A - GC)(x - \hat{x}) = (A - GC)e} \implies e(t) = \ee^{(A - GC)t} e(0)
+                  \end{aligned}$$</li>
+              </ol>
+              <p><strong>结论：</strong>输入 $Bu$ 完美抵消！只要精心挑选增益阵 $G$，把矩阵 $A - GC$ 的全部特征值（观测器极点）配置到复平面左半平面较深处（工程经验：通常比闭环控制器极点<strong>再往左 2–5 倍</strong>，让观测误差极快衰减到零！），无论初始猜的 $\hat{x}(0)$ 多离谱，估计值 $\hat{x}(t)$ 都会迅速死死咬住真实状态 $x(t)$！</p>
             </div>
 
             <figure class="fig">
@@ -335,8 +446,10 @@
             <div class="fig-explain">
               <strong>考场算 $G$ 的两种实战方法（与极点配置完全对称！）：</strong>
               <ol>
-                <li><strong>方法一：直接待定系数法（2–3 阶首选，最不易错！）</strong>：设 $G=[g_1, g_2, \dots, g_n]^\top$，写出 $A - GC$，直接展开特征多项式 $\det(sI - A + GC)$，与观测器期望特征多项式 $f_o^*(s) = \prod_{i=1}^n (s - \mu_i^*)$ 逐幂次对照系数，解线性方程组立得 $G$！（如课件例 5.8 P110，4 行出解 $G=[2,4]^\top$！）</li>
-                <li><strong>方法二：对偶法 / 第二能观标准形规范法</strong>：构造对偶系统 $(A^\top, C^\top)$，用极点配置法求增益 $K_d$ 使 $A^\top + C^\top K_d$ 具有期望极点，则 $G = -K_d^\top$（因为 $A^\top - C^\top G^\top = A^\top + C^\top(-G^\top)$！）；或用 Ackermann 对偶公式：
+                <li><strong>方法一：直接待定系数法（2–3 阶首选，最不易错！）</strong>：设 $G=[g_1, g_2, \dots, g_n]^\top$，先算外积 $GC$（$n\times 1$ 列 $\times$ $1\times n$ 行 = $n\times n$ 阵），再算出 $A - GC$，直接展开特征多项式 $\det(sI - (A - GC)) = \det(sI - A + GC)$，与观测器期望特征多项式 $f_o^*(s) = \prod_{i=1}^n (s - \mu_i^*)$ 逐幂次对照系数，解线性方程组立得 $G$！（如课件例 5.8 P110，4 行出解 $G=[2,4]^\top$！）</li>
+                <li><strong>方法二：对偶法 / 第二能观标准形规范法</strong>：为什么求观测器 $G$ 可以直接照搬状态反馈极点配置？因为<strong>方阵转置不改变行列式</strong>（$\det(M)=\det(M^\top)$）且 $(GC)^\top = C^\top G^\top$：
+                  $$\det\bigl(sI - (A - GC)\bigr) = \det\Bigl(\bigl[sI - (A - GC)\bigr]^\top\Bigr) = \det\bigl(sI - (A^\top - C^\top G^\top)\bigr) = \det\Bigl(sI - \bigl[A^\top + C^\top(-G^\top)\bigr]\Bigr)$$
+                  因此，只需把 $(A^\top, C^\top)$ 当成新的被控对象，用极点配置法求状态反馈增益 $K_d$ 使 $A^\top + C^\top K_d$ 具有期望极点，对比 $-G^\top = K_d$ 立刻得 $\hlgreen{G = -K_d^\top}$！也可直接套 Ackermann 对偶公式：
                   $$G = f_o^*(A)\,Q_o^{-1}\begin{pmatrix}0\\ \vdots\\ 0\\ 1\end{pmatrix}$$
                   <em>（考场验算神技！）</em></li>
               </ol>
@@ -378,16 +491,44 @@
               <figcaption><strong>图 5-20：核心妙招——为消去不可实现的微分项 $\dot{y}$，引入中间状态代换 $w = \hat{\bar{x}}_{\text{未测}} - Gy$！</strong> <span class="src">PPT P120</span></figcaption>
             </figure>
             <div class="fig-explain">
-              <strong>为什么必须引入中间状态 $w$？（3 行推懂终生不忘！）</strong>
-              以<strong>情形 A（$y=\bar{x}_1$ 在上方，待估 $\bar{x}_2$ 在下方）</strong>为例：
+              <strong>零基础彻底推懂降维观测器方程（每一步的来龙去脉都不跳！）：</strong>
+              以<strong>情形 A（$y=x_1$ 在上方，待估的 $(n-m)$ 维状态 $x_2$ 在下方）</strong>为例：
               <ol>
-                <li>待估状态方程为 $\dot{\bar{x}}_2 = A_{22}\bar{x}_2 + (A_{21}y + B_2 u)$；虚拟输出为 $z \triangleq \dot{y} - A_{11}y - B_1 u = A_{12}\bar{x}_2$。</li>
-                <li>照抄全维观测器模板，写出 $\hat{\bar{x}}_2$ 的方程：
-                  $$\dot{\hat{\bar{x}}}_2 = (A_{22} - G A_{12})\hat{\bar{x}}_2 + A_{21}y + B_2 u + G(\dot{y} - A_{11}y - B_1 u)$$</li>
-                <li>讨厌的 $\dot{y}$ 出现了！怎么干掉它？把它移到等号左边与 $\dot{\hat{\bar{x}}}_2$ 合并成 $\frac{\dd}{\dd t}(\hat{\bar{x}}_2 - Gy)$！于是定义新状态 $\hlpink{w \triangleq \hat{\bar{x}}_2 - Gy}$，即 $\hlgreen{\hat{\bar{x}}_2 = w + Gy}$，回代右边，<strong>$\dot{y}$ 瞬间灰飞烟灭</strong>，得到降维观测器最终黄金方程：
-                  $$\hlblue{\begin{cases} \dot{w} = (A_{22} - G A_{12})w + \bigl[(A_{22} - G A_{12})G + A_{21} - G A_{11}\bigr]y + (B_2 - G B_1)u \\[4pt] \hat{\bar{x}}_2 = w + Gy \end{cases}}$$</li>
+                <li><strong>第 1 步：把分块矩阵乘开，拆成“已知状态方程”和“未知状态方程”两行！</strong>
+                  由 $\begin{pmatrix}\dot{x}_1\\ \dot{x}_2\end{pmatrix} = \begin{pmatrix}A_{11} &amp; A_{12}\\ A_{21} &amp; A_{22}\end{pmatrix}\begin{pmatrix}x_1\\ x_2\end{pmatrix} + \begin{pmatrix}B_1\\ B_2\end{pmatrix}u$ 及 $x_1 = y$，按矩阵分块乘法展开得：
+                  $$\begin{cases}
+                  \text{上行（已知量 } y=x_1 \text{）：} &amp; \dot{y} = A_{11}y + A_{12}x_2 + B_1 u \\[4pt]
+                  \text{下行（待估量 } x_2 \text{）：} &amp; \dot{x}_2 = A_{21}y + A_{22}x_2 + B_2 u = A_{22}x_2 + \underbrace{(A_{21}y + B_2 u)}_{\text{已知驱动项 } \bar{u}}
+                  \end{cases}$$</li>
+                <li><strong>第 2 步：把上行里的“已知量全移到左边”，造出对 $x_2$ 的“虚拟测量输出 $\bar{y}$”！</strong>
+                  看上行方程 $\dot{y} = A_{11}y + A_{12}x_2 + B_1 u$：里面 $y, u$ 都是传感器和控制器已知的，唯一未知的正是 $x_2$！把已知项全搬到等号左边：
+                  $$\underbrace{\dot{y} - A_{11}y - B_1 u}_{\text{虚拟测量输出 } \bar{y}} = A_{12} x_2$$
+                  现在把眼光只聚焦在 $x_2$ 上：它自己构成一个 $(n-m)$ 维子系统——状态矩阵是 $A_{22}$、已知输入是 $\bar{u} = A_{21}y + B_2 u$、虚拟输出矩阵是 $A_{12}$、虚拟测量值是 $\bar{y} = \dot{y} - A_{11}y - B_1 u$！</li>
+                <li><strong>第 3 步：原样套用全维观测器公式，写出原始观测器方程！</strong>
+                  全维观测器是“原方程 $+ G(\text{测量值} - \text{预测测量值})$”，照抄给 $x_2$：
+                  $$\dot{\hat{x}}_2 = A_{22}\hat{x}_2 + A_{21}y + B_2 u + G\bigl(\underbrace{\dot{y} - A_{11}y - B_1 u}_{\bar{y}} - A_{12}\hat{x}_2\bigr)$$
+                  <em>（自检误差 $e_2 = x_2 - \hat{x}_2$：两式相减，所有 $y, \dot{y}, u$ 全部抵消，只剩 $\dot{e}_2 = (A_{22} - G A_{12})e_2$！完全能控对偶！）</em></li>
+                <li><strong>第 4 步：⚠️ 致命工程难题——方程里出现了 $\dot{y}$！为什么绝对不能留 $\dot{y}$？</strong>
+                  实际传感器测出来的 $y(t)$ 一定混着高频毛刺噪声（如 $0.001\sin(1000t)$），一旦直接对 $y(t)$ 求导变成 $\dot{y}$，噪声幅度会瞬间放大 1000 倍，彻底淹没真实信号！所以必须用纯代数变形把 $\dot{y}$ 干掉！</li>
+                <li><strong>第 5 步：三行神级代数变形，让 $\dot{y}$ 彻底消失！</strong>
+                  <ul>
+                    <li><strong>第 1 行（把括号乘开，把讨厌的 $G\dot{y}$ 移到等号左边）</strong>：
+                      $$\dot{\hat{x}}_2 - G\dot{y} = (A_{22} - G A_{12})\hat{x}_2 + (A_{21} - G A_{11})y + (B_2 - G B_1)u$$</li>
+                    <li><strong>第 2 行（因为 $G$ 是常数阵，左边合并为一个整体的导数，并给括号起新名字 $w$！）</strong>：
+                      左边 $\dot{\hat{x}}_2 - G\dot{y} = \dfrac{\dd}{\dd t}(\hat{x}_2 - Gy)$！于是直接定义辅助状态向量：
+                      $$\hlpink{w \triangleq \hat{x}_2 - Gy} \quad\Longleftrightarrow\quad \hlgreen{\hat{x}_2 = w + Gy}$$
+                      这样等号左边瞬间变成了极其清爽的 $\dot{w}$！</li>
+                    <li><strong>第 3 行（把右边的 $\hat{x}_2$ 也替换成 $w + Gy$，再把所有含 $y$ 的项合并在一起）</strong>：
+                      $$\begin{aligned}
+                      \dot{w} &= (A_{22} - G A_{12})(w + Gy) + (A_{21} - G A_{11})y + (B_2 - G B_1)u \\
+                      &= (A_{22} - G A_{12})w + (A_{22} - G A_{12})Gy + (A_{21} - G A_{11})y + (B_2 - G B_1)u \\
+                      &= \hlblue{(A_{22} - G A_{12})w + \bigl[(A_{22} - G A_{12})G + A_{21} - G A_{11}\bigr]y + (B_2 - G B_1)u}
+                      \end{aligned}$$</li>
+                  </ul>
+                  看！$\dot{y}$ 已经<strong>灰飞烟灭</strong>！计算机里只需要用 $y$ 和 $u$ 积分算出 $w(t)$，再用一步加法 $\hat{x}_2 = w + Gy$ 就完美重构出了未知状态 $x_2$！
+                </li>
               </ol>
-              <p><em>（若采用<strong>情形 B / PPT 记号</strong>把 $y=\bar{x}_2$ 放底部，只需把上面公式的 $1\leftrightarrow 2$ 互换：$\dot{w}=(A_{11}-G_1 A_{21})w + [(A_{11}-G_1 A_{21})G_1 + A_{12} - G_1 A_{22}]y + (B_1 - G_1 B_2)u$，$\hat{\bar{x}}_1 = w + G_1 y$，最后 $\hat{x}=T^{-1}\binom{w+G_1 y}{y}$——与图 5-20 一字不差！）</em></p>
+              <p><em>（若采用<strong>情形 B / PPT 记号</strong>把 $y=\bar{x}_2$ 放底部，只需把上面公式的下标 $1\leftrightarrow 2$ 互换：$\dot{w}=(A_{11}-G_1 A_{21})w + [(A_{11}-G_1 A_{21})G_1 + A_{12} - G_1 A_{22}]y + (B_1 - G_1 B_2)u$，$\hat{\bar{x}}_1 = w + G_1 y$，最后 $\hat{x}=T^{-1}\binom{w+G_1 y}{y}$——与图 5-20 一字不差！）</em></p>
             </div>
 
             <div class="box ex">
@@ -482,17 +623,26 @@
                 <p>按第一列展开：$\det(Q_c) = 1\cdot(2 - 1) = 1 \ne 0 \implies \rank(Q_c) = 3 = n$，系统<strong>状态完全能控</strong>，可任意配置闭环极点！</p>
                 <p><strong>第二步：写出期望闭环特征多项式。</strong></p>
                 $$f^*(s) = (s+1)(s+2)(s+3) = s^3 + 6s^2 + 11s + 6$$
-                <p><strong>第三步：直接待定系数法求 $K = [k_1, k_2, k_3]$（考场最稳！）。</strong></p>
-                <p>闭环矩阵 $A + bK = \begin{pmatrix}1 &amp; -1 &amp; 1\\ 0 &amp; 1 &amp; 1\\ 1+k_1 &amp; k_2 &amp; 1+k_3\end{pmatrix}$，展开其特征多项式：</p>
+                <p><strong>第三步：直接待定系数法求 $K = [k_1, k_2, k_3]$（考场最稳！每步展开全呈现）。</strong></p>
+                <p>先算外积 $bK$（$3\times 1$ 列乘以 $1\times 3$ 行 = $3\times 3$ 阵），再与 $A$ 逐元相加得闭环矩阵 $A+bK$：</p>
+                $$bK = \begin{pmatrix}0\\ 0\\ 1\end{pmatrix}\begin{bmatrix}k_1 &amp; k_2 &amp; k_3\end{bmatrix} = \begin{pmatrix}0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0\\ k_1 &amp; k_2 &amp; k_3\end{pmatrix} \implies A + bK = \begin{pmatrix}1 &amp; -1 &amp; 1\\ 0 &amp; 1 &amp; 1\\ 1+k_1 &amp; k_2 &amp; 1+k_3\end{pmatrix}$$
+                <p>接着写出 $sI - (A + bK)$，按<strong>第 1 行</strong>做三阶行列式代数余子式展开（注意第 2 项符号为负！）：</p>
                 $$\begin{aligned}
-                \det(sI - A - bK) &= \begin{vmatrix}s-1 &amp; 1 &amp; -1\\ 0 &amp; s-1 &amp; -1\\ -(1+k_1) &amp; -k_2 &amp; s-1-k_3\end{vmatrix} \\
-                &= (s-1)\bigl[(s-1)(s-1-k_3) - k_2\bigr] - 1\cdot\bigl[-(1+k_1)\bigr] + (-1)\cdot\bigl[(s-1)(1+k_1)\bigr] \\
-                &= (s^2-2s+1)(s-1-k_3) - k_2(s-1) + (1+k_1)(2-s) \\
+                \det\bigl(sI - (A + bK)\bigr) &= \begin{vmatrix}s-1 &amp; 1 &amp; -1\\ 0 &amp; s-1 &amp; -1\\ -(1+k_1) &amp; -k_2 &amp; s-1-k_3\end{vmatrix} \\
+                &= (s-1)\begin{vmatrix}s-1 &amp; -1\\ -k_2 &amp; s-1-k_3\end{vmatrix} - 1\cdot\begin{vmatrix}0 &amp; -1\\ -(1+k_1) &amp; s-1-k_3\end{vmatrix} + (-1)\cdot\begin{vmatrix}0 &amp; s-1\\ -(1+k_1) &amp; -k_2\end{vmatrix} \\
+                &= (s-1)\bigl[(s-1)(s-1-k_3) - k_2\bigr] - 1\cdot\bigl[0 - (1+k_1)\bigr] - \bigl[0 - (s-1)(-(1+k_1))\bigr] \\
+                &= (s^2-2s+1)(s-1-k_3) - k_2(s-1) + (1+k_1) - (s-1)(1+k_1) \\
+                &= \bigl[s^3 - (1+k_3)s^2 - 2s^2 + 2(1+k_3)s + s - (1+k_3)\bigr] - k_2 s + k_2 + (1+k_1)(2-s) \\
+                &= s^3 + (-3-k_3)s^2 + (3 + 2k_3 - k_2 - 1 - k_1)s + (-1 - k_3 + k_2 + 2 + 2k_1) \\
                 &= s^3 - (3+k_3)s^2 + (2 + 2k_3 - k_1 - k_2)s + (1 - k_3 + 2k_1 + k_2)
                 \end{aligned}$$
-                <p>与 $f^*(s) = s^3 + 6s^2 + 11s + 6$ 逐项对照系数：</p>
-                $$\begin{cases} -(3 + k_3) = 6 &amp;\implies k_3 = -9 \\[4pt] 2 + 2(-9) - k_1 - k_2 = 11 &amp;\implies k_1 + k_2 = -27 \\[4pt] 1 - (-9) + 2k_1 + k_2 = 6 &amp;\implies 2k_1 + k_2 = -4 \end{cases}$$
-                <p>下式减上式得 $k_1 = 23$，回代得 $k_2 = -50$！故所求状态反馈增益阵为：</p>
+                <p>与 $f^*(s) = s^3 + 6s^2 + 11s + 6$ 按 $s^2, s^1, s^0$ 逐项对照系数，列出 3 个一次方程：</p>
+                $$\begin{cases}
+                s^2\text{ 项：} -(3 + k_3) = 6 &amp;\implies 3+k_3 = -6 \implies \hlgreen{k_3 = -9} \\[4pt]
+                s^1\text{ 项：} 2 + 2(-9) - k_1 - k_2 = 11 &amp;\implies -16 - k_1 - k_2 = 11 \implies k_1 + k_2 = -27 \quad\text{①} \\[4pt]
+                s^0\text{ 项：} 1 - (-9) + 2k_1 + k_2 = 6 &amp;\implies 10 + 2k_1 + k_2 = 6 \implies 2k_1 + k_2 = -4 \quad\text{②}
+                \end{cases}$$
+                <p>② $-$ ① 直接消去 $k_2$：$(2k_1 + k_2) - (k_1 + k_2) = -4 - (-27) \implies \hlgreen{k_1 = 23}$；代回 ① 得 $23 + k_2 = -27 \implies \hlgreen{k_2 = -50}$！故所求状态反馈增益阵为：</p>
                 $$\hlgreen{K = \begin{bmatrix}23 &amp; -50 &amp; -9\end{bmatrix}},\qquad u = 23x_1 - 50x_2 - 9x_3 + v$$
                 <p><strong>第四步（防粗心快速验算）：</strong>检查闭环矩阵 $A+bK=\begin{pmatrix}1&amp;-1&amp;1\\0&amp;1&amp;1\\24&amp;-50&amp;-8\end{pmatrix}$ 的迹：$\tr(A+bK) = 1 + 1 - 8 = -6 = (-1)+(-2)+(-3)$ ✅；检查行列式：$\det(A+bK) = 1(-8+50) - (-1)(0-24) + 1(0-24) = 42 - 24 - 24 = -6 = (-1)(-2)(-3)$ ✅！100% 准确无误！</p>
               </div></div>

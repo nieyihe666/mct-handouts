@@ -112,33 +112,83 @@
             </figure>
 
             <div class="box prin">
-              <div class="box-h"><span class="tag">万能求变分公式</span><span>不用背定义，直接用高数求导算 $\delta J$！</span><span class="src">课件 P20–P24</span></div>
-              <p>把曲线 $x(t)$ 替换成 $x(t) + \varepsilon\,\delta x(t)$（$\varepsilon$ 是普通实数标量），对 $\varepsilon$ 求普通导数再令 $\varepsilon=0$：</p>
-              $$\hlgreen{\delta J = \left.\frac{\partial}{\partial \varepsilon} J\bigl[x(t) + \varepsilon\,\delta x(t)\bigr]\right|_{\varepsilon=0}}$$
+              <div class="box-h"><span class="tag">零基础并排类比 + 万能求变分公式</span><span>把大一高数“求微分 $\dd f$”原封不动升级成“求变分 $\delta J$”！</span><span class="src">课件 P20–P24</span></div>
+              <p>很多同学第一次看到 $\delta J$ 就发懵，其实<strong>求变分和求大一高数的一元导数完全是同一个动作</strong>！把两者并排对照，10 秒就能打通任督二脉：</p>
+              <table>
+                <thead>
+                  <tr><th style="width:20%;">步骤</th><th style="width:40%;">大一高数：普通函数 $f(x)$ 的微分 $\dd f$</th><th style="width:40%;">变分法：泛函 $J[x(t)]$ 的变分 $\delta J$</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>① 给自变量加微小扰动</strong></td>
+                    <td>把实数 $x$ 换成 $x + \varepsilon\,\dd x$（$\varepsilon$ 是普通实数）</td>
+                    <td>把整条曲线 $x(t)$ 换成 $x(t) + \varepsilon\,\delta x(t)$（$\varepsilon$ 也是普通实数！）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>② 构造关于 $\varepsilon$ 的一元函数</strong></td>
+                    <td>$g(\varepsilon) = f(x + \varepsilon\,\dd x)$</td>
+                    <td>$g(\varepsilon) = J\bigl[x(t) + \varepsilon\,\delta x(t)\bigr]$（把 $x(t)$ 与 $\delta x(t)$ 视为已知，仅 $\varepsilon$ 是变量！）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>③ 对 $\varepsilon$ 求导并令 $\varepsilon=0$</strong></td>
+                    <td>$$\dd f = g'(0) = \left.\frac{\dd}{\dd\varepsilon}f(x+\varepsilon\,\dd x)\right|_{\varepsilon=0} = f'(x)\,\dd x$$</td>
+                    <td>$$\hlgreen{\delta J = g'(0) = \left.\frac{\dd}{\dd\varepsilon} J\bigl[x(t) + \varepsilon\,\delta x(t)\bigr]\right|_{\varepsilon=0}}$$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>④ 取极值的必要条件</strong></td>
+                    <td>$\dd f = 0$（对任意 $\dd x$ 成立 $\Rightarrow f'(x)=0$）</td>
+                    <td>$\delta J = 0$（对任意容许 $\delta x(t)$ 成立 $\Rightarrow$ 欧拉方程！）</td>
+                  </tr>
+                </tbody>
+              </table>
               <p><strong>极值必要条件（定理 6.1）</strong>：若可微泛函 $J[x(t)]$ 在曲线 $x^*(t)$ 处取极值，则必有 $\delta J = 0$。</p>
             </div>
 
             <div class="box ex">
-              <div class="box-h"><span class="tag">热身例题</span><span>课件例 6.1 / 例 6.2 &amp; 作业 6-7：手算泛函变分 $\delta J$</span><span class="src">课件 P21–P22 · 作业 6-7</span></div>
+              <div class="box-h"><span class="tag">热身例题（每步代数全展开）</span><span>课件例 6.1 / 例 6.2 &amp; 作业 6-7：手算泛函变分 $\delta J$</span><span class="src">课件 P21–P22 · 作业 6-7</span></div>
               <p><strong>① 例 6.1</strong>：求 $J[x] = \int_{t_0}^{t_f} x^2(t)\,\dd t$ 的变分。</p>
-              <p><strong>解</strong>：$\delta J = \left.\frac{\partial}{\partial\varepsilon}\int_{t_0}^{t_f}[x(t)+\varepsilon\delta x(t)]^2\dd t\right|_{\varepsilon=0} = \left.\int_{t_0}^{t_f}2[x(t)+\varepsilon\delta x(t)]\delta x(t)\dd t\right|_{\varepsilon=0} = \int_{t_0}^{t_f} 2x(t)\delta x(t)\,\dd t$。</p>
+              <p><strong>零基础逐行解</strong>：把被积函数里的 $x(t)$ 全部替换成 $x(t)+\varepsilon\,\delta x(t)$，展开完全平方后对 $\varepsilon$ 求导，最后令 $\varepsilon=0$：</p>
+              $$\begin{aligned}
+              J[x + \varepsilon\,\delta x] &= \int_{t_0}^{t_f} \bigl[x(t) + \varepsilon\,\delta x(t)\bigr]^2\,\dd t = \int_{t_0}^{t_f} \Bigl(x^2(t) + 2\varepsilon\,x(t)\delta x(t) + \varepsilon^2[\delta x(t)]^2\Bigr)\dd t \\[4pt]
+              \frac{\dd}{\dd\varepsilon} J[x+\varepsilon\,\delta x] &= \int_{t_0}^{t_f} \Bigl(0 + 2x(t)\delta x(t) + 2\varepsilon[\delta x(t)]^2\Bigr)\dd t \\[4pt]
+              \delta J &= \left.\frac{\dd}{\dd\varepsilon} J[x+\varepsilon\,\delta x]\right|_{\varepsilon=0} = \int_{t_0}^{t_f} 2x(t)\delta x(t)\,\dd t \qquad\text{（含 } \varepsilon \text{ 的高阶项置零！）}
+              \end{aligned}$$
               <p><strong>② 例 6.2</strong>：求一般积分泛函 $J[x] = \int_{t_0}^{t_f} L(x,\dot{x},t)\,\dd t$ 的变分。</p>
-              <p><strong>解</strong>：用链式法则对 $\varepsilon$ 求导（注意 $\frac{\dd}{\dd t}(x+\varepsilon\delta x)=\dot{x}+\varepsilon\delta\dot{x}$）：
-                $$\delta J = \int_{t_0}^{t_f}\left(\frac{\partial L}{\partial x}\delta x + \frac{\partial L}{\partial \dot{x}}\delta\dot{x}\right)\dd t$$
-              </p>
+              <p><strong>零基础逐行解</strong>：记扰动后的曲线为 $\tilde{x}(t) = x(t)+\varepsilon\,\delta x(t)$，对时间 $t$ 求导得 $\dot{\tilde{x}}(t) = \frac{\dd}{\dd t}\bigl[x(t)+\varepsilon\,\delta x(t)\bigr] = \dot{x}(t) + \varepsilon\,\delta\dot{x}(t)$（其中 $\delta\dot{x} \triangleq \frac{\dd}{\dd t}(\delta x)$）。显然 $\frac{\partial\tilde{x}}{\partial\varepsilon}=\delta x$、$\frac{\partial\dot{\tilde{x}}}{\partial\varepsilon}=\delta\dot{x}$。对被积函数 $L(\tilde{x},\dot{\tilde{x}},t)$ 用多元复合函数<strong>链式法则</strong>对 $\varepsilon$ 求导，再令 $\varepsilon=0$：</p>
+              $$\delta J = \left.\int_{t_0}^{t_f}\left(\frac{\partial L}{\partial \tilde{x}}\frac{\partial\tilde{x}}{\partial\varepsilon} + \frac{\partial L}{\partial \dot{\tilde{x}}}\frac{\partial\dot{\tilde{x}}}{\partial\varepsilon}\right)\dd t\right|_{\varepsilon=0} = \int_{t_0}^{t_f}\left(\frac{\partial L}{\partial x}\delta x + \frac{\partial L}{\partial \dot{x}}\delta\dot{x}\right)\dd t$$
               <p><strong>③ 作业 6-7</strong>：已知 $J = \int_0^1 [x^2(t)+tx(t)]\,\dd t$，求 (1) $\delta J$；(2) 当 $x(t)=t^2$，$\delta x=0.1t$ 与 $\delta x=0.2t$ 时 $\delta J$ 的数值。</p>
-              <p><strong>解</strong>：(1) $\delta J = \int_0^1 [2x(t)+t]\delta x(t)\,\dd t$；<br>
-                (2) 代入 $x(t)=t^2$ 得 $2x(t)+t = 2t^2+t$：
-                <br>当 $\delta x=0.1t$ 时，$\delta J = 0.1\int_0^1 (2t^3+t^2)\dd t = 0.1\left[\frac{1}{2}t^4+\frac{1}{3}t^3\right]_0^1 = 0.1\times\frac{5}{6} = \dfrac{1}{12} \approx 0.0833$；
-                <br>当 $\delta x=0.2t$ 时（变分对 $\delta x$ 线性），$\delta J = 2\times\dfrac{1}{12} = \dfrac{1}{6} \approx 0.1667$。
-              </p>
+              <p><strong>零基础逐行解</strong>：</p>
+              <ul>
+                <li>(1) 被积函数 $L(x,t) = x^2 + tx$ 不含 $\dot{x}$，直接求偏导 $\frac{\partial L}{\partial x} = 2x + t$（或把 $x+\varepsilon\delta x$ 代入展开再对 $\varepsilon$ 求导取 $\varepsilon=0$），立刻得：
+                  $$\delta J = \int_0^1 \bigl[2x(t)+t\bigr]\delta x(t)\,\dd t$$</li>
+                <li>(2) 代入 $x(t)=t^2$，得 $2x(t)+t = 2t^2+t$：
+                  <br>• 当 $\delta x=0.1t$ 时：
+                  $$\delta J = \int_0^1 (2t^2+t)(0.1t)\,\dd t = 0.1\int_0^1 (2t^3+t^2)\,\dd t = 0.1\left[2\cdot\frac{t^4}{4}+\frac{t^3}{3}\right]_0^1 = 0.1\left(\frac{1}{2}+\frac{1}{3}-0\right) = \frac{1}{10}\cdot\frac{5}{6} = \dfrac{1}{12} \approx 0.0833$$
+                  • 当 $\delta x=0.2t = 2\times(0.1t)$ 时（因为 $\delta J$ 对 $\delta x$ 呈线性关系，直接乘 2！）：
+                  $$\delta J = 2\times\dfrac{1}{12} = \dfrac{1}{6} \approx 0.1667$$</li>
+              </ul>
             </div>
 
             <h3>2.2 无约束泛函极值与欧拉（Euler-Lagrange）方程</h3>
-            <p>把例 6.2 的 $\delta J = \int_{t_0}^{t_f}\left(\frac{\partial L}{\partial x}\delta x + \frac{\partial L}{\partial \dot{x}}\delta\dot{x}\right)\dd t$ 变成可以直接求解曲线 $x(t)$ 的微分方程，只需要用到高数里最经典的一招——<strong>分部积分（把 $\delta\dot{x}$ 里的导数甩给 $\frac{\partial L}{\partial\dot{x}}$！）</strong>：</p>
-            $$\int_{t_0}^{t_f} \frac{\partial L}{\partial \dot{x}}\,\delta\dot{x}\,\dd t = \left.\frac{\partial L}{\partial \dot{x}}\,\delta x\right|_{t_0}^{t_f} - \int_{t_0}^{t_f} \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial \dot{x}}\right)\delta x\,\dd t$$
-            <p>代回 $\delta J = 0$，合并同类的 $\delta x$，立刻得到变分法最核心的恒等式：</p>
-            $$\delta J = \underbrace{\left.\frac{\partial L}{\partial \dot{x}}\,\delta x\right|_{t_0}^{t_f}}_{\text{边界项} \;\Rightarrow\; \text{横截条件}} + \int_{t_0}^{t_f}\underbrace{\left[\frac{\partial L}{\partial x} - \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial \dot{x}}\right)\right]}_{\text{积分项} \;\Rightarrow\; \text{欧拉方程}}\delta x\,\dd t = 0$$
+            <div class="box prin">
+              <div class="box-h"><span class="tag">零基础 4 行推导</span><span>欧拉方程 $\frac{\partial L}{\partial x}-\frac{\dd}{\dd t}\left(\frac{\partial L}{\partial\dot{x}}\right)=0$ 和自由端点条件是怎么推出来的？</span><span class="src">课件 P26–P29</span></div>
+              <p><strong>先问一个关键问题：</strong>我们已经算出 $\delta J = \int_{t_0}^{t_f}\left(\frac{\partial L}{\partial x}\delta x + \frac{\partial L}{\partial\dot{x}}\delta\dot{x}\right)\dd t = 0$，为什么不能直接令 $\frac{\partial L}{\partial x}=0$ 且 $\frac{\partial L}{\partial\dot{x}}=0$？<br>
+              <strong>答：</strong>因为 $\delta x(t)$ 和 $\delta\dot{x}(t)=\frac{\dd}{\dd t}(\delta x)$ <strong>不是彼此独立的！</strong>你一旦选定了抖动曲线 $\delta x(t)$，它的斜率 $\delta\dot{x}(t)$ 就被唯一确定了。因此必须先把 $\delta\dot{x}$ 里的导数挪走，全部统一成 $\delta x$！怎么挪？用大一高数的<strong>分部积分公式</strong> $\int_a^b u\,\dd v = [uv]_a^b - \int_a^b v\,\dd u$：</p>
+              <p>取 $u = \dfrac{\partial L}{\partial\dot{x}}$，$\dd v = \delta\dot{x}\,\dd t = \dfrac{\dd(\delta x)}{\dd t}\dd t = \dd(\delta x)$（于是 $v = \delta x$，$\dd u = \dfrac{\dd}{\dd t}\!\left(\dfrac{\partial L}{\partial\dot{x}}\right)\dd t$），4 行搞定全书最经典推导：</p>
+              $$\begin{aligned}
+              \text{第 1 行（凑微分）：} \quad &amp; \int_{t_0}^{t_f} \frac{\partial L}{\partial \dot{x}}\,\delta\dot{x}\,\dd t = \int_{t_0}^{t_f} \frac{\partial L}{\partial \dot{x}}\,\dd(\delta x) \\[4pt]
+              \text{第 2 行（分部积分）：} \quad &amp; = \left[\frac{\partial L}{\partial \dot{x}}\,\delta x\right]_{t_0}^{t_f} - \int_{t_0}^{t_f} \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial \dot{x}}\right)\delta x\,\dd t \\[4pt]
+              \text{第 3 行（代回 } \delta J \text{ 合并同类项）：} \quad &amp; \delta J = \underbrace{\left.\frac{\partial L}{\partial \dot{x}}\,\delta x\right|_{t=t_f} - \left.\frac{\partial L}{\partial \dot{x}}\,\delta x\right|_{t=t_0}}_{\text{边界项 } \Rightarrow \text{ 横截条件}} + \int_{t_0}^{t_f}\underbrace{\left[\frac{\partial L}{\partial x} - \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial \dot{x}}\right)\right]}_{\text{只剩 } \delta x \text{ 的系数！}}\delta x\,\dd t = 0
+              \end{aligned}$$
+              <p><strong>第 4 行（一箭双雕——为什么积分项和边界项必须各自为 0？）：</strong></p>
+              <ul>
+                <li><strong>先看积分项（出欧拉方程）</strong>：先只挑选那些“两端不动（$\delta x(t_0)=\delta x(t_f)=0$）、中间随便抖动”的 $\delta x(t)$，此时边界项自动为 0，只剩积分 $= 0$。既然对 $(t_0,t_f)$ 内<strong>任意</strong>连续曲线 $\delta x(t)$ 积分都必须为 0，括号里的系数只能处处恒等于 0（变分法基本引理）$\implies$ 立刻得到<strong>欧拉方程</strong>：$\hlpink{\frac{\partial L}{\partial x} - \frac{\dd}{\dd t}\!\left(\frac{\partial L}{\partial\dot{x}}\right) = 0}$！</li>
+                <li><strong>再看边界项（出自由端点横截条件）</strong>：欧拉方程成立后，积分项已经是 0，于是必有 $\left.\frac{\partial L}{\partial\dot{x}}\right|_{t_f}\delta x(t_f) - \left.\frac{\partial L}{\partial\dot{x}}\right|_{t_0}\delta x(t_0) = 0$。
+                  <br>• 若起点 $x(t_0)$ 固定，曲线起点不能动，故 $\delta x(t_0) = 0$，第二项自动消失；
+                  <br>• 若终点 $x(t_f)$ 固定，$\delta x(t_f)=0$，第一项也自动消失；
+                  <br>• 若终点 $x(t_f)$ <strong>自由（不限制）</strong>，那么终点可以随意上下挪动，$\delta x(t_f)$ 可以取<strong>任意非零实数</strong>！为了保证乘积为 0，它前面的系数必须强制为 0 $\implies$ <strong>自由端点横截条件</strong> $\hlblue{\left.\frac{\partial L}{\partial\dot{x}}\right|_{t=t_f} = 0}$ 就这样自然蹦出来了！</li>
+              </ul>
+            </div>
 
             <figure class="fig">
               <img src="../assets/figs/ch06/p027.png" alt="定理6.2 无约束欧拉方程与边界条件" loading="lazy">
@@ -179,22 +229,32 @@
             </div>
 
             <div class="box ex">
-              <div class="box-h"><span class="tag">课件例 6.3 = 作业 6-5 原题</span><span>二元无约束泛函极值完整演示</span><span class="src">课件 P31–P32 · 作业 6-5</span></div>
+              <div class="box-h"><span class="tag">课件例 6.3 = 作业 6-5 原题（零跳步版）</span><span>二元无约束泛函极值完整演示</span><span class="src">课件 P31–P32 · 作业 6-5</span></div>
               <p><strong>题目</strong>：求泛函 $J = \int_0^{\pi/2}(\dot{x}_1^2 + \dot{x}_2^2 + 2x_1x_2)\,\dd t$ 在边界条件 $x_1(0)=x_2(0)=0,\; x_1(\frac{\pi}{2})=x_2(\frac{\pi}{2})=1$ 下的极值曲线 $x^*(t)$。</p>
-              <p><strong>步骤 1（对两个分量分别套欧拉方程）</strong>：被积函数 $L = \dot{x}_1^2 + \dot{x}_2^2 + 2x_1x_2$。</p>
+              <p><strong>步骤 1（对 $x_1, x_2$ 两个分量分别套欧拉方程）</strong>：被积函数 $L(x_1, x_2, \dot{x}_1, \dot{x}_2) = \dot{x}_1^2 + \dot{x}_2^2 + 2x_1x_2$。求偏导时，<strong>把除目标变量外的其他三个符号全当常数看待</strong>！</p>
               <ul>
-                <li>对 $x_1$：$\frac{\partial L}{\partial x_1} = 2x_2,\;\frac{\partial L}{\partial \dot{x}_1} = 2\dot{x}_1 \;\Rightarrow\; 2x_2 - 2\ddot{x}_1 = 0 \;\Rightarrow\; \ddot{x}_1 = x_2$；</li>
-                <li>对 $x_2$：$\frac{\partial L}{\partial x_2} = 2x_1,\;\frac{\partial L}{\partial \dot{x}_2} = 2\dot{x}_2 \;\Rightarrow\; 2x_1 - 2\ddot{x}_2 = 0 \;\Rightarrow\; \ddot{x}_2 = x_1$。</li>
+                <li>对 $x_1$：$\dfrac{\partial L}{\partial x_1} = 2x_2$，$\dfrac{\partial L}{\partial \dot{x}_1} = 2\dot{x}_1$，再对时间 $t$ 求全导得 $\dfrac{\dd}{\dd t}(2\dot{x}_1) = 2\ddot{x}_1$。代入欧拉方程：
+                  $$2x_2 - 2\ddot{x}_1 = 0 \implies \ddot{x}_1 = x_2 \quad \text{①}$$</li>
+                <li>对 $x_2$：$\dfrac{\partial L}{\partial x_2} = 2x_1$，$\dfrac{\partial L}{\partial \dot{x}_2} = 2\dot{x}_2$，对时间 $t$ 求全导得 $\dfrac{\dd}{\dd t}(2\dot{x}_2) = 2\ddot{x}_2$。代入欧拉方程：
+                  $$2x_1 - 2\ddot{x}_2 = 0 \implies \ddot{x}_2 = x_1 \quad \text{②}$$</li>
               </ul>
-              <p><strong>步骤 2（消元解高阶常系数 ODE）</strong>：将 $x_2=\ddot{x}_1$ 代入第二式得 $x_1^{(4)} - x_1 = 0$。特征方程 $r^4 - 1 = 0 \Rightarrow r = \pm 1,\; \pm j$，故通解为：</p>
+              <p><strong>步骤 2（消元解四阶常系数齐次 ODE）</strong>：对 ① 两边再求两次导得 $x_1^{(4)} = \ddot{x}_2$，把 ② 的 $\ddot{x}_2 = x_1$ 代进来，得 $x_1^{(4)} - x_1 = 0$。写特征方程并因式分解：</p>
+              $$r^4 - 1 = (r^2 - 1)(r^2 + 1) = (r - 1)(r + 1)(r^2 + 1) = 0 \implies r_1 = 1,\; r_2 = -1,\; r_{3,4} = \pm j$$
+              <p>按高数常系数齐次微分方程通解公式（实根 $r=\pm 1$ 对应 $\ee^t, \ee^{-t}$，纯虚根 $\pm j$ 对应 $\sin t, \cos t$）：</p>
               $$x_1(t) = c_1\ee^t + c_2\ee^{-t} + c_3\sin t + c_4\cos t$$
+              <p>由 ① 知 $x_2(t) = \ddot{x}_1(t)$，逐项求两次导（$(\ee^t)''=\ee^t,\; (\ee^{-t})''=\ee^{-t},\; (\sin t)''=-\sin t,\; (\cos t)''=-\cos t$）：</p>
               $$x_2(t) = \ddot{x}_1(t) = c_1\ee^t + c_2\ee^{-t} - c_3\sin t - c_4\cos t$$
-              <p><strong>步骤 3（代入 4 个边界条件定常数）</strong>：</p>
+              <p><strong>步骤 3（代入 4 个边界条件，逐个解出 $c_1, c_2, c_3, c_4$）</strong>：</p>
               <ul>
-                <li>$t=0$：$c_1+c_2+c_4 = 0$ 且 $c_1+c_2-c_4 = 0 \implies c_4 = 0,\; c_2 = -c_1$（于是 $c_1\ee^t+c_2\ee^{-t} = 2c_1\sinh t$）；</li>
-                <li>$t=\frac{\pi}{2}$：$2c_1\sinh(\frac{\pi}{2}) + c_3 = 1$ 且 $2c_1\sinh(\frac{\pi}{2}) - c_3 = 1 \implies c_3 = 0,\; 2c_1\sinh(\frac{\pi}{2}) = 1 \implies c_1 = \dfrac{1}{2\sinh(\pi/2)},\; c_2 = -\dfrac{1}{2\sinh(\pi/2)}$。</li>
+                <li><strong>代入 $t=0$</strong>（利用 $\ee^0=1,\;\sin 0=0,\;\cos 0=1$）：
+                  $$\begin{cases} x_1(0) = c_1 + c_2 + c_4 = 0 \quad (A) \\ x_2(0) = c_1 + c_2 - c_4 = 0 \quad (B) \end{cases}$$
+                  $(A)-(B)$ 得 $2c_4 = 0 \implies \hlgreen{c_4 = 0}$；$(A)+(B)$ 得 $2(c_1+c_2) = 0 \implies c_2 = -c_1$。
+                  <br><em>（顺手化简：$c_1\ee^t + c_2\ee^{-t} = c_1(\ee^t - \ee^{-t}) = 2c_1\sinh t$，因为双曲正弦定义 $\sinh t \triangleq \frac{\ee^t-\ee^{-t}}{2}$！）</em></li>
+                <li><strong>代入 $t=\frac{\pi}{2}$</strong>（利用 $\sin\frac{\pi}{2}=1,\;\cos\frac{\pi}{2}=0$ 及 $c_4=0$）：
+                  $$\begin{cases} x_1(\frac{\pi}{2}) = 2c_1\sinh(\frac{\pi}{2}) + c_3 = 1 \quad (C) \\ x_2(\frac{\pi}{2}) = 2c_1\sinh(\frac{\pi}{2}) - c_3 = 1 \quad (D) \end{cases}$$
+                  $(C)-(D)$ 得 $2c_3 = 0 \implies \hlgreen{c_3 = 0}$；$(C)+(D)$ 得 $4c_1\sinh(\frac{\pi}{2}) = 2 \implies 2c_1 = \dfrac{1}{\sinh(\pi/2)}$，即 $\hlgreen{c_1 = \dfrac{1}{2\sinh(\pi/2)},\; c_2 = -\dfrac{1}{2\sinh(\pi/2)}}$。</li>
               </ul>
-              <p><strong>最终极值曲线</strong>：$x_1^*(t) = x_2^*(t) = \dfrac{\sinh t}{\sinh(\pi/2)}$（自检：$t=0$ 得 $0$，$t=\pi/2$ 得 $1$，且 $\ddot{x}_1^* = x_2^*$，完全正确！）。</p>
+              <p><strong>最终极值曲线</strong>：代回 $x_1(t) = x_2(t) = 2c_1\sinh t = \dfrac{\sinh t}{\sinh(\pi/2)}$（自检：$t=0$ 得 $0$，$t=\pi/2$ 得 $1$，且 $\ddot{x}_1^* = (\sinh t)''/\sinh(\pi/2) = \sinh t/\sinh(\pi/2) = x_2^*$，完全正确！）。</p>
             </div>
 
             <!-- ==================== PART 3 ==================== -->
@@ -206,12 +266,40 @@
               在控制系统里，状态 $x(t)$ 和控制 $u(t)$ <strong>不是互相独立的</strong>，它们被状态方程 $\dot{x} = f(x,u,t)$ 死死绑在一起！高数里遇到等式约束 $g(x)=0$ 怎么办？<strong>拉格朗日乘子法！</strong>因为状态方程在区间 $[t_0, t_f]$ 的<strong>每一个时刻 $t$</strong> 都要成立，所以乘子也必须是一个随时间变化的向量函数 $\lambda(t)\in\R^n$（物理上叫<strong>协态向量 / 伴随向量</strong>）。把 $\lambda^\top(t)[f(x,u,t)-\dot{x}]$ 加进原泛函的积分里，就化成了无约束变分问题！
             </div>
 
-            <h3>3.1 增广泛函与哈密顿函数 $H$ 的完整推导</h3>
-            <p>设综合型性能指标 $J = \Phi[x(t_f), t_f] + \int_{t_0}^{t_f} L(x,u,t)\,\dd t$，受状态方程 $\dot{x} = f(x,u,t)$ 约束。引入乘子 $\lambda(t)\in\R^n$ 构造<strong>增广泛函</strong>：</p>
-            $$J' = \Phi[x(t_f), t_f] + \int_{t_0}^{t_f}\Bigl\{L(x,u,t) + \lambda^\top(t)\bigl[f(x,u,t) - \dot{x}(t)\bigr]\Bigr\}\dd t$$
-            <p>定义核心标量函数——<strong>哈密顿（Hamilton）函数</strong>：</p>
-            $$\hlpink{H(x, u, \lambda, t) \triangleq L(x, u, t) + \lambda^\top(t)\,f(x, u, t)}$$
-            <p>于是 $J' = \Phi[x(t_f),t_f] + \int_{t_0}^{t_f}\bigl[H(x,u,\lambda,t) - \lambda^\top(t)\dot{x}(t)\bigr]\dd t$。对 $-\int_{t_0}^{t_f}\lambda^\top\dot{x}\,\dd t$ 做一次分部积分 $-\left.\lambda^\top x\right|_{t_0}^{t_f} + \int_{t_0}^{t_f}\dot{\lambda}^\top x\,\dd t$，把所有对 $\dot{x}$ 的依赖全部消掉，再令总变分 $\delta J' = 0$，即一次性导出全部必要条件！</p>
+            <h3>3.1 零基础逐行推导：哈密顿函数 $H$、协态方程、控制方程与横截条件到底怎么列出来的？</h3>
+            <p>下面我们<strong>一步不跳</strong>，把“三大方程 + 三类横截条件”的完整来历写给你看，看完你永远不会再忘负号和横截条件！</p>
+            <div class="box ex">
+              <div class="box-h"><span class="tag">6 步完整推导</span><span>从增广泛函 $J_a$ 到协态方程、控制方程与三类横截条件</span><span class="src">课件 P43–P55</span></div>
+              <ol>
+                <li><strong>第 1 步（把微分约束“缝”进性能指标，构造增广泛函 $J_a$）</strong>：
+                  原性能指标为 $J = \Phi[x(t_f), t_f] + \int_{t_0}^{t_f} L(x,u,t)\,\dd t$，状态方程 $\dot{x} = f(x,u,t)$ 改写成等式 $f(x,u,t) - \dot{x} = 0$。给它乘上时变拉格朗日乘子向量 $\lambda^\top(t)$ 并积分加到 $J$ 上（因为沿任何合法轨线 $f-\dot{x}=0$，加上这一项不会改变 $J$ 的值！）：
+                  $$J_a = \Phi[x(t_f), t_f] + \int_{t_0}^{t_f}\Bigl\{L(x,u,t) + \lambda^\top(t)\bigl[f(x,u,t) - \dot{x}(t)\bigr]\Bigr\}\dd t$$</li>
+                <li><strong>第 2 步（把积分号里不含 $\dot{x}$ 的部分打包，起名叫“哈密顿函数 $H$”！）</strong>：
+                  $$\hlpink{H(x, u, \lambda, t) \triangleq L(x, u, t) + \lambda^\top(t)\,f(x, u, t)}$$
+                  代回去，增广泛函立刻变得无比清爽：
+                  $$J_a = \Phi[x(t_f), t_f] + \int_{t_0}^{t_f}\Bigl[H(x,u,\lambda,t) - \lambda^\top(t)\dot{x}(t)\Bigr]\dd t$$</li>
+                <li><strong>第 3 步（先看 $t_f$ 固定情形，对 $J_a$ 求一阶变分 $\delta J_a$）</strong>：
+                  给 $x(t)$ 加扰动 $\varepsilon\delta x(t)$、给 $u(t)$ 加扰动 $\varepsilon\delta u(t)$，按链式法则对 $\varepsilon$ 求导并令 $\varepsilon=0$：
+                  $$\delta J_a = \left.\left(\frac{\partial \Phi}{\partial x}\right)^\top\right|_{t_f}\delta x(t_f) + \int_{t_0}^{t_f}\left[\left(\frac{\partial H}{\partial x}\right)^\top \delta x + \left(\frac{\partial H}{\partial u}\right)^\top \delta u - \lambda^\top \delta\dot{x}\right]\dd t$$</li>
+                <li><strong>第 4 步（老招数：对 $-\int_{t_0}^{t_f}\lambda^\top\delta\dot{x}\,\dd t$ 做分部积分，消掉 $\delta\dot{x}$！）</strong>：
+                  注意前面的<strong>负号</strong>！分部积分公式 $-\int u\,\dd v = -[uv] + \int v\,\dd u$ 会把负号翻成正号：
+                  $$-\int_{t_0}^{t_f}\lambda^\top(t)\,\delta\dot{x}(t)\,\dd t = -\Bigl[\lambda^\top(t)\,\delta x(t)\Bigr]_{t_0}^{t_f} + \int_{t_0}^{t_f}\dot{\lambda}^\top(t)\,\delta x(t)\,\dd t = -\lambda^\top(t_f)\delta x(t_f) + \lambda^\top(t_0)\delta x(t_0) + \int_{t_0}^{t_f}\dot{\lambda}^\top\delta x\,\dd t$$</li>
+                <li><strong>第 5 步（代回 $\delta J_a$，把 $\delta x(t)$、$\delta u(t)$、$\delta x(t_f)$ 的系数分别合并！）</strong>：
+                  因为初态 $x(t_0)=x_0$ 已知固定，$\delta x(t_0)=0$ 消失；把剩下的项按“终端项 + $\delta x$ 项 + $\delta u$ 项”归类，令 $\delta J_a = 0$：
+                  $$\delta J_a = \underbrace{\left[\left.\frac{\partial \Phi}{\partial x}\right|_{t_f} - \lambda(t_f)\right]^\top \delta x(t_f)}_{\text{终端项 } \Rightarrow \text{ 状态横截条件}} + \int_{t_0}^{t_f}\left\{\underbrace{\left(\frac{\partial H}{\partial x} + \dot{\lambda}\right)^\top}_{\text{令为 } 0 \Rightarrow \text{ 协态方程}} \delta x + \underbrace{\left(\frac{\partial H}{\partial u}\right)^\top}_{\text{令为 } 0 \Rightarrow \text{ 控制方程}} \delta u\right\}\dd t = 0$$</li>
+                <li><strong>第 6 步（亲眼读出全部四大方程与三类横截条件！）</strong>：
+                  <ul>
+                    <li><strong>协态方程（负号的真正来源！）</strong>：要让 $\delta x(t)$ 系数为 0，即 $\frac{\partial H}{\partial x} + \dot{\lambda} = 0 \implies \hlpink{\dot{\lambda} = -\frac{\partial H}{\partial x}}$！</li>
+                    <li><strong>控制方程</strong>：要让 $\delta u(t)$ 系数为 0，即 $\hlgreen{\frac{\partial H}{\partial u} = 0}$！</li>
+                    <li><strong>状态方程</strong>：因为 $H = L + \lambda^\top f$ 对 $\lambda$ 是线性的，所以 $\frac{\partial H}{\partial \lambda} = f(x,u,t) = \dot{x}$！</li>
+                    <li><strong>情形 1 横截条件（$t_f$ 固定，$x(t_f)$ 自由）</strong>：$\delta x(t_f)$ 任意，故其系数必须为 0：$\left.\frac{\partial\Phi}{\partial x}\right|_{t_f} - \lambda(t_f) = 0 \implies \hlblue{\lambda(t_f) = \left.\frac{\partial\Phi}{\partial x}\right|_{t_f}}$！</li>
+                    <li><strong>情形 2 横截条件（$t_f$ 固定，$x(t_f)$ 落在目标曲面 $N[x(t_f)]=0$ 上）</strong>：引入常数乘子 $\beta$，把 $\beta^\top N[x(t_f)]$ 塞进终端项，相当于把 $\Phi$ 替换成 $\Phi_{\text{新}} = \Phi + \beta^\top N$，立刻套用上式得 $\lambda(t_f) = \left.\frac{\partial\Phi}{\partial x} + \left(\frac{\partial N}{\partial x}\right)^\top\beta\right|_{t_f}$！（若 $x(t_f)=x_f$ 全固定，则 $\delta x(t_f)=0$ 自动满足，无需 $\beta$！）</li>
+                    <li><strong>情形 3 时间横截条件（$t_f$ 自由待定！）</strong>：当积分上限 $t_f$ 也发生微小变动 $\delta t_f$ 时，① 变上限积分 $\int_{t_0}^{t_f}(H-\lambda^\top\dot{x})\dd t$ 按莱布尼茨求导法则多吐出一项 $+\bigl[H-\lambda^\top\dot{x}\bigr]_{t_f}\delta t_f$；② 终点总位移 $\dd x_f \approx \delta x(t_f) + \dot{x}(t_f)\delta t_f$（即 $\delta x(t_f) = \dd x_f - \dot{x}(t_f)\delta t_f$），代入 $-\lambda^\top(t_f)\delta x(t_f)$ 吐出 $+\lambda^\top(t_f)\dot{x}(t_f)\delta t_f$，<strong>正好把刚才的 $-\lambda^\top\dot{x}\delta t_f$ 完美抵消！</strong>；③ 终端项 $\Phi_{\text{新}}=\Phi+\beta^\top N$ 对 $t_f$ 的显式偏导再贡献 $\left(\frac{\partial\Phi}{\partial t}+\beta^\top\frac{\partial N}{\partial t}\right)_{t_f}\delta t_f$。把所有 $\delta t_f$ 的系数合在一起令为 0，即得<strong>时间横截条件</strong>：
+                      $$\left.\left(H + \frac{\partial \Phi}{\partial t} + \beta^\top\frac{\partial N}{\partial t}\right)\right|_{t=t_f} = 0$$</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
 
             <div class="fig-grid">
               <figure class="fig">
@@ -317,28 +405,43 @@
             <div class="qa hidden">
               <div class="q">【母题 1 · 情形 2（终端曲线约束）· 课件例 6.4】系统 $\dot{x}_1 = x_2,\;\dot{x}_2 = u$，初态 $x(0)=[0,0]^\top$，终端时刻 $t_f=1$，终端约束曲线 $N[x(1)] = x_1(1)+x_2(1)-1=0$。求使 $J = \frac{1}{2}\int_0^1 u^2(t)\,\dd t$ 最小的最优控制 $u^*(t)$ 与最优轨线 $x^*(t)$。</div>
               <div class="a"><div class="a-body">
-                <p><strong>零基础审题</strong>：$t_f=1$ 给定，终端满足等式 $N(x_1,x_2)=x_1+x_2-1=0$，$\Phi=0$，直接套<strong>情形 2（引入标量乘子 $\beta$）</strong>！</p>
+                <p><strong>零基础审题</strong>：$t_f=1$ 给定，终端满足等式 $N(x_1,x_2)=x_1+x_2-1=0$，性能指标没有终端项即 $\Phi=0$，被积函数 $L=\frac{1}{2}u^2$，状态方程右端 $f=\binom{x_2}{u}$，直接套<strong>情形 2（引入标量乘子 $\beta$）</strong>！</p>
                 <ol>
-                  <li><strong>构造哈密顿函数</strong>：$H = \frac{1}{2}u^2 + \lambda_1 x_2 + \lambda_2 u$。</li>
-                  <li><strong>控制方程</strong>：$\frac{\partial H}{\partial u} = u + \lambda_2 = 0 \implies u^* = -\lambda_2$。</li>
-                  <li><strong>协态方程</strong>：
-                    $$\dot{\lambda}_1 = -\frac{\partial H}{\partial x_1} = 0 \implies \lambda_1(t) = C_1$$
-                    $$\dot{\lambda}_2 = -\frac{\partial H}{\partial x_2} = -\lambda_1 = -C_1 \implies \lambda_2(t) = -C_1 t + C_2$$
-                    于是 $u^*(t) = -\lambda_2(t) = C_1 t - C_2$。</li>
-                  <li><strong>代回状态方程积分</strong>（利用 $x_1(0)=0,\; x_2(0)=0$）：
-                    $$\dot{x}_2 = C_1 t - C_2 \implies x_2(t) = \frac{1}{2}C_1 t^2 - C_2 t$$
-                    $$\dot{x}_1 = x_2 \implies x_1(t) = \frac{1}{6}C_1 t^3 - \frac{1}{2}C_2 t^2$$
+                  <li><strong>构造哈密顿函数 $H = L + \lambda^\top f$</strong>：设协态向量 $\lambda = \binom{\lambda_1}{\lambda_2}$，展开内积 $\lambda^\top f = \lambda_1 f_1 + \lambda_2 f_2$：
+                    $$H = \frac{1}{2}u^2 + \begin{bmatrix}\lambda_1 &amp; \lambda_2\end{bmatrix}\begin{pmatrix}x_2\\ u\end{pmatrix} = \frac{1}{2}u^2 + \lambda_1 x_2 + \lambda_2 u$$</li>
+                  <li><strong>控制方程 $\frac{\partial H}{\partial u} = 0$</strong>（对 $u$ 求偏导，把 $\lambda_1, \lambda_2, x_2$ 全当常数）：
+                    $$\frac{\partial H}{\partial u} = \frac{1}{2}\cdot 2u + 0 + \lambda_2 = u + \lambda_2 = 0 \implies u^*(t) = -\lambda_2(t)$$</li>
+                  <li><strong>协态方程 $\dot{\lambda} = -\frac{\partial H}{\partial x}$ 并逐个积分</strong>（千万别漏负号！）：
+                    $$\dot{\lambda}_1 = -\frac{\partial H}{\partial x_1} = -0 = 0 \implies \lambda_1(t) = \int 0\,\dd t = C_1$$
+                    $$\dot{\lambda}_2 = -\frac{\partial H}{\partial x_2} = -\lambda_1 = -C_1 \implies \lambda_2(t) = \int (-C_1)\,\dd t = -C_1 t + C_2$$
+                    代回第 2 步的控制方程，立刻得最优控制的含参表达式：
+                    $$u^*(t) = -\lambda_2(t) = -(-C_1 t + C_2) = C_1 t - C_2$$</li>
+                  <li><strong>代回状态方程，逐次积分并用初态 $x_1(0)=0,\; x_2(0)=0$ 消去积分常数</strong>：
+                    <ul>
+                      <li>先积 $\dot{x}_2 = u^* = C_1 t - C_2$：
+                        $$x_2(t) = \int (C_1 t - C_2)\,\dd t = \frac{1}{2}C_1 t^2 - C_2 t + C_3$$
+                        代入 $x_2(0) = 0 - 0 + C_3 = 0 \implies C_3 = 0$，故 $x_2(t) = \dfrac{1}{2}C_1 t^2 - C_2 t$。</li>
+                      <li>再积 $\dot{x}_1 = x_2 = \frac{1}{2}C_1 t^2 - C_2 t$：
+                        $$x_1(t) = \int\left(\frac{1}{2}C_1 t^2 - C_2 t\right)\dd t = \frac{1}{2}C_1\cdot\frac{t^3}{3} - C_2\cdot\frac{t^2}{2} + C_4 = \frac{1}{6}C_1 t^3 - \frac{1}{2}C_2 t^2 + C_4$$
+                        代入 $x_1(0) = 0 - 0 + C_4 = 0 \implies C_4 = 0$，故 $x_1(t) = \dfrac{1}{6}C_1 t^3 - \dfrac{1}{2}C_2 t^2$。</li>
+                    </ul>
                   </li>
-                  <li><strong>代入横截条件与终端约束定 $C_1, C_2, \beta$</strong>：
-                    由 $\lambda(1) = \beta \left.\frac{\partial N}{\partial x}\right|_{t=1} = \beta\begin{pmatrix}1\\1\end{pmatrix}$ 得：
-                    $$\lambda_1(1) = C_1 = \beta,\qquad \lambda_2(1) = -C_1 + C_2 = \beta \implies C_2 = 2\beta$$
-                    代回 $x_1(1)+x_2(1)=1$：
-                    $$\left(\frac{1}{6}\beta - \beta\right) + \left(\frac{1}{2}\beta - 2\beta\right) = -\frac{5}{6}\beta - \frac{3}{2}\beta = -\frac{7}{3}\beta = 1 \implies \beta = -\frac{3}{7}$$
-                    故 $C_1 = -\frac{3}{7},\; C_2 = -\frac{6}{7}$。</li>
+                  <li><strong>代入情形 2 横截条件与终端约束，联立解出 $C_1, C_2, \beta$</strong>：
+                    先对 $N(x_1,x_2) = x_1 + x_2 - 1$ 求梯度：$\dfrac{\partial N}{\partial x} = \begin{pmatrix}\partial N/\partial x_1\\ \partial N/\partial x_2\end{pmatrix} = \begin{pmatrix}1\\ 1\end{pmatrix}$。因为 $\Phi=0$，横截条件 $\lambda(1) = \left.\frac{\partial\Phi}{\partial x}\right|_1 + \left(\frac{\partial N}{\partial x}\right)^\top\beta$（此处 $N$ 为标量，梯度列向量乘标量 $\beta$）给出：
+                    $$\begin{cases}
+                    \lambda_1(1) = C_1 = 1\cdot\beta = \beta \\[4pt]
+                    \lambda_2(1) = -C_1\cdot 1 + C_2 = 1\cdot\beta = \beta \;\xrightarrow{\text{代入 } C_1=\beta}\; -\beta + C_2 = \beta \implies C_2 = 2\beta
+                    \end{cases}$$
+                    现在算出 $t=1$ 时的终端状态（全部用 $\beta$ 表示）：
+                    $$x_1(1) = \frac{1}{6}(\beta)\cdot 1^3 - \frac{1}{2}(2\beta)\cdot 1^2 = \frac{1}{6}\beta - \beta = -\frac{5}{6}\beta$$
+                    $$x_2(1) = \frac{1}{2}(\beta)\cdot 1^2 - (2\beta)\cdot 1 = \frac{1}{2}\beta - 2\beta = -\frac{3}{2}\beta = -\frac{9}{6}\beta$$
+                    代回终端约束方程 $x_1(1) + x_2(1) = 1$（通分母为 6 相加）：
+                    $$-\frac{5}{6}\beta - \frac{9}{6}\beta = -\frac{14}{6}\beta = -\frac{7}{3}\beta = 1 \implies \hlgreen{\beta = -\frac{3}{7}}$$
+                    回代得 $C_1 = \beta = -\dfrac{3}{7}$， $C_2 = 2\beta = -\dfrac{6}{7}$！</li>
                 </ol>
-                <p><strong>最终答案</strong>：
+                <p><strong>最终答案</strong>（把 $C_1=-\frac{3}{7},\; C_2=-\frac{6}{7}$ 逐一塞回表达式）：
                   $$u^*(t) = -\frac{3}{7}t + \frac{6}{7},\qquad x_1^*(t) = -\frac{1}{14}t^3 + \frac{3}{7}t^2,\qquad x_2^*(t) = -\frac{3}{14}t^2 + \frac{6}{7}t$$
-                  （验证：$x_1^*(1)=\frac{5}{14},\; x_2^*(1)=\frac{9}{14},\; x_1^*(1)+x_2^*(1)=1$，完全准确！）
+                  （验证：$x_1^*(1)=-\frac{1}{14}+\frac{6}{14}=\frac{5}{14},\; x_2^*(1)=-\frac{3}{14}+\frac{12}{14}=\frac{9}{14},\; x_1^*(1)+x_2^*(1)=\frac{14}{14}=1$，完全准确！）
                 </p>
               </div></div>
             </div>
@@ -346,18 +449,40 @@
             <div class="qa hidden">
               <div class="q">【母题 2 · 情形 2（终端全固定）· 作业 6-8】双积分系统 $\dot{x} = \begin{pmatrix}0&1\\0&0\end{pmatrix}x + \begin{pmatrix}0\\1\end{pmatrix}u$，边界条件 $x(0)=\begin{pmatrix}1\\1\end{pmatrix}$，$x(2)=\begin{pmatrix}0\\0\end{pmatrix}$。求使 $J = \frac{1}{2}\int_0^2 u^2(t)\,\dd t$ 取极小的 $u^*(t),\, x^*(t)$ 与极小值 $J^*$。</div>
               <div class="a"><div class="a-body">
-                <p><strong>零基础审题</strong>：$t_f=2$ 固定，始态和终态全固定，共 4 个状态边界条件，正好解出 4 个积分常数，完全不需要写 $\beta$！</p>
+                <p><strong>零基础审题</strong>：$t_f=2$ 固定，始态 $x(0)$ 和终态 $x(2)$ 全固定，共有 4 个状态边界条件，正好解出 4 个积分常数，完全不需要引入乘子 $\beta$！先乘开矩阵方程方便求导：$\dot{x}_1 = x_2,\; \dot{x}_2 = u$。</p>
                 <ol>
-                  <li><strong>矢量形式写 $H$</strong>：$H = \frac{1}{2}u^2 + \lambda^\top(Ax+Bu) = \frac{1}{2}u^2 + \lambda_1 x_2 + \lambda_2 u$。</li>
-                  <li><strong>控制与协态方程</strong>：$\frac{\partial H}{\partial u}=u+\lambda_2=0 \implies u^*=-\lambda_2$；$\dot{\lambda} = -A^\top\lambda = \begin{pmatrix}0\\-\lambda_1\end{pmatrix} \implies \lambda_1 = c_1,\;\lambda_2 = -c_1 t + c_2$，故 $u^*(t) = c_1 t - c_2$。</li>
-                  <li><strong>积分求状态通解</strong>（代入 $x_1(0)=1,\; x_2(0)=1$）：
-                    $$x_2(t) = 1 + \frac{1}{2}c_1 t^2 - c_2 t,\qquad x_1(t) = 1 + t + \frac{1}{6}c_1 t^3 - \frac{1}{2}c_2 t^2$$
+                  <li><strong>写出哈密顿函数 $H = L + \lambda^\top f$</strong>：
+                    $$H = \frac{1}{2}u^2 + \lambda^\top(Ax+Bu) = \frac{1}{2}u^2 + \begin{bmatrix}\lambda_1 &amp; \lambda_2\end{bmatrix}\begin{pmatrix}x_2\\ u\end{pmatrix} = \frac{1}{2}u^2 + \lambda_1 x_2 + \lambda_2 u$$</li>
+                  <li><strong>控制方程与协态方程</strong>：
+                    <ul>
+                      <li>控制方程：$\dfrac{\partial H}{\partial u} = u + \lambda_2 = 0 \implies u^*(t) = -\lambda_2(t)$；</li>
+                      <li>协态方程（逐分量求导加负号）：
+                        $$\dot{\lambda}_1 = -\frac{\partial H}{\partial x_1} = 0 \implies \lambda_1(t) = c_1$$
+                        $$\dot{\lambda}_2 = -\frac{\partial H}{\partial x_2} = -\lambda_1 = -c_1 \implies \lambda_2(t) = -c_1 t + c_2$$
+                        于是 $u^*(t) = -\lambda_2(t) = c_1 t - c_2$。</li>
+                    </ul>
                   </li>
-                  <li><strong>代入终端条件 $x_1(2)=0,\; x_2(2)=0$</strong>：
-                    $$\begin{cases} 1 + 2c_1 - 2c_2 = 0 \\ 3 + \frac{4}{3}c_1 - 2c_2 = 0 \end{cases} \;\xrightarrow{\text{下式减上式}}\; 2 - \frac{2}{3}c_1 = 0 \implies c_1 = 3,\quad c_2 = \frac{7}{2}$$
+                  <li><strong>逐次积分求状态通解，先代入初态 $x_1(0)=1,\; x_2(0)=1$ 定出 $c_3, c_4$</strong>：
+                    <ul>
+                      <li>由 $\dot{x}_2 = u^* = c_1 t - c_2$ 积分得 $x_2(t) = \dfrac{1}{2}c_1 t^2 - c_2 t + c_3$。代入 $x_2(0) = c_3 = 1 \implies x_2(t) = 1 + \dfrac{1}{2}c_1 t^2 - c_2 t$；</li>
+                      <li>由 $\dot{x}_1 = x_2 = 1 + \dfrac{1}{2}c_1 t^2 - c_2 t$ 积分得 $x_1(t) = t + \dfrac{1}{6}c_1 t^3 - \dfrac{1}{2}c_2 t^2 + c_4$。代入 $x_1(0) = c_4 = 1 \implies x_1(t) = 1 + t + \dfrac{1}{6}c_1 t^3 - \dfrac{1}{2}c_2 t^2$。</li>
+                    </ul>
                   </li>
-                  <li><strong>计算最小指标 $J^*$</strong>：
-                    $$J^* = \frac{1}{2}\int_0^2 \left(3t - \frac{7}{2}\right)^2\dd t = \frac{1}{18}\left[\left(3t-\frac{7}{2}\right)^3\right]_0^2 = \frac{1}{18}\left[\left(\frac{5}{2}\right)^3 - \left(-\frac{7}{2}\right)^3\right] = \frac{468}{144} = \frac{13}{4} = 3.25$$
+                  <li><strong>再代入终端条件 $x_2(2)=0,\; x_1(2)=0$ 解出 $c_1, c_2$</strong>（把 $t=2$ 老老实实代进去算！）：
+                    $$\begin{cases}
+                    x_2(2) = 1 + \frac{1}{2}c_1(2^2) - c_2(2) = 1 + 2c_1 - 2c_2 = 0 &amp;\text{①} \\[4pt]
+                    x_1(2) = 1 + 2 + \frac{1}{6}c_1(2^3) - \frac{1}{2}c_2(2^2) = 3 + \frac{4}{3}c_1 - 2c_2 = 0 &amp;\text{②}
+                    \end{cases}$$
+                    用 ② $-$ ① 消去 $-2c_2$：
+                    $$(3 - 1) + \left(\frac{4}{3} - 2\right)c_1 = 0 \implies 2 - \frac{2}{3}c_1 = 0 \implies \frac{2}{3}c_1 = 2 \implies \hlgreen{c_1 = 3}$$
+                    把 $c_1 = 3$ 代回 ①：$1 + 2(3) - 2c_2 = 0 \implies 7 = 2c_2 \implies \hlgreen{c_2 = \dfrac{7}{2}}$！
+                  </li>
+                  <li><strong>代回计算最小性能指标 $J^*$（换元积分演示，防计算失误！）</strong>：
+                    令 $w = 3t - \frac{7}{2}$，则 $\dd w = 3\,\dd t \implies \dd t = \frac{1}{3}\dd w$；当 $t=0$ 时 $w=-\frac{7}{2}$，当 $t=2$ 时 $w = 6-\frac{7}{2}=\frac{5}{2}$：
+                    $$\begin{aligned}
+                    J^* &= \frac{1}{2}\int_0^2 \left(3t - \frac{7}{2}\right)^2\dd t = \frac{1}{2}\cdot\frac{1}{3}\int_{-7/2}^{5/2} w^2\,\dd w = \frac{1}{6}\left[\frac{w^3}{3}\right]_{-7/2}^{5/2} = \frac{1}{18}\left[\left(\frac{5}{2}\right)^3 - \left(-\frac{7}{2}\right)^3\right] \\
+                    &= \frac{1}{18}\left(\frac{125}{8} - \left(-\frac{343}{8}\right)\right) = \frac{1}{18}\cdot\frac{468}{8} = \frac{26}{8} = \hlgreen{\frac{13}{4}} = 3.25
+                    \end{aligned}$$
                   </li>
                 </ol>
                 <p><strong>最终答案</strong>：$u^*(t) = 3t - \dfrac{7}{2}$，$x_1^*(t) = \dfrac{1}{2}t^3 - \dfrac{7}{4}t^2 + t + 1$，$x_2^*(t) = \dfrac{3}{2}t^2 - \dfrac{7}{2}t + 1$，$J^* = \dfrac{13}{4}$。</p>
@@ -367,43 +492,67 @@
             <div class="qa hidden">
               <div class="q">【母题 3 · 情形 3（终端时刻 $t_f$ 自由）· 作业 6-10】给定系统 $\dot{x} = u$，$x(0)=1$，$x(t_f)=0$，终端时刻 $t_f$ 自由（未定）。求最优控制 $u^*(t)$、最优终端时刻 $t_f^*$ 与最优指标，使 $J = t_f + \frac{1}{2}\int_0^{t_f} u^2\,\dd t$ 取极小。</div>
               <div class="a"><div class="a-body">
-                <p><strong>零基础审题</strong>：这是一道极简却暗藏杀机的<strong>自由终端时间题</strong>！$\Phi(t_f) = t_f$，$L = \frac{1}{2}u^2$，一定要列<strong>时间横截条件</strong> $H(t_f) + \frac{\partial\Phi}{\partial t_f} = 0$！</p>
+                <p><strong>零基础审题</strong>：这是一道极简却暗藏杀机的<strong>自由终端时间题</strong>！把性能指标对照标准 Bolza 型 $J = \Phi[x(t_f),t_f] + \int_0^{t_f} L\,\dd t$，读出 $\Phi(t_f) = t_f$，$L = \frac{1}{2}u^2$，状态方程 $f = u$；因 $t_f$ 待定，一定要列<strong>时间横截条件</strong> $H(t_f) + \frac{\partial\Phi}{\partial t_f} = 0$！</p>
                 <ol>
-                  <li><strong>哈密顿函数</strong>：$H = \frac{1}{2}u^2 + \lambda u$。</li>
-                  <li><strong>控制方程</strong>：$\frac{\partial H}{\partial u} = u + \lambda = 0 \implies u^* = -\lambda$。</li>
-                  <li><strong>协态方程</strong>：$\dot{\lambda} = -\frac{\partial H}{\partial x} = 0 \implies \lambda(t) = c_1$（常数），故 $u^*(t) = -c_1$（常值控制！）。</li>
-                  <li><strong>状态方程积分</strong>：$\dot{x} = -c_1$，$x(0)=1 \implies x(t) = 1 - c_1 t$。由 $x(t_f)=0$ 得 $c_1 = \dfrac{1}{t_f}$（因 $t_f > 0$，必有 $c_1 > 0$）。</li>
-                  <li><strong>时间横截条件定 $t_f^*$</strong>：
-                    沿最优轨线 $H(t_f) = \frac{1}{2}(-c_1)^2 + c_1(-c_1) = -\frac{1}{2}c_1^2$，且 $\frac{\partial\Phi}{\partial t_f} = \frac{\partial(t_f)}{\partial t_f} = 1$：
-                    $$H(t_f) + 1 = 0 \implies -\frac{1}{2}c_1^2 + 1 = 0 \implies c_1 = \sqrt{2}\;(\text{舍去负根})$$
-                    由此得 $t_f^* = \dfrac{1}{c_1} = \dfrac{\sqrt{2}}{2}$。</li>
+                  <li><strong>哈密顿函数 $H = L + \lambda f$</strong>：$H = \dfrac{1}{2}u^2 + \lambda u$。</li>
+                  <li><strong>控制方程 $\frac{\partial H}{\partial u} = 0$</strong>：
+                    $$\frac{\partial H}{\partial u} = u + \lambda = 0 \implies u^*(t) = -\lambda(t)$$</li>
+                  <li><strong>协态方程 $\dot{\lambda} = -\frac{\partial H}{\partial x}$</strong>（注意 $H$ 中根本不含 $x$！）：
+                    $$\dot{\lambda} = -\frac{\partial H}{\partial x} = 0 \implies \lambda(t) = c_1\;(\text{常数}) \implies u^*(t) = -c_1\;(\text{常值控制！})$$</li>
+                  <li><strong>状态方程积分并代入始、终态条件</strong>：
+                    $$\dot{x} = u^* = -c_1 \implies x(t) = \int (-c_1)\,\dd t = -c_1 t + c_2$$
+                    • 代入初态 $x(0) = 0 + c_2 = 1 \implies c_2 = 1$，故 $x(t) = 1 - c_1 t$；
+                    <br>• 代入终态 $x(t_f) = 1 - c_1 t_f = 0 \implies c_1 t_f = 1 \implies c_1 = \dfrac{1}{t_f}$。（因为物理时间 $t_f > 0$，所以必然要求 $c_1 > 0$！）</li>
+                  <li><strong>列时间横截条件 $H(t_f) + \frac{\partial\Phi}{\partial t_f} = 0$ 定出 $c_1$ 与 $t_f^*$</strong>：
+                    先算沿最优轨线的 $H(t_f)$（把 $u^*(t_f)=-c_1,\; \lambda(t_f)=c_1$ 代入 $H=\frac{1}{2}u^2+\lambda u$）：
+                    $$H(t_f) = \frac{1}{2}(-c_1)^2 + c_1(-c_1) = \frac{1}{2}c_1^2 - c_1^2 = -\frac{1}{2}c_1^2$$
+                    再算 $\dfrac{\partial\Phi}{\partial t_f} = \dfrac{\partial(t_f)}{\partial t_f} = 1$，代入时间横截条件：
+                    $$-\frac{1}{2}c_1^2 + 1 = 0 \implies \frac{1}{2}c_1^2 = 1 \implies c_1^2 = 2 \implies c_1 = \pm\sqrt{2}$$
+                    因上面已由 $t_f > 0$ 判定 $c_1 > 0$，故舍去负根 $-\sqrt{2}$，得 $\hlgreen{c_1 = \sqrt{2}}$！
+                    由此立得最优终端时刻：
+                    $$\hlgreen{t_f^* = \frac{1}{c_1} = \frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2}}$$</li>
+                  <li><strong>计算最小性能指标 $J^*$</strong>（把 $t_f^*=\frac{\sqrt{2}}{2}$ 和 $u^*(t)=-\sqrt{2}$ 代入原指标）：
+                    $$J^* = t_f^* + \frac{1}{2}\int_0^{\sqrt{2}/2} (-\sqrt{2})^2\,\dd t = \frac{\sqrt{2}}{2} + \frac{1}{2}\cdot 2\cdot\frac{\sqrt{2}}{2} = \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2} = \hlgreen{\sqrt{2}}$$</li>
                 </ol>
-                <p><strong>最终答案</strong>：$t_f^* = \dfrac{\sqrt{2}}{2}$，$u^*(t) = -\sqrt{2}$，$x^*(t) = 1 - \sqrt{2}t$，$J^* = \dfrac{\sqrt{2}}{2} + \dfrac{1}{2}\cdot 2\cdot\dfrac{\sqrt{2}}{2} = \sqrt{2}$。（均值不等式验算：$J(t_f)=t_f+\frac{1}{2t_f}\ge\sqrt{2}$，当且仅当 $t_f=\frac{\sqrt{2}}{2}$ 取等，100% 准确！）</p>
+                <p><strong>最终答案</strong>：$t_f^* = \dfrac{\sqrt{2}}{2}$，$u^*(t) = -\sqrt{2}$，$x^*(t) = 1 - \sqrt{2}t$，$J^* = \sqrt{2}$。（均值不等式神级验算：对任意 $t_f>0$，常值控制 $u=-1/t_f$ 的指标为 $J(t_f)=t_f+\frac{1}{2t_f}\ge 2\sqrt{t_f\cdot\frac{1}{2t_f}}=\sqrt{2}$，当且仅当 $t_f=\frac{1}{2t_f} \iff t_f=\frac{\sqrt{2}}{2}$ 取等，100% 准确！）</p>
               </div></div>
             </div>
 
             <div class="qa hidden">
               <div class="q">【母题 4 · 情形 1（终态自由 + 终端惩罚 + 最优反馈控制律）· 作业 6-11】已知系统 $\dot{x}(t) = -a x(t) + b u(t)$，$x(0)=x_0$，终端时刻 $t_f$ 给定、$x(t_f)$ 自由。求<strong>最优反馈控制律</strong> $u^*(t) = K(t)x(t)$，使 $J = \frac{1}{2}C[x(t_f)]^2 + \frac{1}{2}\int_0^{t_f} u^2(t)\,\dd t$（$C>0$）取极小。</div>
               <div class="a"><div class="a-body">
-                <p><strong>零基础审题</strong>：注意题目要的不是只依赖 $t$ 和 $x_0$ 的开环控制，而是<strong>以当前状态 $x(t)$ 为反馈的闭环控制律 $u^*(t)=K(t)x(t)$</strong>！窍门：在积分状态方程时，从当前时刻 $t$ 积到终端时刻 $t_f$，就能直接把 $x(t_f)$ 用 $x(t)$ 表示出来！</p>
+                <p><strong>零基础审题</strong>：注意题目要的不是只依赖 $t$ 和 $x_0$ 的开环控制，而是<strong>以当前状态 $x(t)$ 为反馈的闭环控制律 $u^*(t)=K(t)x(t)$</strong>！窍门：在积分状态方程时，<strong>不要从 $0$ 积到 $t$，而是从当前时刻 $t$ 积到终端时刻 $t_f$</strong>，就能直接建立 $x(t_f)$ 与 $x(t)$ 的代数关系，把未知的 $x(t_f)$ 消掉！</p>
                 <ol>
-                  <li><strong>哈密顿函数</strong>：$H = \frac{1}{2}u^2 + \lambda(-ax + bu)$。</li>
-                  <li><strong>控制方程与协态方程</strong>：
-                    $$\frac{\partial H}{\partial u} = u + b\lambda = 0 \implies u^*(t) = -b\lambda(t)$$
-                    $$\dot{\lambda} = -\frac{\partial H}{\partial x} = a\lambda \implies \lambda(t) = \lambda(t_f)\ee^{a(t-t_f)} = \lambda(t_f)\ee^{-a(t_f-t)}$$
+                  <li><strong>哈密顿函数</strong>：读出 $\Phi = \frac{1}{2}C[x(t_f)]^2$，$L = \frac{1}{2}u^2$，$f = -ax+bu$，故：
+                    $$H = \frac{1}{2}u^2 + \lambda(-ax + bu) = \frac{1}{2}u^2 - a\lambda x + b\lambda u$$</li>
+                  <li><strong>控制方程与协态方程（分离变量解 ODE！）</strong>：
+                    <ul>
+                      <li>控制方程：$\dfrac{\partial H}{\partial u} = u + b\lambda = 0 \implies u^*(t) = -b\lambda(t)$；</li>
+                      <li>协态方程：$\dot{\lambda} = -\dfrac{\partial H}{\partial x} = -(-a\lambda) = +a\lambda$。这是一阶齐次方程 $\frac{\dd\lambda}{\lambda} = a\,\dd t$，两边从 $t$ 积分到 $t_f$ 得 $\ln\frac{\lambda(t_f)}{\lambda(t)} = a(t_f - t)$，解出 $\lambda(t)$：
+                        $$\lambda(t) = \lambda(t_f)\,\ee^{-a(t_f-t)}$$</li>
+                    </ul>
                   </li>
-                  <li><strong>情形 1 横截条件</strong>：$\Phi = \frac{1}{2}C[x(t_f)]^2 \implies \lambda(t_f) = \left.\frac{\partial\Phi}{\partial x}\right|_{t_f} = C x(t_f)$。
-                    <br>故 $\lambda(t) = C x(t_f)\ee^{-a(t_f-t)}$，$u^*(t) = -bC x(t_f)\ee^{-a(t_f-t)}$。</li>
-                  <li><strong>回代状态方程并在 $[t, t_f]$ 上积分求 $x(t_f)$ 与 $x(t)$ 的关系</strong>：
-                    $$\dot{x} + ax = -b^2 C x(t_f)\ee^{-at_f}\ee^{at}$$
-                    两边同乘积分因子 $\ee^{at}$ 得 $\frac{\dd}{\dd t}\bigl(\ee^{at}x(t)\bigr) = -b^2 C x(t_f)\ee^{-at_f}\ee^{2at}$。从 $t$ 积分到 $t_f$（当 $a\ne 0$）：
-                    $$\ee^{at_f}x(t_f) - \ee^{at}x(t) = -b^2 C x(t_f)\ee^{-at_f}\cdot\frac{\ee^{2at_f}-\ee^{2at}}{2a}$$
-                    整理把含 $x(t_f)$ 的项移到左边：
-                    $$x(t_f)\ee^{at_f}\left[1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)\right] = \ee^{at}x(t) \implies x(t_f) = \frac{\ee^{-a(t_f-t)}}{1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)}x(t)$$
+                  <li><strong>情形 1 横截条件（$x(t_f)$ 自由！）</strong>：
+                    $$\lambda(t_f) = \left.\frac{\partial\Phi}{\partial x}\right|_{t=t_f} = \left.\frac{\partial}{\partial x}\!\left(\frac{1}{2}Cx^2\right)\right|_{t_f} = C\,x(t_f)$$
+                    代入上式，立刻把 $\lambda(t)$ 和 $u^*(t)$ 都用 $x(t_f)$ 表示出来：
+                    $$\lambda(t) = C\,x(t_f)\,\ee^{-a(t_f-t)},\qquad u^*(t) = -bC\,x(t_f)\,\ee^{-a(t_f-t)} \quad (\star)$$</li>
+                  <li><strong>回代状态方程并在 $[t, t_f]$ 上用“积分因子法”积分，解出 $x(t_f)$ 与 $x(t)$ 的关系</strong>：
+                    把 $u^*(t)$ 代入 $\dot{x} = -ax + bu$，移项得一阶线性非齐次 ODE（注意把 $\ee^{-a(t_f-t)}$ 拆成 $\ee^{-at_f}\ee^{at}$）：
+                    $$\dot{x} + ax = -b^2 C\, x(t_f)\,\ee^{-at_f}\ee^{at}$$
+                    两边同乘积分因子 $\ee^{at}$！观察左边正好是乘积求导公式 $\frac{\dd}{\dd t}\bigl(\ee^{at}x(t)\bigr) = \ee^{at}\dot{x} + a\ee^{at}x$：
+                    $$\frac{\dd}{\dd t}\bigl(\ee^{at}x(t)\bigr) = -b^2 C\, x(t_f)\,\ee^{-at_f}\ee^{2at}$$
+                    把时间哑变量写作 $\tau$，两边从 $\tau=t$ 积分到 $\tau=t_f$（当 $a\ne 0$ 时，$\int_t^{t_f}\ee^{2a\tau}\dd\tau = \left[\frac{\ee^{2a\tau}}{2a}\right]_t^{t_f} = \frac{\ee^{2at_f}-\ee^{2at}}{2a}$，注意 $x(t_f)$ 与 $\ee^{-at_f}$ 是与 $\tau$ 无关的常数，直接提到积分号外！）：
+                    $$\ee^{at_f}x(t_f) - \ee^{at}x(t) = -b^2 C\, x(t_f)\,\ee^{-at_f}\cdot\frac{\ee^{2at_f}-\ee^{2at}}{2a}$$
+                    把右边化简一下：$\ee^{-at_f}(\ee^{2at_f}-\ee^{2at}) = \ee^{at_f} - \ee^{2at-at_f} = \ee^{at_f}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)$！再把含 $x(t_f)$ 的项全部移到等号左边、提取公因式 $x(t_f)\ee^{at_f}$：
+                    $$x(t_f)\ee^{at_f}\left[1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)\right] = \ee^{at}x(t)$$
+                    两边同除以 $\ee^{at_f}$ 和方括号（注意 $\ee^{at}/\ee^{at_f} = \ee^{-a(t_f-t)}$），解出 $x(t_f)$：
+                    $$x(t_f) = \frac{\ee^{-a(t_f-t)}}{1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)}\,x(t)$$
                   </li>
-                  <li><strong>代回 $u^*(t) = -bC\ee^{-a(t_f-t)}x(t_f)$ 得最优状态反馈律</strong>：
-                    $$u^*(t) = -\frac{bC\,\ee^{-2a(t_f-t)}}{1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)}\,x(t) = -\frac{2abC}{2a\ee^{2a(t_f-t)} + b^2 C\bigl(\ee^{2a(t_f-t)}-1\bigr)}\,x(t)$$
-                    （特例：若 $a=0$，取极限 $a\to 0$ 得 $u^*(t) = -\dfrac{bC}{1+b^2 C(t_f-t)}x(t)$。）</li>
+                  <li><strong>代回 $(\star)$ 式 $u^*(t) = -bC\ee^{-a(t_f-t)}x(t_f)$，得到最终最优状态反馈律！</strong>
+                    $$u^*(t) = -bC\,\ee^{-a(t_f-t)}\cdot\frac{\ee^{-a(t_f-t)}}{1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)}\,x(t) = -\frac{bC\,\ee^{-2a(t_f-t)}}{1 + \frac{b^2 C}{2a}\bigl(1 - \ee^{-2a(t_f-t)}\bigr)}\,x(t)$$
+                    分子分母同乘 $2a\,\ee^{2a(t_f-t)}$ 消去负指数和繁分母，得到最整洁的考场标准答案：
+                    $$\hlgreen{u^*(t) = -\frac{2abC}{2a\,\ee^{2a(t_f-t)} + b^2 C\bigl(\ee^{2a(t_f-t)} - 1\bigr)}\,x(t)}$$
+                    （特例检验：若 $a=0$，利用 $\lim_{a\to 0}\frac{\ee^{2a(t_f-t)}-1}{2a} = t_f-t$，得 $u^*(t) = -\dfrac{bC}{1+b^2 C(t_f-t)}x(t)$，完全一致！）</li>
                 </ol>
               </div></div>
             </div>

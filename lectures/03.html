@@ -108,6 +108,44 @@
               <p><em>零基础巧记</em>：为什么只乘到 $A^{n-1}$ 就停了？因为<strong>凯莱-哈密顿定理</strong>保证 $A^n, A^{n+1}, \dots$ 全是 $I, A, \dots, A^{n-1}$ 的线性组合，再往后拼列/拼行绝不会增加矩阵的秩！</p>
             </div>
 
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础追根溯源</span><span>能控阵 $[B, AB, \dots, A^{n-1}B]$ 与能观阵 $[C; CA; \dots; CA^{n-1}]$ 到底是怎么一步步推出来的？</span><span class="src">手把手推导</span></div>
+              <p>很多零基础同学第一次见到 $Q_c = [B, AB, \dots, A^{n-1}B]$ 都会发懵：<strong>“这一串 $A$ 的幂次乘 $B$ 是天上掉下来的吗？”</strong>其实只要 4 行中学/大一级别的代数变形，就能亲眼看见它自然长出来！</p>
+              <p><strong>① 能控判别矩阵 $Q_c$ 的 4 步由来（从第 2 章非齐次解出发）：</strong></p>
+              <ol>
+                <li><strong>写出非齐次状态解（能达视角最直白）</strong>：对定常系统，从原点 $x(0)=0$ 走到任意目标状态 $x(t_1)$ 与从任意初态拉回原点完全等价。由第 2 章解公式，零初态响应为：
+                  $$x(t_1) = \int_0^{t_1} \ee^{A(t_1-\tau)} B u(\tau)\,\dd\tau$$</li>
+                <li><strong>用凯莱-哈密顿定理把 $\ee^{A(t_1-\tau)}$ 压缩成有限 $n$ 项</strong>：本来 $\ee^{A(t_1-\tau)} = I + A(t_1-\tau) + \frac{1}{2!}A^2(t_1-\tau)^2 + \dots$ 是无穷级数，但凯莱-哈密顿定理保证 $A^n, A^{n+1}, \dots$ 全能写成 $I, A, \dots, A^{n-1}$ 的线性组合！因此一定存在 $n$ 个普通的标量时间函数 $\alpha_0(\tau), \alpha_1(\tau), \dots, \alpha_{n-1}(\tau)$，使得：
+                  $$\ee^{A(t_1-\tau)} = \alpha_0(\tau)I + \alpha_1(\tau)A + \alpha_2(\tau)A^2 + \dots + \alpha_{n-1}(\tau)A^{n-1} = \sum_{k=0}^{n-1} \alpha_k(\tau) A^k$$</li>
+                <li><strong>代回积分，把常数矩阵 $A^k B$ 全提到积分号外面</strong>：因为 $A, B$ 不含积分变量 $\tau$，可以大大方方提出来：
+                  $$\begin{aligned}
+                  x(t_1) &= \int_0^{t_1} \left(\sum_{k=0}^{n-1} \alpha_k(\tau) A^k\right) B u(\tau)\,\dd\tau \\
+                  &= \sum_{k=0}^{n-1} A^k B \underbrace{\int_0^{t_1} \alpha_k(\tau) u(\tau)\,\dd\tau}_{\text{积完就是一个常向量，记作 } \beta_k \in \R^r} \\
+                  &= B\beta_0 + AB\beta_1 + A^2B\beta_2 + \dots + A^{n-1}B\beta_{n-1}
+                  \end{aligned}$$
+                  写成矩阵乘向量的分块形式，奇迹出现了：
+                  $$\hlpink{x(t_1) = \begin{bmatrix}B & AB & A^2B & \cdots & A^{n-1}B\end{bmatrix} \begin{bmatrix}\beta_0 \\ \beta_1 \\ \beta_2 \\ \vdots \\ \beta_{n-1}\end{bmatrix} = Q_c \beta!}$$</li>
+                <li><strong>用线性代数一锤定音</strong>：想要通过选择控制输入 $u(\tau)$（也就是调节系数 $\beta$）到达整个 $n$ 维状态空间 $\R^n$ 里的<strong>任意</strong>目标点 $x(t_1)$，线性方程组 $Q_c \beta = x(t_1)$ 就必须对任意 $x(t_1)\in\R^n$ 都有解——线代铁律告诉我们，这当且仅当矩阵 $Q_c$ 的列向量能张满整个 $n$ 维空间，即 $\rank(Q_c) = n$！（若 $\rank(Q_c) &lt; n$，无论 $u(\tau)$ 怎么变，$x(t_1)$ 永远被锁死在 $Q_c$ 列空间这个低维子空间里，绝不可能到达空间其他地方！）</li>
+              </ol>
+              <p><strong>② 能观判别矩阵 $Q_o$ 的 4 步由来（对输出 $y(t)$ 反复求导，更直白！）：</strong></p>
+              <ol>
+                <li>置输入 $u(t)\equiv 0$，系统满足 $\dot{x}(t) = Ax(t)$ 且我们能测量输出 $y(t) = Cx(t)$。我们的目标是靠已知的 $y(t)$ <strong>唯一反推出未知初态 $x(0)$</strong>。</li>
+                <li>站在 $t=0$ 时刻，先看输出本身：$y(0) = C x(0)$（只拿到 $m$ 个方程，未知数有 $n$ 个，解不出来！）。</li>
+                <li>既然知道一段曲线 $y(t)$，就能顺手算它的各阶导数！每次求导都把 $\dot{x}=Ax$ 塞进去：
+                  $$\begin{aligned}
+                  y(t) &= Cx(t) &&\xrightarrow{t=0}\quad y(0) = C\,x(0) \\
+                  \dot{y}(t) &= C\dot{x}(t) = CAx(t) &&\xrightarrow{t=0}\quad \dot{y}(0) = CA\,x(0) \\
+                  \ddot{y}(t) &= CA\dot{x}(t) = CA^2x(t) &&\xrightarrow{t=0}\quad \ddot{y}(0) = CA^2\,x(0) \\
+                  &\;\;\vdots && \\
+                  y^{(n-1)}(t) &= CA^{n-1}x(t) &&\xrightarrow{t=0}\quad y^{(n-1)}(0) = CA^{n-1}\,x(0)
+                  \end{aligned}$$
+                  （再往后求第 $n$ 阶导数 $y^{(n)}(0)=CA^n x(0)$，由凯莱-哈密顿定理它只是前面 $n$ 个式子的线性组合，再也榨不出新方程！）</li>
+                <li>把上面 $n$ 个方程竖着叠成一个大线性方程组：
+                  $$\begin{bmatrix}y(0) \\ \dot{y}(0) \\ \ddot{y}(0) \\ \vdots \\ y^{(n-1)}(0)\end{bmatrix} = \hlgreen{\begin{bmatrix}C \\ CA \\ CA^2 \\ \vdots \\ CA^{n-1}\end{bmatrix}} x(0) = Q_o\,x(0)$$
+                  左边全已知，未知数只有 $n$ 维向量 $x(0)$！要从这个线性方程组<strong>唯一解出</strong> $x(0)$（即没有自由未知量、齐次方程 $Q_o x(0)=0$ 只有零解），充要条件正是系数矩阵 $Q_o$ <strong>列满秩</strong>：$\rank(Q_o) = n$！</li>
+              </ol>
+            </div>
+
             <h3>第二利剑：约当标准形判据（对角阵 / 约当阵一眼秒杀！）</h3>
             <div class="fig-grid">
               <figure class="fig">
@@ -139,6 +177,26 @@
                   <br>• <strong>能控</strong> $\iff$ 这 $k$ 个约当块对应的<strong>末行</strong>组成 $k\times r$ 矩阵，必须<strong>行线性无关（秩 $=k$）</strong>！（推论：单输入系统 $r=1$，若某特征值有 $\ge 2$ 个约当块，因为 2 个 1 维数必然线性相关，系统<strong>绝对不能控</strong>！）
                   <br>• <strong>能观</strong> $\iff$ 这 $k$ 个约当块对应的<strong>首列</strong>组成 $m\times k$ 矩阵，必须<strong>列线性无关（秩 $=k$）</strong>！（推论：单输出系统 $m=1$，若某特征值有 $\ge 2$ 个约当块，系统<strong>绝对不能观</strong>！）</li>
               </ul>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础逐行拆方程</span><span>亲眼看穿约当判据：为什么“只看末行”且“同根多块末行必须线性无关”？</span><span class="src">告别死记硬背</span></div>
+              <p><strong>实验 A（单个 3 阶约当块）：把矩阵方程一行一行乘开写给零基础看！</strong></p>
+              $$\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2 \\ \dot{x}_3\end{pmatrix} = \begin{pmatrix}\lambda & 1 & 0 \\ 0 & \lambda & 1 \\ 0 & 0 & \lambda\end{pmatrix}\begin{pmatrix}x_1 \\ x_2 \\ x_3\end{pmatrix} + \begin{pmatrix}b_1 \\ b_2 \\ b_3\end{pmatrix}u \;\Longleftrightarrow\; \begin{cases}\dot{x}_1 = \lambda x_1 + \mathbf{x_2} + b_1 u &\text{（第 1 行）}\\[3pt] \dot{x}_2 = \lambda x_2 + \mathbf{x_3} + b_2 u &\text{（第 2 行）}\\[3pt] \dot{x}_3 = \lambda x_3 + \mathbf{b_3 u} &\text{（第 3 行 · 末行！）}\end{cases}$$
+              <ul>
+                <li><strong>反面实验（令末行 $b_3 = 0$，哪怕 $b_1=100,\; b_2=100$）</strong>：盯住第 3 行——它瞬间退化成 $\dot{x}_3 = \lambda x_3$！里面既没有 $u$，也没有 $x_1, x_2$ 牵扯它，解死死定为 $x_3(t) = \ee^{\lambda t}x_3(0)$。不管 $u$ 怎么发力，$x_3$ 纹丝不动 $\implies$ <strong>铁定不能控！</strong></li>
+                <li><strong>正面实验（只要末行 $b_3 \ne 0$，哪怕上面全是零 $b_1 = b_2 = 0,\; b_3 = 1$）</strong>：$u$ 先驱动第 3 行的 $x_3$；$x_3$ 再通过第 2 行的 $+x_3$ 驱动 $x_2$；$x_2$ 再通过第 1 行的 $+x_2$ 驱动 $x_1$！我们用秩判据现场验算 $b=(0,0,1)^\top$：
+                  $$b=\begin{pmatrix}0\\0\\1\end{pmatrix},\quad Ab=\begin{pmatrix}0\\1\\\lambda\end{pmatrix},\quad A^2b=\begin{pmatrix}1\\2\lambda\\\lambda^2\end{pmatrix} \implies Q_c = \begin{pmatrix}0 & 0 & 1 \\ 0 & 1 & 2\lambda \\ 1 & \lambda & \lambda^2\end{pmatrix},\quad \det(Q_c) = -1 \ne 0!$$
+                  竟然真是满秩完全能控！上面几行 $b_1, b_2$ 是不是零压根无所谓！</li>
+                <li><strong>顺看能观性（为什么只看首列 $c_1$？）</strong>：设输出 $y = c_1 x_1 + c_2 x_2 + c_3 x_3$。若 $c_1 = 0$，则 $y = c_2 x_2 + c_3 x_3$，而且注意 $\dot{x}_2, \dot{x}_3$ 的方程里<strong>根本不出现 $x_1$</strong>！于是无论初态 $x_1(0)$ 是 $0$ 还是 $99999$，对 $y(t)$ 产生的影响都是 $0$，从仪表盘永远看不出 $x_1$ $\implies$ <strong>铁定不能观！</strong></li>
+              </ul>
+              <p><strong>实验 B（重根多约当块 · 最容易晕的考点！）：为什么同一个 $\lambda$ 拆出 2 个块时，两条末行非零还不够，必须“行线性无关”？</strong></p>
+              <p>直接写两个相同特征值 $\lambda$ 的 $1\times 1$ 块配单输入 $u$（比如 $b_1 = 2 \ne 0,\; b_2 = 6 \ne 0$，两条末行明明都不是零！）：</p>
+              $$\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2\end{pmatrix} = \begin{pmatrix}\lambda & 0 \\ 0 & \lambda\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} + \begin{pmatrix}2 \\ 6\end{pmatrix}u \;\Longleftrightarrow\; \begin{cases}\dot{x}_1 = \lambda x_1 + 2u \\ \dot{x}_2 = \lambda x_2 + 6u\end{cases}$$
+              <p><strong>见证奇迹的消元一步</strong>：把第 1 式乘以 $3$ 再减去第 2 式，定义组合状态 $z \triangleq 3x_1 - x_2$，算它的导数：</p>
+              $$\dot{z} = 3\dot{x}_1 - \dot{x}_2 = 3(\lambda x_1 + 2u) - (\lambda x_2 + 6u) = \lambda(3x_1 - x_2) + \underbrace{(6 - 6)}_{=\,0!}u = \lambda z!$$
+              <p>看！因为两个块特征值<strong>完全一样都是 $\lambda$</strong>，凑出系数 $3\times 2 - 1\times 6 = 0$ 时，既把两个 $u$ 完美抵消，又把 $\lambda x_1, \lambda x_2$ 合并成了同一个 $\lambda z$！结果组合量 $z=3x_1-x_2$ 彻底脱离 $u$ 的掌控（按 $\ee^{\lambda t}$ 自己跑），系统<strong>不能控</strong>！</p>
+              <p>再换成双输入 $u=(u_1,u_2)^\top$：$\dot{x}_1=\lambda x_1 + b_{11}u_1 + b_{12}u_2,\;\dot{x}_2=\lambda x_2 + b_{21}u_1 + b_{22}u_2$。如果两条末行 $[b_{11},b_{12}]$ 与 $[b_{21},b_{22}]$ <strong>线性相关</strong>（成倍数关系），同样能做线性组合 $z = k_1 x_1 + k_2 x_2$ 把 $u_1, u_2$ 一起抵消成 $\dot{z}=\lambda z$ 而失控！<strong>只有当同一 $\lambda$ 对应的各约当块末行“行线性无关”时，才不存在任何能抵消全部输入的非零组合 $z$，系统才完全能控！</strong>（若是不同特征值 $\lambda_1\ne\lambda_2$，即便抵消了 $u$，剩下 $\lambda_1 k_1 x_1 + \lambda_2 k_2 x_2$ 也合并不到一起，因此不同特征值之间互不干扰！）</p>
             </div>
 
             <div class="box exam">
@@ -309,6 +367,44 @@
               </table>
             </div>
 
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础手算演练</span><span>一步不跳！揭秘“抓 $Q_c^{-1}$ 末行构造 $T^{-1}$”原理 + 3 阶完整数值验算</span><span class="src">手把手通关标准形</span></div>
+              <p><strong>第一问：为什么取 $Q_c^{-1}$ 的最后一行 $q^\top$，再拼出 $T^{-1} = \begin{pmatrix}q^\top\\q^\top A\\\vdots\\q^\top A^{n-1}\end{pmatrix}$，就一定能变出第一能控标准形？</strong></p>
+              <p>答案只靠一条恒等式 $Q_c^{-1} Q_c = I_n$！把 $Q_c^{-1}$ 的最后一行 $q^\top$ 依次去乘 $Q_c = [b,\; Ab,\; \dots,\; A^{n-1}b]$ 的每一列，对应得到单位阵 $I_n$ 的最后一行 $(0, 0, \dots, 0, 1)$：</p>
+              $$\hlblue{q^\top b = 0,\qquad q^\top Ab = 0,\qquad \dots,\qquad q^\top A^{n-2}b = 0,\qquad q^\top A^{n-1}b = 1!}$$
+              <p>现在定义新坐标 $\bar{x} = T^{-1} x$（即 $\bar{x}_1 = q^\top x,\; \bar{x}_2 = q^\top A x,\; \dots,\; \bar{x}_n = q^\top A^{n-1} x$），逐个对时间求导并代入 $\dot{x}=Ax+bu$：</p>
+              $$\begin{aligned}
+              \dot{\bar{x}}_1 &= q^\top \dot{x} = q^\top(Ax+bu) = q^\top Ax + \underbrace{(q^\top b)}_{=\,0}u = \bar{x}_2, \\
+              \dot{\bar{x}}_2 &= q^\top A\dot{x} = q^\top(A^2x+Abu) = q^\top A^2 x + \underbrace{(q^\top Ab)}_{=\,0}u = \bar{x}_3, \\
+              &\;\;\vdots \\
+              \dot{\bar{x}}_n &= q^\top A^{n-1}\dot{x} = q^\top A^n x + \underbrace{(q^\top A^{n-1}b)}_{=\,1}u
+              \end{aligned}$$
+              <p>最后一行里冒出来的 $A^n$ 怎么办？搬出凯莱-哈密顿定理 $A^n = -a_0 I - a_1 A - \dots - a_{n-1}A^{n-1}$，代进去立刻得：</p>
+              $$\dot{\bar{x}}_n = -a_0(q^\top x) - a_1(q^\top Ax) - \dots - a_{n-1}(q^\top A^{n-1}x) + u = -a_0\bar{x}_1 - a_1\bar{x}_2 - \dots - a_{n-1}\bar{x}_n + u!$$
+              <p>看！上次对角全 $1$、底行 $[-a_0,\dots,-a_{n-1}]$、输入列 $[0,\dots,0,1]^\top$，全都清清楚楚自己推出来了！</p>
+              <hr>
+              <p><strong>第二问：3 阶零跳步全流程手算示范！</strong>设系统 $A = \begin{pmatrix}0 & 1 & 0 \\ -2 & -3 & 1 \\ 0 & 0 & -1\end{pmatrix},\; b = \begin{pmatrix}0 \\ 0 \\ 1\end{pmatrix}$，把它化成第一能控标准形（求 $T^{-1}, T$ 并亲手验算 $T^{-1}AT$ 和 $T^{-1}b$！）。</p>
+              <ol>
+                <li><strong>算 $Q_c = [b,\; Ab,\; A^2b]$（逐列乘出）</strong>：
+                  $$b = \begin{pmatrix}0\\0\\1\end{pmatrix},\quad Ab = \begin{pmatrix}0&1&0\\-2&-3&1\\0&0&-1\end{pmatrix}\begin{pmatrix}0\\0\\1\end{pmatrix} = \begin{pmatrix}0\\1\\-1\end{pmatrix},\quad A^2b = A(Ab) = \begin{pmatrix}0&1&0\\-2&-3&1\\0&0&-1\end{pmatrix}\begin{pmatrix}0\\1\\-1\end{pmatrix} = \begin{pmatrix}1\\-4\\1\end{pmatrix}$$
+                  拼得 $Q_c = \begin{pmatrix}0 & 0 & 1 \\ 0 & 1 & -4 \\ 1 & -1 & 1\end{pmatrix}$。按第 1 行展开：$\det(Q_c) = 1\cdot(0 - 1) = -1 \ne 0$（完全能控！）。</li>
+                <li><strong>用初等行变换求 $Q_c^{-1}$（一步不跳！）</strong>：把 $[Q_c \mid I]$ 化成 $[I \mid Q_c^{-1}]$：
+                  $$\left(\begin{array}{ccc|ccc}0&0&1&1&0&0\\0&1&-4&0&1&0\\1&-1&1&0&0&1\end{array}\right) \xrightarrow{r_1\leftrightarrow r_3} \left(\begin{array}{ccc|ccc}1&-1&1&0&0&1\\0&1&-4&0&1&0\\0&0&1&1&0&0\end{array}\right) \xrightarrow{\substack{r_2+4r_3\\ r_1-r_3}} \left(\begin{array}{ccc|ccc}1&-1&0&-1&0&1\\0&1&0&4&1&0\\0&0&1&1&0&0\end{array}\right) \xrightarrow{r_1+r_2} \left(\begin{array}{ccc|ccc}1&0&0&3&1&1\\0&1&0&4&1&0\\0&0&1&1&0&0\end{array}\right)$$
+                  因此 $Q_c^{-1} = \begin{pmatrix}3 & 1 & 1 \\ 4 & 1 & 0 \\ \hlpink{1} & \hlpink{0} & \hlpink{0}\end{pmatrix}$！</li>
+                <li><strong>抓出 $Q_c^{-1}$ 末行 $q^\top$，连乘两次 $A$ 拼出 $T^{-1}$</strong>：
+                  $$q^\top = \begin{pmatrix}1 & 0 & 0\end{pmatrix}$$
+                  $$q^\top A = \begin{pmatrix}1 & 0 & 0\end{pmatrix}\begin{pmatrix}0&1&0\\-2&-3&1\\0&0&-1\end{pmatrix} = \begin{pmatrix}0 & 1 & 0\end{pmatrix}$$
+                  $$q^\top A^2 = (q^\top A)A = \begin{pmatrix}0 & 1 & 0\end{pmatrix}\begin{pmatrix}0&1&0\\-2&-3&1\\0&0&-1\end{pmatrix} = \begin{pmatrix}-2 & -3 & 1\end{pmatrix}$$
+                  竖着叠成逆变换阵 $T^{-1}$，再求逆得正变换阵 $T$（把第 3 行 $+2r_1+3r_2$ 立刻消成单位阵）：
+                  $$T^{-1} = \begin{pmatrix}q^\top \\ q^\top A \\ q^\top A^2\end{pmatrix} = \begin{pmatrix}1 & 0 & 0 \\ 0 & 1 & 0 \\ -2 & -3 & 1\end{pmatrix} \implies T = \begin{pmatrix}1 & 0 & 0 \\ 0 & 1 & 0 \\ 2 & 3 & 1\end{pmatrix}$$</li>
+                <li><strong>亲手把 $T^{-1}AT$ 与 $T^{-1}b$ 全部乘出来验算！</strong>
+                  $$AT = \begin{pmatrix}0&1&0\\-2&-3&1\\0&0&-1\end{pmatrix}\begin{pmatrix}1&0&0\\0&1&0\\2&3&1\end{pmatrix} = \begin{pmatrix}0 & 1 & 0 \\ -2+2 & -3+3 & 1 \\ -2 & -3 & -1\end{pmatrix} = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ -2 & -3 & -1\end{pmatrix}$$
+                  $$\bar{A} = T^{-1}(AT) = \begin{pmatrix}1&0&0\\0&1&0\\-2&-3&1\end{pmatrix}\begin{pmatrix}0&1&0\\0&0&1\\-2&-3&-1\end{pmatrix} = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ -2 & -2-3 & -3-1\end{pmatrix} = \hlgreen{\begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ -2 & -5 & -4\end{pmatrix}}$$
+                  $$\bar{b} = T^{-1}b = \begin{pmatrix}1&0&0\\0&1&0\\-2&-3&1\end{pmatrix}\begin{pmatrix}0\\0\\1\end{pmatrix} = \hlgreen{\begin{pmatrix}0 \\ 0 \\ 1\end{pmatrix}}$$
+                  <strong>核对特征多项式</strong>：原矩阵 $\det(\lambda I-A) = (\lambda+1)\bigl(\lambda(\lambda+3)+2\bigr) = (\lambda+1)(\lambda^2+3\lambda+2) = \lambda^3 + 4\lambda^2 + 5\lambda + 2$，底行恰好是 $[-2,\; -5,\; -4]$，100% 严丝合缝！</li>
+              </ol>
+            </div>
+
             <!-- ==================== PART 6 ==================== -->
             <div class="part-label">PART 6 · 掌握 6：能控性分解、能观性分解、Kalman 四部分解与最小实现</div>
             <h2>3.6 结构分解（Kalman 四部分解）、最小实现与零极点对消 <span class="mastery-badge">★ 必考 · 掌握</span> <span class="src">Ch03 P96–P188</span></h2>
@@ -328,6 +424,29 @@
               <strong>逐图精讲（图 19 &amp; 图 20）：</strong>当 $\rank(Q_c)=n_1 &lt; n$ 时，构造非奇异阵 $T_c = [q_1,\dots,q_{n_1},\; q_{n_1+1},\dots,q_n]$（前 $n_1$ 列来自 $Q_c$ 的线性无关列，后 $n-n_1$ 列通常挑最简单的自然基 $e_k$ 补齐），作变换 $x=T_c\tilde{x}$ 立得<strong>块上三角</strong>结构：
               $$\tilde{A} = T_c^{-1}AT_c = \begin{pmatrix}\tilde{A}_{11} & \tilde{A}_{12} \\ \hlpink{0} & \tilde{A}_{22}\end{pmatrix},\qquad \tilde{B} = T_c^{-1}B = \begin{pmatrix}\tilde{B}_1 \\ \hlpink{0}\end{pmatrix},\qquad \tilde{C} = CT_c = \begin{pmatrix}\tilde{C}_1 & \tilde{C}_2\end{pmatrix}.$$
               其中 $(\tilde{A}_{11},\tilde{B}_1,\tilde{C}_1)$ 是 $n_1$ 维<strong>完全能控子系统</strong>，且原系统的传递函数阵 $W(s) = \tilde{C}_1(sI-\tilde{A}_{11})^{-1}\tilde{B}_1$ <strong>完全等于能控子系统的传递函数阵！</strong>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础追根溯源</span><span>为什么把 $Q_c$ 的 $n_1$ 个无关列放进 $T_c$ 左边，左下角 $\tilde{A}_{21}$ 和下方 $\tilde{B}_2$ 就“自动归零”？</span><span class="src">2 步看懂核心机制</span></div>
+              <p>把变换阵 $T_c$ 按左右切成两块：$T_c = \begin{pmatrix}T_1 & T_2\end{pmatrix}$，其中左块 $T_1$（$n\times n_1$）的列是 $Q_c$ 的一组极大线性无关列（它们张成整个<strong>能控子空间</strong> $\mathcal{R}_c$），右块 $T_2$（$n\times (n-n_1)$）是随便补进来的其余列。</p>
+              <ol>
+                <li><strong>为什么 $\tilde{B} = T_c^{-1}B$ 的下面那块必为 $0$？</strong>
+                  <br>因为 $B$ 的所有列本来就在 $Q_c = [B, AB, \dots, A^{n-1}B]$ 里，所以 $B$ 的每一列一定能<strong>纯粹用 $T_1$ 的列线性表出</strong>，根本用不到右边的 $T_2$！写成矩阵形式就是存在 $\tilde{B}_1$ 使得：
+                  $$B = T_1\tilde{B}_1 + T_2 \cdot \hlpink{0} = \begin{pmatrix}T_1 & T_2\end{pmatrix}\begin{pmatrix}\tilde{B}_1 \\ \hlpink{0}\end{pmatrix} = T_c\begin{pmatrix}\tilde{B}_1 \\ \hlpink{0}\end{pmatrix}$$
+                  两边同时左乘 $T_c^{-1}$，立得 $\tilde{B} = T_c^{-1}B = \begin{pmatrix}\tilde{B}_1 \\ \hlpink{0}\end{pmatrix}$！</li>
+                <li><strong>为什么 $\tilde{A} = T_c^{-1}AT_c$ 的左下角必为 $0$？（$A$-不变子空间！）</strong>
+                  <br>从 $T_1$ 里随便挑一列 $t_j$（它来自 $Q_c$，形如 $A^k b_i$），给它左乘一个 $A$ 变成 $A t_j = A^{k+1} b_i$：
+                  <br>• 如果 $k+1 \le n-1$，它本来就是 $Q_c$ 里的某一列；
+                  <br>• 如果 $k+1 = n$，由凯莱-哈密顿定理，$A^n b_i$ 是 $b_i, Ab_i, \dots, A^{n-1}b_i$ 的线性组合，<strong>依然落在 $Q_c$ 的列空间里！</strong>
+                  <br>也就是说，<strong>$A$ 作用在 $T_1$ 身上，结果绝不会“跑出”$T_1$ 张成的空间（完全不需要 $T_2$ 帮忙！）</strong>，而 $A$ 作用在 $T_2$ 身上则可能同时用到 $T_1$ 和 $T_2$：
+                  $$AT_1 = T_1\tilde{A}_{11} + T_2\cdot\hlpink{0},\qquad AT_2 = T_1\tilde{A}_{12} + T_2\tilde{A}_{22}$$
+                  把两式拼成一个分块等式：
+                  $$A\begin{pmatrix}T_1 & T_2\end{pmatrix} = \begin{pmatrix}T_1 & T_2\end{pmatrix}\begin{pmatrix}\tilde{A}_{11} & \tilde{A}_{12} \\ \hlpink{0} & \tilde{A}_{22}\end{pmatrix} \;\xrightarrow{\text{两边左乘 }T_c^{-1}}\; \tilde{A} = T_c^{-1}AT_c = \begin{pmatrix}\tilde{A}_{11} & \tilde{A}_{12} \\ \hlpink{0} & \tilde{A}_{22}\end{pmatrix}!$$</li>
+                <li><strong>顺手证明：为什么传递函数阵 $W(s)$ 看不到不能控子系统 $\tilde{A}_{22}$？</strong>
+                  <br>块上三角矩阵的逆仍然是块上三角矩阵：$(sI-\tilde{A})^{-1} = \begin{pmatrix}(sI-\tilde{A}_{11})^{-1} & * \\ 0 & (sI-\tilde{A}_{22})^{-1}\end{pmatrix}$，代进传递函数公式：
+                  $$W(s) = \begin{pmatrix}\tilde{C}_1 & \tilde{C}_2\end{pmatrix}\begin{pmatrix}(sI-\tilde{A}_{11})^{-1} & * \\ 0 & (sI-\tilde{A}_{22})^{-1}\end{pmatrix}\begin{pmatrix}\tilde{B}_1 \\ \hlpink{0}\end{pmatrix} = \begin{pmatrix}\tilde{C}_1 & \tilde{C}_2\end{pmatrix}\begin{pmatrix}(sI-\tilde{A}_{11})^{-1}\tilde{B}_1 \\ 0\end{pmatrix} = \tilde{C}_1(sI-\tilde{A}_{11})^{-1}\tilde{B}_1!$$
+                  底部的 $\tilde{B}_2=0$ 直接把右下角 $(sI-\tilde{A}_{22})^{-1}$ 和 $\tilde{C}_2$ 全乘成 $0$ 了！（完全对偶地，在下面的<strong>能观分解</strong>中，把 $Q_o$ 的 $n_2$ 个线性无关<strong>行</strong>放进 $T_o^{-1}$ 的上半部分 $S_1$，因为 $C$ 的行在 $S_1$ 行空间里且 $S_1 A$ 依然落在 $S_1$ 行空间里，立刻强制得到 $CT_o = (\tilde{C}_1,\; \hlgreen{0})$ 与 $T_o^{-1}AT_o = \begin{pmatrix}\tilde{A}_{11} & \hlgreen{0} \\ \tilde{A}_{21} & \tilde{A}_{22}\end{pmatrix}$！）</li>
+              </ol>
             </div>
 
             <h3>② 能观性分解（分离 $n_2$ 维能观子系统与 $n-n_2$ 维不能观子系统）</h3>
@@ -357,8 +476,17 @@
               <ul>
                 <li><strong>通道 A（两步逐级分解法，课件例 3.19 通用法）</strong>：先用 $T_c$ 做能控分解（拆出能控子系统与不能控子系统），再分别对这两个子系统各自用 $T_o$ 做能观分解，合并两次变换即得标准的 4 块矩阵：
                   $$\tilde{A}=\begin{pmatrix}\tilde{A}_{11} & 0 & \tilde{A}_{13} & 0 \\ \tilde{A}_{21} & \tilde{A}_{22} & \tilde{A}_{23} & \tilde{A}_{24} \\ 0 & 0 & \tilde{A}_{33} & 0 \\ 0 & 0 & \tilde{A}_{43} & \tilde{A}_{44}\end{pmatrix},\quad \tilde{B}=\begin{pmatrix}\tilde{B}_1\\\tilde{B}_2\\0\\0\end{pmatrix},\quad \tilde{C}=\begin{pmatrix}\tilde{C}_1 & 0 & \tilde{C}_3 & 0\end{pmatrix}.$$
-                  <em>课堂例 3.19 演示</em>：对 $A=\begin{pmatrix}0&0&-1\\1&0&-3\\0&1&-3\end{pmatrix}, b=\begin{pmatrix}1\\1\\0\end{pmatrix}, c=(0,1,-2)$，先算 $Q_c$ 秩为 2，取 $T_c=\begin{pmatrix}1&0&0\\1&1&0\\0&1&1\end{pmatrix}$ 得 $\tilde{A}_c=\begin{pmatrix}0&-1&-1\\1&-2&-2\\0&0&-1\end{pmatrix}, \tilde{b}_c=\begin{pmatrix}1\\0\\0\end{pmatrix}, \tilde{c}_c=(1,-1,-2)$；再对 2 维能控子块 $\begin{pmatrix}0&-1\\1&-2\end{pmatrix}$ 做能观分解（$\tilde{c}_1=(1,-1)$，$\tilde{c}_1\tilde{A}_{11}=(-1,1)$ 秩为 1，取 $T_{o,\text{sub}}^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$），合并总变换 $T=\begin{pmatrix}1&1&0\\1&2&0\\0&1&1\end{pmatrix}$ 得：
-                  $$\bar{A}=\begin{pmatrix}\mathbf{-1} & 0 & 1 \\ 1 & \mathbf{-1} & -2 \\ 0 & 0 & \mathbf{-1}\end{pmatrix},\quad \bar{b}=\begin{pmatrix}1\\0\\0\end{pmatrix},\quad \bar{c}=\begin{pmatrix}1 & 0 & -2\end{pmatrix} \;\Longrightarrow\; W(s)=\frac{1}{s+1}!$$</li>
+                  <em>课堂例 3.19 零跳步手算全拆解</em>：给定 $A=\begin{pmatrix}0&0&-1\\1&0&-3\\0&1&-3\end{pmatrix},\; b=\begin{pmatrix}1\\1\\0\end{pmatrix},\; c=(0,1,-2)$：
+                  <br>• <strong>第 1 步（能控分解）</strong>：逐列算出 $b=\begin{pmatrix}1\\1\\0\end{pmatrix},\; Ab=\begin{pmatrix}0\\1\\1\end{pmatrix},\; A^2b=\begin{pmatrix}-1\\-3\\-2\end{pmatrix}$，检查发现 $A^2b = -b - 2Ab$，故 $\rank(Q_c)=2$！取前两列作 $T_c$ 左块，补最简单的 $e_3=(0,0,1)^\top$ 凑满秩：
+                  $$T_c = \begin{pmatrix}1 & 0 & 0 \\ 1 & 1 & 0 \\ 0 & 1 & 1\end{pmatrix} \;\xrightarrow{\text{初等行变换求逆}}\; T_c^{-1} = \begin{pmatrix}1 & 0 & 0 \\ -1 & 1 & 0 \\ 1 & -1 & 1\end{pmatrix}$$
+                  代入算一次变换：$AT_c = \begin{pmatrix}0&-1&-1\\1&-3&-3\\1&-2&-3\end{pmatrix}$，左乘 $T_c^{-1}$ 得
+                  $$\tilde{A}_c = T_c^{-1}AT_c = \begin{pmatrix}0 & -1 & -1 \\ 1 & -2 & -2 \\ \hlpink{0} & \hlpink{0} & -1\end{pmatrix},\quad \tilde{b}_c = T_c^{-1}b = \begin{pmatrix}1 \\ 0 \\ \hlpink{0}\end{pmatrix},\quad \tilde{c}_c = cT_c = \begin{pmatrix}1 & -1 & -2\end{pmatrix}$$
+                  看！左下角和底部自动全变 $0$！左上角 $2\times 2$ 块 $\tilde{A}_{11}=\begin{pmatrix}0&-1\\1&-2\end{pmatrix},\; \tilde{c}_1=(1,-1)$ 就是能控子系统，右下角 1 维块 $\tilde{A}_{22}=(-1),\; \tilde{c}_2=(-2)$ 是不能控子系统（且 $\tilde{c}_2=-2\ne 0$，它自己已能观，属于 $\bar{c}o$ 块！）。
+                  <br>• <strong>第 2 步（对 2 维能控子系统再做能观分解）</strong>：算它的能观矩阵 $\tilde{c}_1=(1,-1)$，$\tilde{c}_1\tilde{A}_{11}=(-1,1)=-\tilde{c}_1$，可见秩 $=1$！按能观分解法则，把 $\tilde{c}_1=(1,-1)$ 放进 $T_{o,\text{sub}}^{-1}$ 的第 1 行，补最简单的 $(0,1)$ 作第 2 行，同时第 3 维保持不变（单位阵 $1$）：
+                  $$T_2^{-1} = \begin{pmatrix}1 & -1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1\end{pmatrix} \implies T_2 = \begin{pmatrix}1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1\end{pmatrix}$$
+                  合并总变换 $T = T_c T_2 = \begin{pmatrix}1&0&0\\1&1&0\\0&1&1\end{pmatrix}\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix} = \begin{pmatrix}1&1&0\\1&2&0\\0&1&1\end{pmatrix}$，立刻算出最终 Kalman 分解：
+                  $$\bar{A} = T_2^{-1}\tilde{A}_c T_2 = \begin{pmatrix}\mathbf{-1} & \hlgreen{0} & 1 \\ 1 & \mathbf{-1} & -2 \\ \hlpink{0} & \hlpink{0} & \mathbf{-1}\end{pmatrix},\quad \bar{b} = T_2^{-1}\tilde{b}_c = \begin{pmatrix}1\\0\\\hlpink{0}\end{pmatrix},\quad \bar{c} = \tilde{c}_c T_2 = \begin{pmatrix}1 & \hlgreen{0} & -2\end{pmatrix}$$
+                  其中 3 个状态依次对应 $co$（1 维，特征值 $-1$）、$c\bar{o}$（1 维，特征值 $-1$）、$\bar{c}o$（1 维，特征值 $-1$），传递函数只看左上角 $co$ 块：$\hlblue{W(s) = 1\cdot(s-(-1))^{-1}\cdot 1 = \dfrac{1}{s+1}}$！</li>
                 <li><strong>通道 B（先化约当阵再重排顺序的简便大招，课件 P148–P152！）</strong>：如果 $A$ 已经是对角/约当阵（或很容易化对角/约当阵），根本不用算 $T_c, T_o$！直接用<strong>约当判据</strong>给每个状态变量贴上 $\{co, c\bar{o}, \bar{c}o, \bar{c}\bar{o}\}$ 四个标签，然后按 $co \to c\bar{o} \to \bar{c}o \to \bar{c}\bar{o}$ 的顺序<strong>同时对 $A$ 作行/列置换、对 $B$ 作行置换、对 $C$ 作列置换</strong>，10 秒搞定标准四部分解！</li>
               </ul>
             </div>
@@ -391,17 +519,21 @@
                 <div class="a-body">
                   <ol>
                     <li><strong>检验能控性并求 $Q_c^{-1}$</strong>：
-                      $$Ab = \begin{pmatrix}1 & -2 \\ 3 & 4\end{pmatrix}\begin{pmatrix}1 \\ 1\end{pmatrix} = \begin{pmatrix}-1 \\ 7\end{pmatrix} \implies Q_c = \begin{pmatrix}1 & -1 \\ 1 & 7\end{pmatrix},\quad \det Q_c = 8 \ne 0 \text{（完全能控！）},$$
-                      $$Q_c^{-1} = \frac{1}{8}\begin{pmatrix}7 & 1 \\ -1 & 1\end{pmatrix}.$$</li>
+                      $$Ab = \begin{pmatrix}1 & -2 \\ 3 & 4\end{pmatrix}\begin{pmatrix}1 \\ 1\end{pmatrix} = \begin{pmatrix}1\cdot 1 + (-2)\cdot 1 \\ 3\cdot 1 + 4\cdot 1\end{pmatrix} = \begin{pmatrix}-1 \\ 7\end{pmatrix} \implies Q_c = \begin{pmatrix}1 & -1 \\ 1 & 7\end{pmatrix}$$
+                      算行列式：$\det Q_c = 1\times 7 - (-1)\times 1 = 8 \ne 0$（完全能控！）。用二阶逆矩阵口诀“<strong>主对角互换、副对角变号、再除以行列式</strong>”：
+                      $$Q_c^{-1} = \frac{1}{8}\begin{pmatrix}7 & 1 \\ -1 & 1\end{pmatrix} = \begin{pmatrix}7/8 & 1/8 \\ -1/8 & 1/8\end{pmatrix}.$$</li>
                     <li><strong>构造变换阵（两种方法交叉印证！）</strong>：
                       <ul>
-                        <li><strong>末行递推法（最快！）</strong>：取 $Q_c^{-1}$ 的最后一行 $q^\top = \begin{pmatrix}-\frac{1}{8} & \frac{1}{8}\end{pmatrix}$，计算 $q^\top A = \begin{pmatrix}-\frac{1}{8} & \frac{1}{8}\end{pmatrix}\begin{pmatrix}1&-2\\3&4\end{pmatrix} = \begin{pmatrix}\frac{1}{4} & \frac{3}{4}\end{pmatrix}$，得：
-                          $$P^{-1} = \begin{pmatrix}q^\top \\ q^\top A\end{pmatrix} = \begin{pmatrix}-1/8 & 1/8 \\ 1/4 & 3/4\end{pmatrix} \implies P = \begin{pmatrix}-6 & 1 \\ 2 & 1\end{pmatrix}.$$</li>
-                        <li><strong>课件公式法验算</strong>：特征多项式 $\det(\lambda I-A)=\lambda^2-5\lambda+10 \implies a_1=-5,\; a_0=10$，故 $W=\begin{pmatrix}-5&1\\1&0\end{pmatrix}$，$P=Q_c W = \begin{pmatrix}1&-1\\1&7\end{pmatrix}\begin{pmatrix}-5&1\\1&0\end{pmatrix} = \begin{pmatrix}-6&1\\2&1\end{pmatrix}$——100% 一致！</li>
+                        <li><strong>末行递推法（最快！）</strong>：取 $Q_c^{-1}$ 的最后一行 $q^\top = \begin{pmatrix}-\frac{1}{8} & \frac{1}{8}\end{pmatrix}$，右乘 $A$：
+                          $$q^\top A = \begin{pmatrix}-\frac{1}{8} & \frac{1}{8}\end{pmatrix}\begin{pmatrix}1&-2\\3&4\end{pmatrix} = \begin{pmatrix}-\frac{1}{8}+\frac{3}{8} & \frac{2}{8}+\frac{4}{8}\end{pmatrix} = \begin{pmatrix}\frac{1}{4} & \frac{3}{4}\end{pmatrix}$$
+                          叠成 $P^{-1}$，再用二阶求逆口诀（$\det P^{-1} = -\frac{3}{32}-\frac{1}{32}=-\frac{1}{8}$）算出 $P$：
+                          $$P^{-1} = \begin{pmatrix}q^\top \\ q^\top A\end{pmatrix} = \begin{pmatrix}-1/8 & 1/8 \\ 1/4 & 3/4\end{pmatrix} \implies P = \frac{1}{-1/8}\begin{pmatrix}3/4 & -1/8 \\ -1/4 & -1/8\end{pmatrix} = \begin{pmatrix}-6 & 1 \\ 2 & 1\end{pmatrix}.$$</li>
+                        <li><strong>课件公式法验算</strong>：特征多项式 $\det(\lambda I-A)=(\lambda-1)(\lambda-4)-(-2)(3)=\lambda^2-5\lambda+10 \implies a_1=-5,\; a_0=10$，故 $W=\begin{pmatrix}-5&1\\1&0\end{pmatrix}$，$P=Q_c W = \begin{pmatrix}1&-1\\1&7\end{pmatrix}\begin{pmatrix}-5&1\\1&0\end{pmatrix} = \begin{pmatrix}-6&1\\2&1\end{pmatrix}$——100% 一致！</li>
                       </ul>
                     </li>
-                    <li><strong>写出第一能控标准形</strong>：
-                      $$\bar{A} = P^{-1}AP = \begin{pmatrix}0 & 1 \\ -10 & 5\end{pmatrix},\qquad \bar{b} = P^{-1}b = \begin{pmatrix}0 \\ 1\end{pmatrix},\qquad \dot{\bar{x}} = \begin{pmatrix}0 & 1 \\ -10 & 5\end{pmatrix}\bar{x} + \begin{pmatrix}0 \\ 1\end{pmatrix}u.$$</li>
+                    <li><strong>写出并亲手验算第一能控标准形</strong>：
+                      $$AP = \begin{pmatrix}1&-2\\3&4\end{pmatrix}\begin{pmatrix}-6&1\\2&1\end{pmatrix} = \begin{pmatrix}-10 & -1 \\ -10 & 7\end{pmatrix} \implies \bar{A} = P^{-1}(AP) = \begin{pmatrix}-1/8 & 1/8 \\ 1/4 & 3/4\end{pmatrix}\begin{pmatrix}-10 & -1 \\ -10 & 7\end{pmatrix} = \begin{pmatrix}0 & 1 \\ -10 & 5\end{pmatrix},$$
+                      $$\bar{b} = P^{-1}b = \begin{pmatrix}-1/8 & 1/8 \\ 1/4 & 3/4\end{pmatrix}\begin{pmatrix}1 \\ 1\end{pmatrix} = \begin{pmatrix}0 \\ 1\end{pmatrix} \implies \dot{\bar{x}} = \begin{pmatrix}0 & 1 \\ -10 & 5\end{pmatrix}\bar{x} + \begin{pmatrix}0 \\ 1\end{pmatrix}u.$$</li>
                   </ol>
                 </div>
               </div>

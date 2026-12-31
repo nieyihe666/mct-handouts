@@ -176,6 +176,35 @@
               第 $i$ 行全部是对第 $i$ 个方程 $f_i(x)$ 依次求关于 $x_1, x_2, \dots, x_n$ 的偏导，最后把具体平衡点坐标 $x = x_e$ 代进去变成常数矩阵 $A$！
             </div>
 
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础逐行推导</span><span>非线性方程是怎么靠“一阶泰勒展开”一步步变成矩阵 $\Delta\dot{x}=A\Delta x$ 的？</span><span class="src">告别知其然不知其所以然</span></div>
+              <p>以二维非线性系统 $\dot{x}_1 = f_1(x_1, x_2),\; \dot{x}_2 = f_2(x_1, x_2)$ 为例，完整演示每一步方程是怎么列出来的：</p>
+              <ol>
+                <li><strong>第一步（引入小偏离 $\Delta x$）</strong>：先解代数方程组 $f_1(x_{1e}, x_{2e})=0,\; f_2(x_{1e}, x_{2e})=0$ 找到平衡点 $x_e = (x_{1e}, x_{2e})^\top$。现在假设状态只偏离平衡点一点点：
+                  $$x_1(t) = x_{1e} + \Delta x_1(t),\qquad x_2(t) = x_{2e} + \Delta x_2(t)$$
+                  两边对时间 $t$ 求导（因为平衡点坐标 $x_{1e}, x_{2e}$ 是常数，求导为 $0$！）：
+                  $$\dot{x}_1 = 0 + \Delta\dot{x}_1 = \Delta\dot{x}_1,\qquad \dot{x}_2 = 0 + \Delta\dot{x}_2 = \Delta\dot{x}_2$$</li>
+                <li><strong>第二步（逐个函数做二元一阶泰勒展开）</strong>：回顾高数公式 $f(x_{1e}+\Delta x_1, x_{2e}+\Delta x_2) \approx f(x_{1e},x_{2e}) + \frac{\partial f}{\partial x_1}\Delta x_1 + \frac{\partial f}{\partial x_2}\Delta x_2$（舍去 $(\Delta x_1)^2, \Delta x_1\Delta x_2$ 等二阶以上小量）。分别对 $f_1$ 和 $f_2$ 展开：
+                  $$\begin{cases}
+                  \Delta\dot{x}_1 = f_1(x_{1e}+\Delta x_1,\; x_{2e}+\Delta x_2) \approx \underbrace{f_1(x_{1e}, x_{2e})}_{=\,0\text{（平衡点定义！）}} + \left.\dfrac{\partial f_1}{\partial x_1}\right|_{x_e}\Delta x_1 + \left.\dfrac{\partial f_1}{\partial x_2}\right|_{x_e}\Delta x_2 \\[10pt]
+                  \Delta\dot{x}_2 = f_2(x_{1e}+\Delta x_1,\; x_{2e}+\Delta x_2) \approx \underbrace{f_2(x_{1e}, x_{2e})}_{=\,0\text{（平衡点定义！）}} + \left.\dfrac{\partial f_2}{\partial x_1}\right|_{x_e}\Delta x_1 + \left.\dfrac{\partial f_2}{\partial x_2}\right|_{x_e}\Delta x_2
+                  \end{cases}$$</li>
+                <li><strong>第三步（把 4 个偏导数系数直接装进矩阵！）</strong>：把上面两个一次方程写成矩阵乘法形式，Jacobian 矩阵 $A$ 就自己跳出来了：
+                  $$\begin{pmatrix}\Delta\dot{x}_1 \\ \Delta\dot{x}_2\end{pmatrix} = \underbrace{\begin{pmatrix}\left.\dfrac{\partial f_1}{\partial x_1}\right|_{x_e} &amp; \left.\dfrac{\partial f_1}{\partial x_2}\right|_{x_e} \\[10pt] \left.\dfrac{\partial f_2}{\partial x_1}\right|_{x_e} &amp; \left.\dfrac{\partial f_2}{\partial x_2}\right|_{x_e}\end{pmatrix}}_{A \;=\; J(x_e)} \begin{pmatrix}\Delta x_1 \\ \Delta x_2\end{pmatrix}$$</li>
+                <li><strong>零跳步实战热身（续接上面例 4.1：$\dot{x}_1 = -x_1,\; \dot{x}_2 = x_1 + x_2 - x_2^3$）</strong>：
+                  <ul>
+                    <li><strong>逐个求偏导（把另一个变量当常数！）</strong>：
+                      <br>• $f_1(x_1, x_2) = -x_1$：对 $x_1$ 求偏导得 $\dfrac{\partial f_1}{\partial x_1} = -1$；里面不含 $x_2$，对 $x_2$ 求偏导得 $\dfrac{\partial f_1}{\partial x_2} = 0$。
+                      <br>• $f_2(x_1, x_2) = x_1 + x_2 - x_2^3$：把 $x_2$ 当常数对 $x_1$ 求偏导得 $\dfrac{\partial f_2}{\partial x_1} = 1 + 0 - 0 = 1$；把 $x_1$ 当常数对 $x_2$ 求偏导得 $\dfrac{\partial f_2}{\partial x_2} = 0 + 1 - 3x_2^2 = 1 - 3x_2^2$。</li>
+                    <li><strong>组装 $J(x)$ 并逐个代入 3 个平衡点</strong>：
+                      $$J(x) = \begin{pmatrix}-1 &amp; 0 \\ 1 &amp; 1 - 3x_2^2\end{pmatrix}$$
+                      • 代入 $x_{e1}=(0,0)^\top$：$A_1 = \begin{pmatrix}-1 &amp; 0 \\ 1 &amp; 1\end{pmatrix}$（下三角阵，主对角线直接读特征值 $\lambda_1=-1,\;\lambda_2=+1 &gt; 0$）$\implies$ <strong>不稳定</strong>！
+                      <br>• 代入 $x_{e2}=(0,1)^\top$ 与 $x_{e3}=(0,-1)^\top$（因为 $x_2^2=1$）：$A_{2,3} = \begin{pmatrix}-1 &amp; 0 \\ 1 &amp; -2\end{pmatrix}$（特征值 $\lambda_1=-1 &lt; 0,\;\lambda_2=-2 &lt; 0$）$\implies$ 两个平衡点均<strong>局部渐近稳定</strong>！</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
             <div class="box prin">
               <div class="box-h"><span class="tag">必考判据</span><span>非线性系统李氏第一方法（间接法）三大结论</span><span class="src">PPT P33</span></div>
               <p>求出线性化矩阵 $A = \left.\frac{\partial f}{\partial x}\right|_{x_e}$ 的全部特征值 $\lambda_1, \dots, \lambda_n$ 后，判断原非线性系统在 $x_e$ <strong>附近小范围（局部）</strong>的稳定性：</p>
@@ -257,6 +286,38 @@
               </ul>
             </div>
 
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础手把手教</span><span>为什么交叉项必须“除以 2”写进对称阵 $P$？顺序主子式 $\Delta_1, \Delta_2, \Delta_3$ 怎么切？</span><span class="src">告别写错矩阵 $P$</span></div>
+              <p><strong>① 反过来把 $x^\top P x$ 乘开一次，亲眼看见“2 倍”从哪来！</strong></p>
+              <p>拿任意一个 $2\times 2$ 实对称阵 $P = \begin{pmatrix}p_{11} &amp; p_{12} \\ p_{12} &amp; p_{22}\end{pmatrix}$ 按矩阵乘法一步步展开：</p>
+              $$\begin{aligned}
+              x^\top P x &= \begin{pmatrix}x_1 &amp; x_2\end{pmatrix}\begin{pmatrix}p_{11} &amp; p_{12} \\ p_{12} &amp; p_{22}\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} \\
+              &= \begin{pmatrix}p_{11}x_1 + p_{12}x_2 &amp; p_{12}x_1 + p_{22}x_2\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} \\
+              &= p_{11}x_1^2 + \hlpink{p_{12}x_1 x_2 + p_{12}x_2 x_1} + p_{22}x_2^2 \\
+              &= p_{11}x_1^2 + \hlpink{2p_{12}}\,x_1 x_2 + p_{22}x_2^2
+              \end{aligned}$$
+              <p>破案了！因为右上角的 $p_{12}$ 贡献了一次 $p_{12}x_1 x_2$，左下角的 $p_{21}(=p_{12})$ 又贡献了一次 $p_{12}x_2 x_1$，合并同类项后自动变成 $2p_{12}x_1x_2$！所以<strong>反过来从多项式还原对称阵 $P$</strong> 时：</p>
+              <ul>
+                <li>平方项 $c_{ii}x_i^2$ 独享主对角线 $\implies$ 直接原样填入 $p_{ii} = c_{ii}$；</li>
+                <li>交叉项 $c_{ij}x_i x_j$（$i\ne j$）是 $(i,j)$ 和 $(j,i)$ 俩对称位置平分的 $\implies$ <strong>务必除以 2</strong>，各填 $\dfrac{c_{ij}}{2}$！（如果多项式里缺某项交叉项，比如没有 $x_2 x_3$，说明系数为 $0$，对应两处填 $0$！）</li>
+              </ul>
+              <p><strong>② 3 阶现场演练：从多项式填出 $P$，再像切豆腐一样剥出 $\Delta_1, \Delta_2, \Delta_3$！</strong></p>
+              <p>给定 $V(x) = 2x_1^2 + 3x_2^2 + 4x_3^2 - 2x_1x_2 + 6x_1x_3$（注意缺 $x_2x_3$ 项）：</p>
+              <ol>
+                <li><strong>逐格填阵 $P$</strong>：主对角线填 $2, 3, 4$；$x_1x_2$ 系数 $-2 \div 2 = -1$ 填进 $(1,2)$ 与 $(2,1)$；$x_1x_3$ 系数 $+6 \div 2 = 3$ 填进 $(1,3)$ 与 $(3,1)$；缺 $x_2x_3$ 故 $(2,3)$ 与 $(3,2)$ 填 $0$：
+                  $$P = \begin{pmatrix} 2 &amp; -1 &amp; 3 \\ -1 &amp; 3 &amp; 0 \\ 3 &amp; 0 &amp; 4 \end{pmatrix}$$</li>
+                <li><strong>从左上角一层层剥出顺序主子式</strong>：
+                  <ul>
+                    <li><strong>$\Delta_1$（切左上角 $1\times 1$）</strong>：就取第 1 行第 1 列的数 $\implies \Delta_1 = 2 &gt; 0$；</li>
+                    <li><strong>$\Delta_2$（切左上角 $2\times 2$）</strong>：取前 2 行前 2 列，主对角乘积减副对角乘积：
+                      $$\Delta_2 = \begin{vmatrix}2 &amp; -1 \\ -1 &amp; 3\end{vmatrix} = 2\times 3 - (-1)\times(-1) = 6 - 1 = 5 &gt; 0$$</li>
+                    <li><strong>$\Delta_3$（取整个 $3\times 3$ 行列式）</strong>：按第 1 行展开（符号按 $+, -, +$ 交替！）：
+                      $$\Delta_3 = \begin{vmatrix}2 &amp; -1 &amp; 3 \\ -1 &amp; 3 &amp; 0 \\ 3 &amp; 0 &amp; 4\end{vmatrix} = 2\begin{vmatrix}3 &amp; 0 \\ 0 &amp; 4\end{vmatrix} - (-1)\begin{vmatrix}-1 &amp; 0 \\ 3 &amp; 4\end{vmatrix} + 3\begin{vmatrix}-1 &amp; 3 \\ 3 &amp; 0\end{vmatrix} = 2(12) + 1(-4) + 3(-9) = 24 - 4 - 27 = -7 &lt; 0$$</li>
+                  </ul>
+                  由于 $\Delta_1&gt;0,\;\Delta_2&gt;0$ 而 $\Delta_3&lt;0$，既非全正也非奇负偶正，故 $V(x)$ 既不正定也不负定（为不定二次型）！</li>
+              </ol>
+            </div>
+
             <h3>3.3 李雅普诺夫第二方法四大稳定定理</h3>
 
             <figure class="fig">
@@ -335,9 +396,34 @@
               <strong>核心思想（为什么这样选 $V(x)$ 极其聪明？）：</strong>
               对非线性定常系统 $\dot{x} = f(x)$（原点 $x_e=0$ 是唯一平衡点，即 $f(x)=0 \iff x=0$），直接取“速度向量的模长平方”作为候选李氏函数：
               $$V(x) = f^\top(x)f(x) = \|\dot{x}\|^2 = f_1^2(x) + f_2^2(x) + \dots + f_n^2(x)$$
-              因为它等于平方和，且只有 $x=0$ 时 $f(x)=0$，所以 $V(x)$ <strong>天然严格正定！</strong>接着对时间求导（链式法则 $\frac{\dd f}{\dd t} = \frac{\partial f}{\partial x}\dot{x} = J(x)f(x)$）：
-              $$\dot{V}(x) = \dot{f}^\top f + f^\top \dot{f} = \bigl(J(x)f(x)\bigr)^\top f(x) + f^\top(x) J(x)f(x) = f^\top(x)\,\hlpink{\bigl[J^\top(x) + J(x)\bigr]}\,f(x)$$
-              妙极了！把 $\dot{V}(x)$ 变成了一个关于 $f(x)$ 的二次型，中间的实对称矩阵就是 $\hat{J}(x) \triangleq J^\top(x) + J(x)$（课件记作 $-Q(x)$）！
+              因为它等于平方和，且只有 $x=0$ 时 $f(x)=0$，所以 $V(x)$ <strong>天然严格正定！</strong>
+            </div>
+
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础逐行推导</span><span>$\dot{V}(x) = f^\top(J^\top + J)f$ 是怎么推出来的？彻底告别死背公式！</span><span class="src">链式法则一步不跳</span></div>
+              <p>很多同学背下了 $J^\top + J$，却不知道为什么对 $V=f^\top f$ 求导会蹦出 Jacobian 阵 $J$。我们一步一步拆开算给你看：</p>
+              <ol>
+                <li><strong>第一步：先用多元链式法则算 $\dot{f}(x) = \dfrac{\dd f(x(t))}{\dd t}$！</strong>
+                  <br>以二维 $\dot{x}_1=f_1(x_1,x_2),\;\dot{x}_2=f_2(x_1,x_2)$ 为例，因为 $x_1(t), x_2(t)$ 都随时间 $t$ 变化，对 $f_1, f_2$ 求时间导数：
+                  $$\begin{cases}
+                  \dot{f}_1 = \dfrac{\partial f_1}{\partial x_1}\dot{x}_1 + \dfrac{\partial f_1}{\partial x_2}\dot{x}_2 \\[8pt]
+                  \dot{f}_2 = \dfrac{\partial f_2}{\partial x_1}\dot{x}_1 + \dfrac{\partial f_2}{\partial x_2}\dot{x}_2
+                  \end{cases} \;\Longleftrightarrow\; \begin{pmatrix}\dot{f}_1 \\ \dot{f}_2\end{pmatrix} = \underbrace{\begin{pmatrix}\dfrac{\partial f_1}{\partial x_1} &amp; \dfrac{\partial f_1}{\partial x_2} \\[8pt] \dfrac{\partial f_2}{\partial x_1} &amp; \dfrac{\partial f_2}{\partial x_2}\end{pmatrix}}_{J(x)} \begin{pmatrix}\dot{x}_1 \\ \dot{x}_2\end{pmatrix} = J(x)\dot{x}$$
+                  别忘了状态方程本身就是 $\dot{x} = f(x)$！把 $\dot{x}$ 替换成 $f(x)$，立得核心关系式：
+                  $$\hlblue{\dot{f}(x) = J(x)\dot{x} = J(x)f(x)}$$</li>
+                <li><strong>第二步：对 $V(x) = f^\top(x)f(x)$ 用乘积求导法则</strong>（就像 $(uv)' = u'v + uv'$）：
+                  $$\dot{V}(x) = \frac{\dd}{\dd t}\bigl(f^\top f\bigr) = \dot{f}^\top f + f^\top \dot{f}$$</li>
+                <li><strong>第三步：把 $\dot{f}=Jf$ 代入，再用矩阵转置倒序法则 $(AB)^\top = B^\top A^\top$！</strong>
+                  $$\begin{aligned}
+                  \dot{V}(x) &= \bigl(J(x)f(x)\bigr)^\top f(x) + f^\top(x)\bigl(J(x)f(x)\bigr) \\
+                  &= f^\top(x)J^\top(x)f(x) + f^\top(x)J(x)f(x) \qquad\text{（注意 }(Jf)^\top = f^\top J^\top\text{！）} \\
+                  &= f^\top(x)\,\hlpink{\bigl[J^\top(x) + J(x)\bigr]}\,f(x) \qquad\text{（左边提出 }f^\top\text{，右边提出 }f\text{！）}
+                  \end{aligned}$$
+                  看！$\dot{V}(x)$ 干干净净变成了一个以 $f(x)$ 为变量的二次型，中间的实对称矩阵正是 $\hat{J}(x) \triangleq J^\top(x) + J(x)$（课件记作 $-Q(x)$）！</li>
+                <li><strong>顺手推广义加权版（带常正定对称阵 $P$）</strong>：若设 $V(x) = f^\top(x) P f(x)$，完全照抄上面 3 步：
+                  $$\dot{V}(x) = \dot{f}^\top P f + f^\top P \dot{f} = (Jf)^\top P f + f^\top P(Jf) = f^\top\bigl(J^\top P + PJ\bigr)f!$$
+                  只要 $J^\top(x)P + PJ(x)$ 严格负定，$\dot{V}(x)$ 就严格负定！</li>
+              </ol>
             </div>
 
             <div class="box prin">
@@ -393,6 +479,35 @@
               对于二维系统只需验 <strong>1 个方程</strong> $\frac{\partial g_1}{\partial x_2} = \frac{\partial g_2}{\partial x_1}$；对于三维系统需验 <strong>3 个方程</strong>（$(1,2),(1,3),(2,3)$）。<strong>⚠️ 特别注意：</strong>如果 $a_{ij}$ 本身含有状态变量（如 $a_{11}(x_1)=1+2x_1^2$），求偏导时一定要连同 $a_{ij}(x)$ 一起按乘积法则求导！
             </div>
 
+            <div class="box ex">
+              <div class="box-h"><span class="tag">零基础 4 块积木拆解</span><span>变量梯度法的每一步方程到底是怎么列出来的？（含折线积分全过程！）</span><span class="src">看懂就再也不会忘</span></div>
+              <ol>
+                <li><strong>积木 1：为什么 $\dot{V} = (\nabla V)^\top \dot{x} = g_1\dot{x}_1 + g_2\dot{x}_2$？</strong>
+                  <br>设将来要找的未知能量函数是 $V(x_1, x_2)$，先给它的两个偏导数起外号：$g_1 \triangleq \dfrac{\partial V}{\partial x_1},\; g_2 \triangleq \dfrac{\partial V}{\partial x_2}$。沿轨线 $(x_1(t), x_2(t))$ 用多元链式法则求时间导数：
+                  $$\dot{V} = \frac{\dd V}{\dd t} = \frac{\partial V}{\partial x_1}\dot{x}_1 + \frac{\partial V}{\partial x_2}\dot{x}_2 = g_1\dot{x}_1 + g_2\dot{x}_2 = \begin{pmatrix}g_1 &amp; g_2\end{pmatrix}\begin{pmatrix}\dot{x}_1 \\ \dot{x}_2\end{pmatrix} = (\nabla V)^\top \dot{x}$$
+                  所以不用先猜 $V$，只要设出 $g_1, g_2$ 就能先把 $\dot{V}$ 写出来并调成负定！</li>
+                <li><strong>积木 2：展开 $\dot{V}$ 后怎么选待定系数 $a_{ij}$？（消交叉项“三板斧”！）</strong>
+                  <br>把 $g_1=a_{11}x_1+a_{12}x_2,\; g_2=a_{21}x_1+a_{22}x_2$ 代入 $\dot{V}=g_1\dot{x}_1+g_2\dot{x}_2$，全部乘开后按 $x_1^2, x_1^4, x_1x_2, x_2^2$ 合并同类项：
+                  <br>• <strong>第一斧（定比例）</strong>：令最后一个对角系数 $a_{22}=2$（这样积分时 $\int 2s\,\dd s = x_2^2$，没有分数！）；
+                  <br>• <strong>第二斧（保负定）</strong>：让 $x_1^2, x_1^4, x_2^2$ 这些永远 $\ge 0$ 的偶次项前面系数严格为<strong>负数</strong>；
+                  <br>• <strong>第三斧（消交叉）</strong>：$x_1 x_2$ 这种会乱变号的交叉项，直接令它的总系数<strong>等于 0</strong>！若交叉项里夹杂了 $x_1^3 x_2$ 这种高次项，可以大胆让 $a_{11}$ 带上 $x_1$ 的函数（如 $a_{11}(x_1)=1+2x_1^2$）去精确抵消——因为 $a_{11}(x_1)$ 不含 $x_2$，对 $x_2$ 求偏导为 $0$，丝毫不破坏下面的旋度方程！</li>
+                <li><strong>积木 3：旋度方程 $\dfrac{\partial g_1}{\partial x_2} = \dfrac{\partial g_2}{\partial x_1}$ 到底从哪冒出来的？（二阶混合偏导相等！）</strong>
+                  <br>既然 $g_1 = \dfrac{\partial V}{\partial x_1}$ 且 $g_2 = \dfrac{\partial V}{\partial x_2}$，再分别求一次交叉偏导：
+                  $$\frac{\partial g_1}{\partial x_2} = \frac{\partial}{\partial x_2}\!\left(\frac{\partial V}{\partial x_1}\right) = \frac{\partial^2 V}{\partial x_2 \partial x_1},\qquad \frac{\partial g_2}{\partial x_1} = \frac{\partial}{\partial x_1}\!\left(\frac{\partial V}{\partial x_2}\right) = \frac{\partial^2 V}{\partial x_1 \partial x_2}$$
+                  高等数学定理保证：只要 $V$ 二阶连续可微，两个混合偏导数<strong>必须完全相等</strong>！所以 $\dfrac{\partial g_1}{\partial x_2} = \dfrac{\partial g_2}{\partial x_1}$ 就是“你造的 $(g_1,g_2)$ 确实存在一个原函数 $V(x)$”的通行证！</li>
+                <li><strong>积木 4：两段折线积分 $\int_0^{x_1} g_1(s,0)\,\dd s + \int_0^{x_2} g_2(x_1, s)\,\dd s$ 是怎么算的？</strong>
+                  <br>由全微分公式 $\dd V = g_1(x_1, x_2)\,\dd x_1 + g_2(x_1, x_2)\,\dd x_2$，且旋度为零保证从原点 $(0,0)$ 走到 $(x_1, x_2)$ <strong>走任何路径结果都一样</strong>！于是选最偷懒的“直角两段折线”：
+                  <br>• <strong>第 1 段（水平走：$(0,0) \to (x_1, 0)$）</strong>：整条路上纵坐标一直锁死在 $0$（故把 $g_1$ 里的 $x_2$ 全代成 $0$，且 $\dd x_2 = 0$），横坐标用哑变量 $s$ 从 $0$ 积到 $x_1$：
+                  $$\Delta V_1 = \int_0^{x_1} g_1(s,\; 0)\,\dd s$$
+                  <br>• <strong>第 2 段（竖直走：$(x_1, 0) \to (x_1, x_2)$）</strong>：整条路上横坐标一直锁死在常数 $x_1$（故把 $g_2$ 里的 $x_1$ <strong>原样留着当普通数字常数</strong>，且 $\dd x_1 = 0$！），纵坐标用哑变量 $s$ 从 $0$ 积到 $x_2$：
+                  $$\Delta V_2 = \int_0^{x_2} g_2(x_1,\; s)\,\dd s$$
+                  <br>• <strong>两段相加（$V(0,0)=0$）</strong>：得 $V(x_1, x_2) = \int_0^{x_1} g_1(s,0)\,\dd s + \int_0^{x_2} g_2(x_1, s)\,\dd s$！
+                  <br><em>手算小例子（防止把 $x_1$ 积错！）</em>：若 $g_1(x_1,x_2) = 2x_1 + x_2,\; g_2(x_1,x_2) = x_1 + 2x_2$，则：
+                  $$V = \int_0^{x_1} \underbrace{(2s + 0)}_{g_1(s,0)}\dd s + \int_0^{x_2} \underbrace{(x_1 + 2s)}_{g_2(x_1,s),\;x_1\text{当常数!}}\dd s = \Bigl[s^2\Bigr]_0^{x_1} + \Bigl[x_1\cdot s + s^2\Bigr]_0^{x_2} = x_1^2 + x_1x_2 + x_2^2!$$
+                  验算求偏导：$\frac{\partial V}{\partial x_1}=2x_1+x_2=g_1$，$\frac{\partial V}{\partial x_2}=x_1+2x_2=g_2$，100% 精准无误！</li>
+              </ol>
+            </div>
+
             <div class="box prin">
               <div class="box-h"><span class="tag">考场五步模板</span><span>变量梯度法完整手算五步法（背熟直接拿满分）</span><span class="src">PPT P105–P111</span></div>
               <ol>
@@ -411,9 +526,12 @@
               <p><strong>解：</strong></p>
               <ol>
                 <li>设 $\nabla V(x) = \begin{pmatrix}g_1\\g_2\end{pmatrix} = \begin{pmatrix}a_{11}x_1 + a_{12}x_2\\ a_{21}x_1 + a_{22}x_2\end{pmatrix}$。</li>
-                <li>算导数：
-                  $$\dot{V} = (a_{11}x_1 + a_{12}x_2)(-x_1 + 2x_1^2x_2) + (a_{21}x_1 + a_{22}x_2)(-x_2)$$
-                  $$= -a_{11}x_1^2(1 - 2x_1x_2) - (a_{12} + a_{21} - 2a_{12}x_1x_2)x_1x_2 - a_{22}x_2^2$$
+                <li>算导数（一步步全部乘开再合并同类项！）：
+                  $$\begin{aligned}
+                  \dot{V} &= (a_{11}x_1 + a_{12}x_2)(-x_1 + 2x_1^2x_2) + (a_{21}x_1 + a_{22}x_2)(-x_2) \\
+                  &= \bigl(-a_{11}x_1^2 + 2a_{11}x_1^3x_2 - a_{12}x_1x_2 + 2a_{12}x_1^2x_2^2\bigr) + \bigl(-a_{21}x_1x_2 - a_{22}x_2^2\bigr) \\
+                  &= -a_{11}x_1^2(1 - 2x_1x_2) - (a_{12} + a_{21} - 2a_{12}x_1x_2)x_1x_2 - a_{22}x_2^2
+                  \end{aligned}$$
                   为消掉难缠的 $x_1x_2$ 交叉项，最简单直接试取常数 $a_{12} = a_{21} = 0$，$a_{11}=2,\; a_{22}=2$（课件取 $a_{11}=1, a_{22}=2$ 亦可），此时：
                   $$\dot{V} = -a_{11}x_1^2(1 - 2x_1x_2) - a_{22}x_2^2 \xrightarrow{a_{11}=1,\;a_{22}=2} -x_1^2(1 - 2x_1x_2) - 2x_2^2$$</li>
                 <li><strong>验旋度方程</strong>：$\frac{\partial g_1}{\partial x_2} = a_{12} = 0$，$\frac{\partial g_2}{\partial x_1} = a_{21} = 0$，相等满足！</li>
@@ -593,13 +711,18 @@
                 <p><strong>第一步：假设梯度向量 $\nabla V(x)$。</strong>令 $a_{22} = 2$，设：</p>
                 $$\nabla V(x) = \begin{pmatrix}g_1(x)\\ g_2(x)\end{pmatrix} = \begin{pmatrix}a_{11}x_1 + a_{12}x_2 \\ a_{21}x_1 + 2x_2\end{pmatrix}$$
                 <p>（注：本题可同时展示<strong>“严格负定 $\dot{V}$ 写法”</strong>与<strong>“极简半负定写法”</strong>两种考场满分方案！）</p>
-                <p><strong>第二步：计算 $\dot{V} = (\nabla V)^\top \dot{x}$ 并选择系数使 $\dot{V}$ 负定。</strong></p>
+                <p><strong>第二步：计算 $\dot{V} = (\nabla V)^\top \dot{x}$ 并选择系数使 $\dot{V}$ 负定（逐项展开合并！）。</strong></p>
                 $$\begin{aligned}
                 \dot{V}(x) &= (a_{11}x_1 + a_{12}x_2)(x_2) + (a_{21}x_1 + 2x_2)(-x_2 - x_1^3) \\
+                &= \bigl(a_{11}x_1x_2 + a_{12}x_2^2\bigr) + \bigl(-a_{21}x_1x_2 - a_{21}x_1^4 - 2x_2^2 - 2x_1^3x_2\bigr) \\
                 &= -a_{21}x_1^4 + \bigl(a_{11} - a_{21} - 2x_1^2\bigr)x_1 x_2 + (a_{12} - 2)x_2^2
                 \end{aligned}$$
-                <p>为了既让 $x_1^4$ 和 $x_2^2$ 前系数全为负，又把交叉项 $x_1x_2$ 彻底消成零，选取：</p>
-                $$a_{21} = 1,\qquad a_{12} = 1,\qquad a_{11}(x_1) = 1 + 2x_1^2$$
+                <p><strong>逐项思考如何挑系数</strong>：</p>
+                <ul>
+                  <li>要让 $-a_{21}x_1^4 &lt; 0$，需 $a_{21} &gt; 0$；要让 $(a_{12}-2)x_2^2 &lt; 0$，需 $a_{12} &lt; 2$；</li>
+                  <li>同时心里提前惦记第 3 步的旋度条件（若 $a_{12}, a_{21}$ 取常数，必须 $a_{12} = a_{21}$！），所以选最对称的小整数 $\hlblue{a_{21} = a_{12} = 1}$（既满足 $1&gt;0$，又满足 $1-2=-1&lt;0$！）；</li>
+                  <li>最后为了把中间的交叉项 $(a_{11} - 1 - 2x_1^2)x_1x_2$ 彻底清零，直接令括号等于 $0$，解得 $\hlblue{a_{11}(x_1) = 1 + 2x_1^2}$！（注意它只含 $x_1$，对 $x_2$ 求偏导为 $0$，绝不破坏旋度！）</li>
+                </ul>
                 <p>代入立即得到<strong>严格负定</strong>的时间导数：</p>
                 $$\dot{V}(x) = -x_1^4 + 0\cdot x_1x_2 + (1-2)x_2^2 = \hlpink{-x_1^4 - x_2^2 &lt; 0}\qquad (\forall x \ne 0)$$
                 <p><strong>第三步：检验旋度对称方程（千万别漏！）。</strong>此时梯度向量为：</p>
