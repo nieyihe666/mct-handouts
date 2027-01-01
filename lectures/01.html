@@ -226,8 +226,11 @@
                     <li><strong>① 整体水平方向受力平衡（牛顿第二定律）</strong>：把“小车 + 摆杆”看作一个整体，铰链内力成对抵消，水平方向唯一外力就是推力 $u$，故 $M\ddot{x} + m\ddot{x}_p = u$，代入 $\ddot{x}_p$ 得：
                       $$(M+m)\ddot{x} + ml\ddot{\theta}\cos\theta - ml\dot{\theta}^2\sin\theta = u;$$
                     </li>
-                    <li><strong>② 摆杆绕铰链转动的力矩平衡</strong>：垂直于摆杆的切线方向上，重力 $mg$ 沿倾倒方向的切向分力为 $mg\sin\theta$，平衡小车水平加速度的切向投影 $\ddot{x}\cos\theta$ 与摆球绕轴切向加速度 $l\ddot{\theta}$（按课件集中质量简化模型）：
-                      $$\ddot{x}\cos\theta + l\ddot{\theta} - l\dot{\theta}^2\sin\theta\cos\theta = g\sin\theta.$$
+                    <li><strong>② 摆杆绕铰链转动的力矩平衡（按课件 P35 原式逐行推导）</strong>：摆杆总长 $2l$，质心在正中（距底部铰链长为 $l$）。对底部铰链列“<strong>水平惯性力矩 = 重力矩</strong>”（达朗贝尔原理：质心向右加速 $\ddot{x}_p$，等价受向左的水平惯性力 $m\ddot{x}_p$，它到铰链的<strong>竖直力臂</strong>为 $l\cos\theta$；重力 $mg$ 竖直向下，它到铰链的<strong>水平力臂</strong>为 $l\sin\theta$）：
+                      $$\bigl(m\ddot{x}_p\bigr)\cdot l\cos\theta = mg\cdot l\sin\theta.$$
+                      把第 1 步算好的 $\ddot{x}_p = \ddot{x} + l\ddot{\theta}\cos\theta - l\dot{\theta}^2\sin\theta$ 代进去，两边同除以 $ml$：
+                      $$\bigl(\ddot{x} + l\ddot{\theta}\cos\theta - l\dot{\theta}^2\sin\theta\bigr)\cos\theta = g\sin\theta \implies \ddot{x}\cos\theta + l\ddot{\theta}\cos^2\theta - l\dot{\theta}^2\sin\theta\cos\theta = g\sin\theta.$$
+                      （注：若按理论力学严格版补上竖直加速度力矩，$l\ddot{\theta}\cos^2\theta + l\ddot{\theta}\sin^2\theta$ 会合成 $l\ddot{\theta}$ 且 $-l\dot{\theta}^2\sin\theta\cos\theta$ 抵消；但在下一步 $\theta\approx 0$ 线性化后，两者化简出的线性方程<strong>完全一模一样</strong>，都是 $\ddot{x}+l\ddot{\theta}=g\theta$！）
                     </li>
                   </ul>
                 </li>
